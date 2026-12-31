@@ -8,7 +8,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextInput
@@ -75,11 +76,11 @@ class AppUiTest {
     private fun openTool(cmd: String) {
         home()
         rule.onNodeWithTag("home-list").performScrollToNode(hasTestTag("tool-$cmd"))
-        for (attempt in 1..3) {
-            rule.onAllNodesWithTag("tool-$cmd").onFirst().performScrollTo().performClick()
-            rule.waitForIdle()
-            if (vm.current == Screen.Tool(cmd)) break
-        }
+        // The card's own click handler (semantics OnClick): independent of where the lazy list
+        // happens to place the card relative to the top app bar after scrolling.
+        rule.onAllNodesWithTag("tool-$cmd").onFirst().assertHasClickAction()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.waitForIdle()
         assertEquals("tapping the $cmd card must open its screen", Screen.Tool(cmd), vm.current)
         rule.onNodeWithTag("tool-cmd").assertTextEquals(cmd)
     }
