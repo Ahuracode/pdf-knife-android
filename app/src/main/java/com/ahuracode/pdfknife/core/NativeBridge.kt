@@ -19,4 +19,8 @@ object NativeBridge {
 
     @JvmStatic
     external fun version(): String
+
+    /** Verbose mode: native panics also write a backtrace into the run log. */
+    @JvmStatic
+    external fun setVerbose(on: Boolean)
 }

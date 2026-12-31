@@ -355,3 +355,20 @@ pub fn select_pages(
     selected.dedup();
     Ok(selected)
 }
+
+/// Android-port fix: lopdf 0.39 `Stream::decompressed_content()` returns an error for a stream
+/// that has no `/Filter` (an uncompressed stream). Such a stream's bytes are already the decoded
+/// content, so return them as-is; filtered streams are decoded exactly as before.
+pub trait DecodedContent {
+    fn decompressed_content_or_raw(&self) -> lopdf::Result<Vec<u8>>;
+}
+
+impl DecodedContent for lopdf::Stream {
+    fn decompressed_content_or_raw(&self) -> lopdf::Result<Vec<u8>> {
+        if self.dict.get(b"Filter").is_err() {
+            Ok(self.content.clone())
+        } else {
+            self.decompressed_content()
+        }
+    }
+}

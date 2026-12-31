@@ -1,5 +1,6 @@
 package com.ahuracode.pdfknife
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -12,7 +13,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.ahuracode.pdfknife.core.Settings
 import com.ahuracode.pdfknife.ui.AboutScreen
+import com.ahuracode.pdfknife.ui.HelpScreen
+import com.ahuracode.pdfknife.ui.LogDetailScreen
+import com.ahuracode.pdfknife.ui.LogsScreen
+import com.ahuracode.pdfknife.ui.SettingsScreen
 import com.ahuracode.pdfknife.ui.AppViewModel
 import com.ahuracode.pdfknife.ui.HomeScreen
 import com.ahuracode.pdfknife.ui.OutputScreen
@@ -22,7 +28,12 @@ import com.ahuracode.pdfknife.ui.Screen
 import com.ahuracode.pdfknife.ui.ToolScreen
 
 class MainActivity : ComponentActivity() {
-    private val vm: AppViewModel by viewModels()
+    /** Public for instrumented tests. */
+    val vm: AppViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Settings.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -41,6 +52,10 @@ class MainActivity : ComponentActivity() {
                     Screen.Raw -> RawScreen(vm)
                     Screen.About -> AboutScreen(vm)
                     is Screen.Output -> OutputScreen(vm, s.key)
+                    is Screen.Help -> HelpScreen(vm, s.anchor)
+                    Screen.Logs -> LogsScreen(vm)
+                    is Screen.LogDetail -> LogDetailScreen(vm, s.id)
+                    Screen.Settings -> SettingsScreen(vm)
                 }
             }
         }

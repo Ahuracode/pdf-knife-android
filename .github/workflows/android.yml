@@ -13,11 +13,15 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   NDK_VERSION: "28.2.13676358"
+  # zeromoul/pdf-knife commit the core was ported from (default branch head, 2026-03-12)
+  UPSTREAM_SHA: "0f06fdbb1ee30e24324d44007eae6fbd116292a5"
 
 jobs:
   build:
-    name: Build APK
+    name: Build, unit tests, audit
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.name }}
     steps:
       - uses: actions/checkout@v5
 
@@ -27,11 +31,11 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            echo "name=0.1.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "name=0.2.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
           echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
-      - name: Check generated UI spec is up to date
+      - name: Check generated UI spec, guides and FEATURES.md are up to date
         run: |
           python3 spec/generate.py
           git diff --exit-code
@@ -47,8 +51,21 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Rust tests (CLI coverage + bridge smoke test)
-        run: cargo test --locked --workspace -- --nocapture
+      - name: Rust tests (CLI coverage, bridge smoke + panic, functional audit of all 27 commands)
+        run: cargo test --locked --workspace -- --nocapture --test-threads=1
+
+      - name: Build upstream pdf-knife (pristine zeromoul/pdf-knife) for parity comparison
+        run: |
+          git clone https://github.com/zeromoul/pdf-knife.git /tmp/upstream
+          git -C /tmp/upstream checkout "$UPSTREAM_SHA"
+          cargo build --release --manifest-path /tmp/upstream/Cargo.toml --target-dir /tmp/upstream-target
+          /tmp/upstream-target/release/pdf-knife --version
+
+      - name: Functional audit with upstream parity (same inputs → identical output text and files)
+        run: |
+          UPSTREAM_PDF_KNIFE=/tmp/upstream-target/release/pdf-knife \
+            cargo test --locked -p pdfknife-android-bridge --test functional -- --nocapture --test-threads=1
+          python3 -c "import json;d=json.load(open('target/audit/functional.json'));print({k:v for k,v in d.items() if k!='commands'})"
 
       - name: Install NDK (preinstalled Android SDK on the runner)
         run: |
@@ -71,17 +88,24 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Assemble debug + release APKs
+      - name: Kotlin unit tests + debug/release APKs + instrumented-test APK
         run: |
-          ./gradlew --no-daemon assembleDebug assembleRelease \
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease assembleDebugAndroidTest \
             -PversionName=${{ steps.ver.outputs.name }} -PversionCode=${{ steps.ver.outputs.code }}
+
+      - name: Every UI form option → argv → original clap parser
+        run: |
+          UI_ARGV_SAMPLES=app/build/ui-argv/samples.json \
+            cargo test --locked -p pdfknife-android-bridge --test ui_argv -- --nocapture
 
       - name: Collect APKs
         run: |
-          mkdir -p dist
+          mkdir -p dist apk
           cp app/build/outputs/apk/debug/app-debug.apk "dist/pdf-knife-${{ steps.ver.outputs.name }}-debug.apk"
           cp app/build/outputs/apk/release/app-release.apk "dist/pdf-knife-${{ steps.ver.outputs.name }}.apk"
-          ls -la dist
+          cp app/build/outputs/apk/debug/app-debug.apk apk/
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk apk/
+          ls -la dist apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -89,16 +113,83 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
 
-      - name: GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-apks
+          path: apk/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-reports
+          path: |
+            target/audit/
+            app/build/reports/tests/
+            app/build/ui-argv/
+          if-no-files-found: ignore
+
+  emulator:
+    name: Instrumented tests (emulator, API 30 x86_64)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: emulator-apks
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run androidTest on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/instrument.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-results
+          path: emulator-results/
+          if-no-files-found: ignore
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdf-knife-apk-${{ needs.build.outputs.version }}
+          path: dist
+
+      - uses: softprops/action-gh-release@v2
         with:
           files: dist/*.apk
           generate_release_notes: true
           body: |
-            PDF Knife for Android — full port of [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife).
+            PDF Knife for Android — full port of [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife) (MIT © 2026 molin).
 
-            * `pdf-knife-${{ steps.ver.outputs.name }}.apk` — release build (signed with a debug key, installable directly)
-            * `pdf-knife-${{ steps.ver.outputs.name }}-debug.apk` — debug build
+            **New in 0.2.0**
+            * Complete in-app guide (راهنما) in Persian and English — every command and option explained, searchable, RTL; `docs/GUIDE_FA.md`.
+            * Advanced persistent logs: every run with full command (password masked), files, duration, exit code, output and errors; filters, search, retention, verbose mode; export to Markdown (save / share).
+            * Extensive audit (`AUDIT.md`): all 27 commands run on generated test PDFs (150 cases), compared with the pristine upstream binary, plus on-device UI tests on an emulator.
+            * Four core bug fixes found by the audit (integer operands, uncompressed streams, sanitize flatten order, stream length) — see `AUDIT.md`.
+
+            * `pdf-knife-${{ needs.build.outputs.version }}.apk` — release build (signed with a debug key, installable directly)
+            * `pdf-knife-${{ needs.build.outputs.version }}-debug.apk` — debug build
 
             ABIs: arm64-v8a, armeabi-v7a, x86_64 · Android 7.0+ (API 24)

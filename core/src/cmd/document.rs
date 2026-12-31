@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::util::DecodedContent; // Android-port fix, see util.rs
 use lopdf::{Document, Object, ObjectId};
 use regex::Regex;
 use std::path::PathBuf;
@@ -930,19 +932,6 @@ pub fn sanitize(
         ));
     }
 
-    // ── 2. 删除所有注释 ───────────────────────────────────────
-    if do_annots {
-        let mut count = 0usize;
-        for pid in doc.get_pages().values().cloned().collect::<Vec<_>>() {
-            if let Ok(d) = doc.get_object_mut(pid).and_then(|o| o.as_dict_mut())
-                && d.remove(b"Annots").is_some()
-            {
-                count += 1;
-            }
-        }
-        report.push(format!("  注释删除: ✅ 清除 {} 页的 Annots", count));
-    }
-
     // ── 3. 展平表单（优先）或直接删除表单 ──────────────────────
     if do_flatten {
         let n = sanitize_flatten_forms(&mut doc)?;
@@ -956,6 +945,22 @@ pub fn sanitize(
         } else {
             report.push("  表单删除: — 无 AcroForm".to_string());
         }
+    }
+
+    // Android-port fix: forms are flattened BEFORE annotations are removed. Upstream removed
+    // /Annots first, so in the default "everything" mode flattening could no longer find the
+    // widgets on their pages and the filled-in form values were silently lost.
+    // ── 2. 删除所有注释 ───────────────────────────────────────
+    if do_annots {
+        let mut count = 0usize;
+        for pid in doc.get_pages().values().cloned().collect::<Vec<_>>() {
+            if let Ok(d) = doc.get_object_mut(pid).and_then(|o| o.as_dict_mut())
+                && d.remove(b"Annots").is_some()
+            {
+                count += 1;
+            }
+        }
+        report.push(format!("  注释删除: ✅ 清除 {} 页的 Annots", count));
     }
 
     // ── 4. 去除页面 / 目录交互动作 ────────────────────────────
@@ -1048,7 +1053,7 @@ fn sanitize_flatten_forms(doc: &mut Document) -> anyhow::Result<usize> {
                 if let Ok(ap) = field_dict.get(b"AP").and_then(|o| o.as_dict()) {
                     if let Ok(n_ref) = ap.get(b"N").and_then(|o| o.as_reference()) {
                         if let Ok(stream) = doc.get_object(n_ref).and_then(|o| o.as_stream()) {
-                            stream.decompressed_content().ok()
+                            stream.decompressed_content_or_raw().ok()
                         } else {
                             None
                         }

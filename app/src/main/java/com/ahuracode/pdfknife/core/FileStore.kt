@@ -73,6 +73,7 @@ object FileStore {
         return when (ext) {
             "pdf" -> "application/pdf"
             "txt", "log" -> "text/plain"
+            "md" -> "text/markdown"
             "" -> "application/octet-stream"
             else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
         }
@@ -86,7 +87,7 @@ object FileStore {
     /** Remove cached inputs/outputs/logs older than a day. */
     fun cleanup(ctx: Context) {
         val now = System.currentTimeMillis()
-        listOf("in", "out", "logs").forEach { sub ->
+        listOf("in", "out", "logs", "exports").forEach { sub ->
             File(ctx.cacheDir, sub).listFiles()?.forEach { f ->
                 if (now - f.lastModified() > MAX_AGE_MS) f.deleteRecursively()
             }

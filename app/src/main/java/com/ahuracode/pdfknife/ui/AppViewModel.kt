@@ -19,6 +19,11 @@ import com.ahuracode.pdfknife.tools.OutputTarget
 import com.ahuracode.pdfknife.tools.ArgBuilder
 import com.ahuracode.pdfknife.tools.ArgKind
 import com.ahuracode.pdfknife.tools.ToolSpecs
+import com.ahuracode.pdfknife.log.AppLog
+import com.ahuracode.pdfknife.log.FileInfo
+import com.ahuracode.pdfknife.log.LogEntry
+import com.ahuracode.pdfknife.log.LogFilter
+import com.ahuracode.pdfknife.log.LogMarkdown
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,6 +35,10 @@ sealed class Screen {
     data object Raw : Screen()
     data object About : Screen()
     data class Output(val key: String) : Screen()
+    data class Help(val anchor: String? = null) : Screen()
+    data object Logs : Screen()
+    data class LogDetail(val id: String) : Screen()
+    data object Settings : Screen()
 }
 
 /** Result of a run plus the files it was expected to produce. */
@@ -50,7 +59,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val forms = HashMap<String, FormState>()
 
+    /** Filters of the Logs screen (kept while navigating). */
+    var logFilter by mutableStateOf(LogFilter())
+
     init {
+        AppLog.init(app)
         FileStore.cleanup(app)
         refreshRawFiles()
     }
@@ -66,8 +79,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val f = withContext(Dispatchers.IO) { FileStore.import(getApplication(), uri) }
+                AppLog.d("File opened", "${f.name} (${LogMarkdown.size(f.file.length())})")
                 onDone(f)
             } catch (e: Exception) {
+                AppLog.e("Could not open file", e, uri.toString())
                 message = "⚠ ${e.message ?: e}"
             }
         }
@@ -108,14 +123,54 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         busyKey = key
         viewModelScope.launch {
             try {
+                val before = withContext(Dispatchers.IO) { referencedFiles(args).filter { it.isFile }.map { it to it.length() } }
                 val r = PdfKnife.run(getApplication(), args)
                 runs[key] = ToolRun(r, outputs)
+                withContext(Dispatchers.IO) {
+                    val inputs = before.map { (f, size) -> FileInfo("input", f.name, size, f.absolutePath) }
+                    val declared = outputs.map { it.file }
+                    val created = referencedFiles(args).filter { f -> f.isFile && before.none { it.first == f } && f !in declared }
+                    val outs = (declared + created).distinct().map { f ->
+                        if (f.isFile) FileInfo("output", f.name, f.length(), f.absolutePath)
+                        else FileInfo(if (r.exitCode == 0) "output (missing)" else "output (not written)", f.name, null, f.absolutePath)
+                    }
+                    val tool = if (key == RAW_KEY) "raw: " + (args.firstOrNull { !it.startsWith("-") } ?: "pdf-knife") else key
+                    AppLog.run(tool, args, r.exitCode, r.output, r.truncated, r.durationMs, inputs + outs)
+                }
+            } catch (t: Throwable) {
+                AppLog.e("Run failed: $key", t)
+                message = "⚠ ${t.message ?: t}"
             } finally {
                 busyKey = null
                 after()
             }
         }
     }
+
+    /** Absolute paths mentioned in an argument vector (`/x`, `--flag=/x`). */
+    private fun referencedFiles(args: List<String>): List<File> = args.mapNotNull { a ->
+        val v = if (a.startsWith("-") && a.contains('=')) a.substringAfter('=') else a
+        if (v.startsWith("/")) File(v) else null
+    }.distinct()
+
+    // ------------------------------------------------------------ logs ----
+
+    fun filteredLogs(): List<LogEntry> {
+        val now = System.currentTimeMillis()
+        return AppLog.entries.filter { logFilter.matches(it, now) }
+    }
+
+    /** Write a Markdown export into the cache (for Share / Save). */
+    fun exportMarkdown(entries: List<LogEntry>, filter: String, name: String): File {
+        val dir = File(getApplication<Application>().cacheDir, "exports").apply { mkdirs() }
+        val f = File(dir, FileStore.sanitize(name))
+        f.writeText(LogMarkdown.document(entries, filter, AppLog.env))
+        AppLog.i("Logs exported", "${entries.size} entries → ${f.name}")
+        return f
+    }
+
+    fun exportName(suffix: String): String =
+        "pdf-knife-log-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + suffix + ".md"
 
     fun refreshRawFiles() {
         val dir = FileStore.rawDir(getApplication())

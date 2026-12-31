@@ -1,4 +1,6 @@
 //! # 水印去除模块
+#[allow(unused_imports)]
+use crate::util::DecodedContent; // Android-port fix, see util.rs
 
 use lopdf::{Dictionary, Document, Object, ObjectId};
 use std::collections::{HashMap, HashSet};
@@ -620,8 +622,8 @@ fn collect_extgstate_opacity(doc: &Document, page_id: ObjectId) -> HashMap<Strin
                 Err(_) => continue,
             }
         };
-        let ca = gs_dict.get(b"ca").and_then(|v| v.as_f32()).unwrap_or(1.0);
-        let ca_s = gs_dict.get(b"CA").and_then(|v| v.as_f32()).unwrap_or(1.0);
+        let ca = gs_dict.get(b"ca").and_then(|v| v.as_float()).unwrap_or(1.0);
+        let ca_s = gs_dict.get(b"CA").and_then(|v| v.as_float()).unwrap_or(1.0);
         map.insert(String::from_utf8_lossy(name).to_string(), (ca, ca_s));
     }
     map
@@ -697,7 +699,7 @@ fn collect_xobj_info(doc: &Document, page_id: ObjectId) -> HashMap<String, XObjI
 
         let content_preview = if is_form {
             stream
-                .decompressed_content()
+                .decompressed_content_or_raw()
                 .unwrap_or_default()
                 .into_iter()
                 .take(512)
@@ -1032,12 +1034,12 @@ fn remove_content_watermarks(
                     let b = o
                         .operands
                         .get(1)
-                        .and_then(|v| v.as_f32().ok())
+                        .and_then(|v| v.as_float().ok())
                         .unwrap_or(0.0);
                     let c = o
                         .operands
                         .get(2)
-                        .and_then(|v| v.as_f32().ok())
+                        .and_then(|v| v.as_float().ok())
                         .unwrap_or(0.0);
                     b.abs() > 0.01 || c.abs() > 0.01
                 });
@@ -1070,12 +1072,12 @@ fn remove_content_watermarks(
                     let b = o
                         .operands
                         .get(1)
-                        .and_then(|v| v.as_f32().ok())
+                        .and_then(|v| v.as_float().ok())
                         .unwrap_or(0.0);
                     let c = o
                         .operands
                         .get(2)
-                        .and_then(|v| v.as_f32().ok())
+                        .and_then(|v| v.as_float().ok())
                         .unwrap_or(0.0);
                     b.abs() > 0.01 || c.abs() > 0.01
                 });
@@ -1481,7 +1483,7 @@ fn collect_resource_stream_matches(
         if subtype != b"Form" {
             continue;
         }
-        let content_bytes = match stream.decompressed_content() {
+        let content_bytes = match stream.decompressed_content_or_raw() {
             Ok(b) => b,
             Err(_) => continue,
         };

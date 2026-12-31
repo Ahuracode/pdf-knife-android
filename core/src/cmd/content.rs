@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::util::DecodedContent; // Android-port fix, see util.rs
 use crate::util::{
     category_for_op, fmt_operand, is_pdf_operator, ops_for_category, tokenize_stream, unescape,
 };
@@ -108,7 +110,7 @@ pub fn list_ops(
                 );
             }
             println!("\n--- Form XObject /{} 的内部操作符 ---", xobj_name);
-            stream.decompressed_content()?
+            stream.decompressed_content_or_raw()?
         } else {
             doc.get_page_content(page_id)?
         };
@@ -413,7 +415,7 @@ fn read_target(doc: &Document, target: &ContentTarget) -> anyhow::Result<Vec<u8>
     match target {
         ContentTarget::Page(pid) => Ok(doc.get_page_content(*pid)?),
         ContentTarget::Stream(oid) => {
-            Ok(doc.get_object(*oid)?.as_stream()?.decompressed_content()?)
+            Ok(doc.get_object(*oid)?.as_stream()?.decompressed_content_or_raw()?)
         }
     }
 }
@@ -425,9 +427,10 @@ fn write_target(doc: &mut Document, target: &ContentTarget, data: Vec<u8>) -> an
             let obj = doc.get_object_mut(*oid)?;
             match obj {
                 lopdf::Object::Stream(stream) => {
-                    stream.dict.remove(b"Filter");
-                    stream.dict.remove(b"DecodeParms");
-                    stream.content = data;
+                    // Android-port fix: also update /Length (upstream assigned `content` directly,
+                    // leaving the old /Length; when the new stream did not get re-compressed on
+                    // save the output object was corrupt and read back as a plain dictionary).
+                    stream.set_plain_content(data);
                 }
                 _ => anyhow::bail!("对象 {} 不是流对象", oid.0),
             }

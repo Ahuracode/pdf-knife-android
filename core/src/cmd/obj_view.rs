@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::util::DecodedContent; // Android-port fix, see util.rs
 use lopdf::Object;
 use std::path::PathBuf;
 
@@ -42,7 +44,7 @@ pub fn obj(
                             println!("    /{:<16}: {:?}", String::from_utf8_lossy(k), v);
                         }
                         if show_stream {
-                            let decoded = s.decompressed_content()?;
+                            let decoded = s.decompressed_content_or_raw()?;
                             println!("\n[--stream content ({} bytes)--]", decoded.len());
                             println!("{}", String::from_utf8_lossy(&decoded));
                         }
@@ -269,7 +271,7 @@ pub fn font_info(
             if let Ok(to_u_ref) = font_obj.get(b"ToUnicode").and_then(|v| v.as_reference()) {
                 println!("  ToUnicode: ✅ ({} {} R)", to_u_ref.0, to_u_ref.1);
                 if cmap && let Ok(s) = doc.get_object(to_u_ref)?.as_stream() {
-                    let data = s.decompressed_content()?;
+                    let data = s.decompressed_content_or_raw()?;
                     println!("  [ToUnicode CMap]");
                     println!("{}", String::from_utf8_lossy(&data));
                 }
@@ -292,7 +294,7 @@ pub fn font_info(
                             let vals: Vec<String> = chunk
                                 .iter()
                                 .map(|w| {
-                                    let v = w.as_f32().unwrap_or(0.0);
+                                    let v = w.as_float().unwrap_or(0.0);
                                     format!("{:5.0}", v)
                                 })
                                 .collect();

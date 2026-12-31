@@ -68,7 +68,7 @@ object ToolSpecs {
                 ArgSpec(id = "page", kind = ArgKind.INT, label = R.string.arg_list_res_page, help = R.string.arg_list_res_page_help, flag = "--page", default = "1"),
                 ArgSpec(id = "pages", kind = ArgKind.TEXT, label = R.string.arg_list_res_pages, help = R.string.arg_list_res_pages_help, flag = "--pages"),
                 ArgSpec(id = "all_pages", kind = ArgKind.SWITCH, label = R.string.arg_list_res_all_pages, help = null, flag = "--all-pages"),
-                ArgSpec(id = "query", kind = ArgKind.TEXT, label = R.string.arg_list_res_query, help = null, flag = "--query"),
+                ArgSpec(id = "query", kind = ArgKind.TEXT, label = R.string.arg_list_res_query, help = R.string.arg_list_res_query_help, flag = "--query"),
                 ArgSpec(id = "name", kind = ArgKind.TEXT, label = R.string.arg_list_res_name, help = null, flag = "--name"),
                 ArgSpec(id = "show_stream", kind = ArgKind.SWITCH, label = R.string.arg_list_res_show_stream, help = null, flag = "--show-stream")
             ),

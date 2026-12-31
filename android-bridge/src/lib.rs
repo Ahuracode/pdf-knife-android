@@ -10,6 +10,8 @@ use std::fs::File;
 use std::io::Write;
 use std::os::fd::AsRawFd;
 use std::sync::Mutex;
+use std::sync::Once;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Commands share the process-wide stdout/stderr, so runs are serialized.
 static RUN_LOCK: Mutex<()> = Mutex::new(());
@@ -20,11 +22,47 @@ const STACK_SIZE: usize = 8 * 1024 * 1024;
 /// Exit code for a panic inside a command (same as Rust's default panic exit code).
 pub const EXIT_PANIC: i32 = 101;
 
+/// Verbose mode (app setting "verbose logging"): panics also print a full backtrace.
+static VERBOSE: AtomicBool = AtomicBool::new(false);
+static PANIC_HOOK: Once = Once::new();
+
+pub fn set_verbose(on: bool) {
+    VERBOSE.store(on, Ordering::Relaxed);
+}
+
+/// A panic inside a command is caught (the worker thread's `join` fails → exit code 101).
+/// This hook writes the panic message — and in verbose mode a backtrace — to stderr, which is
+/// redirected into the run's log file, so the app can show and log it.
+fn install_panic_hook() {
+    PANIC_HOOK.call_once(|| {
+        std::panic::set_hook(Box::new(|info| {
+            eprintln!("PANIC (native core): {info}");
+            if VERBOSE.load(Ordering::Relaxed) {
+                eprintln!("Backtrace:\n{}", std::backtrace::Backtrace::force_capture());
+            } else {
+                eprintln!("(enable verbose logging in Settings to capture a native backtrace)");
+            }
+        }));
+    });
+}
+
 /// Run `pdf-knife <args...>` and capture everything written to stdout/stderr into `log_path`.
 ///
 /// Returns 0 on success, 1 on error (message printed as `Error: ...`, like the CLI),
 /// 101 on panic, -1 if the log file could not be created.
 pub fn run_captured(args: Vec<String>, log_path: &str) -> i32 {
+    let mut argv = Vec::with_capacity(args.len() + 1);
+    argv.push("pdf-knife".to_string());
+    argv.extend(args);
+    run_captured_with(move || pdf_knife::run_from_args(argv), log_path)
+}
+
+/// Run `job` on an 8 MB worker thread with stdout/stderr captured into `log_path`.
+pub fn run_captured_with<F>(job: F, log_path: &str) -> i32
+where
+    F: FnOnce() -> anyhow::Result<()> + Send + 'static,
+{
+    install_panic_hook();
     let _guard = RUN_LOCK.lock().unwrap_or_else(|p| p.into_inner());
     let log = match File::create(log_path) {
         Ok(f) => f,
@@ -43,13 +81,7 @@ pub fn run_captured(args: Vec<String>, log_path: &str) -> i32 {
         (so, se)
     };
 
-    let mut argv = Vec::with_capacity(args.len() + 1);
-    argv.push("pdf-knife".to_string());
-    argv.extend(args);
-
-    let handle = std::thread::Builder::new()
-        .stack_size(STACK_SIZE)
-        .spawn(move || pdf_knife::run_from_args(argv));
+    let handle = std::thread::Builder::new().stack_size(STACK_SIZE).spawn(job);
 
     let code = match handle {
         Ok(h) => match h.join() {
@@ -117,6 +149,16 @@ mod jni_api {
             Err(_) => return -2,
         };
         super::run_captured(args, &log)
+    }
+
+    /// `external fun setVerbose(on: Boolean)`
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_ahuracode_pdfknife_core_NativeBridge_setVerbose<'l>(
+        _env: JNIEnv<'l>,
+        _class: JClass<'l>,
+        on: jni::sys::jboolean,
+    ) {
+        super::set_verbose(on != 0);
     }
 
     /// `external fun version(): String`

@@ -1,6 +1,6 @@
 [package]
 name = "pdfknife-android-bridge"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 description = "JNI bridge exposing the full pdf-knife CLI to the Android app"
@@ -13,6 +13,7 @@ crate-type = ["cdylib", "rlib"]
 pdf-knife = { path = "../core" }
 jni = { version = "0.21.1", default-features = false }
 libc = "0.2"
+anyhow = "1.0"
 
 [dev-dependencies]
 clap = "4.4"

@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import com.ahuracode.pdfknife.R
 import com.ahuracode.pdfknife.core.FileStore
 import com.ahuracode.pdfknife.core.PickedFile
+import com.ahuracode.pdfknife.log.AppLog
+import androidx.compose.ui.platform.testTag
 import java.io.File
 
 /** SAF "save as" launcher: call [SaveLauncher.save] with a source file and suggested name. */
@@ -59,8 +61,10 @@ fun rememberSaveLauncher(): SaveLauncher {
         if (uri != null && src != null) {
             try {
                 FileStore.saveTo(ctx, src, uri)
+                AppLog.i("File saved", "${src.name} (${src.length()} B) → $uri")
                 Toast.makeText(ctx, savedMsg, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
+                AppLog.e("Could not save file", e, src.name)
                 Toast.makeText(ctx, String.format(failFmt, e.message ?: e.toString()), Toast.LENGTH_LONG).show()
             }
         }
@@ -87,7 +91,7 @@ fun RunResultCard(run: ToolRun, saver: SaveLauncher, onViewFull: () -> Unit, onU
         colors = CardDefaults.cardColors(
             containerColor = if (ok) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag(if (ok) "result-ok" else "result-fail"),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -102,7 +106,7 @@ fun RunResultCard(run: ToolRun, saver: SaveLauncher, onViewFull: () -> Unit, onU
                     Column {
                         Text("📄 ${o.name}  (${o.file.length()} B)", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { saver.save(o.file, o.name) }) { Text(stringResource(R.string.save)) }
+                            OutlinedButton(onClick = { saver.save(o.file, o.name) }, modifier = Modifier.testTag("save-output")) { Text(stringResource(R.string.save)) }
                             OutlinedButton(onClick = { FileStore.share(ctx, o.file) }) { Text(stringResource(R.string.share)) }
                             if (onUseAsInput != null && o.name.endsWith(".pdf", ignoreCase = true)) {
                                 OutlinedButton(onClick = { onUseAsInput(PickedFile(o.name, o.file.absolutePath)) }) {

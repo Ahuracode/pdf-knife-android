@@ -61,7 +61,8 @@
     <string name="arg_list_res_pages" formatted="false">Page range, e.g. 1,3,5-8</string>
     <string name="arg_list_res_pages_help" formatted="false">Overrides Page; not together with All pages</string>
     <string name="arg_list_res_all_pages" formatted="false">All pages</string>
-    <string name="arg_list_res_query" formatted="false">Filter by keyword (name or type)</string>
+    <string name="arg_list_res_query" formatted="false">Filter: resource name contains</string>
+    <string name="arg_list_res_query_help" formatted="false">e.g. Im (images Im0, Im1…) or F (fonts)</string>
     <string name="arg_list_res_name" formatted="false">Exact resource name (e.g. Im0, F1)</string>
     <string name="arg_list_res_show_stream" formatted="false">Show resource stream summary</string>
     <string name="tool_list_images_title" formatted="false">List images</string>

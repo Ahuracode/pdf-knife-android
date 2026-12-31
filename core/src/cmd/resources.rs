@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::util::DecodedContent; // Android-port fix, see util.rs
 use crate::util::resolve_resources;
 use lopdf::Document;
 use std::path::PathBuf;
@@ -34,7 +36,7 @@ pub fn list_res(
                         if String::from_utf8_lossy(k) == target_name.as_str() {
                             let id = v.as_reference()?;
                             let stream = doc.get_object(id)?.as_stream()?;
-                            let decoded = stream.decompressed_content()?;
+                            let decoded = stream.decompressed_content_or_raw()?;
                             println!("--- /{} 内容流 (ID: {:?}) ---", target_name, id);
                             println!("{}", String::from_utf8_lossy(&decoded));
                             found = true;
@@ -177,7 +179,7 @@ pub fn extract_image(
     let data = if filter == "DCTDecode" {
         stream.content.clone()
     } else {
-        stream.decompressed_content()?
+        stream.decompressed_content_or_raw()?
     };
     std::fs::write(&output, &data)?;
     println!(

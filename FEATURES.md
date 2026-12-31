@@ -83,7 +83,7 @@ List the page's resource objects (fonts, images, graphics states…).
 | `--page` / `-p` | int, default `1` | Number field (integer) — “Page number (from 1)” | ✅ |
 | `--pages` | text | Text field — “Page range, e.g. 1,3,5-8” | ✅ |
 | `--all-pages` | switch | Switch — “All pages” | ✅ |
-| `--query` | text | Text field — “Filter by keyword (name or type)” | ✅ |
+| `--query` | text | Text field — “Filter: resource name contains” | ✅ |
 | `--name` | text | Text field — “Exact resource name (e.g. Im0, F1)” | ✅ |
 | `--show-stream` | switch | Switch — “Show resource stream summary” | ✅ |
 

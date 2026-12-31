@@ -32,13 +32,17 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -63,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,18 +115,30 @@ fun HomeScreen(vm: AppViewModel) {
         if (uri != null) vm.importFile(uri) { vm.selectCurrentPdf(it) }
     }
     val ctx = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
     Scaffold(topBar = {
         AppTopBar(stringResource(R.string.app_name), null) {
-            IconButton(onClick = { vm.navigate(Screen.Raw) }) { Icon(Icons.Filled.Build, stringResource(R.string.raw_command)) }
-            IconButton(onClick = { vm.navigate(Screen.About) }) { Icon(Icons.Filled.Info, stringResource(R.string.about)) }
+            IconButton(onClick = { vm.navigate(Screen.Help()) }, modifier = Modifier.testTag("home-help")) { Icon(Icons.Filled.Info, stringResource(R.string.guide)) }
+            IconButton(onClick = { vm.navigate(Screen.Logs) }, modifier = Modifier.testTag("home-logs")) { Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.logs)) }
+            IconButton(onClick = { vm.navigate(Screen.Raw) }, modifier = Modifier.testTag("home-raw")) { Icon(Icons.Filled.Build, stringResource(R.string.raw_command)) }
+            Box {
+                IconButton(onClick = { menu = true }, modifier = Modifier.testTag("home-menu")) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more)) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.guide)) }, onClick = { menu = false; vm.navigate(Screen.Help()) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.logs)) }, onClick = { menu = false; vm.navigate(Screen.Logs) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.settings)) }, onClick = { menu = false; vm.navigate(Screen.Settings) }, modifier = Modifier.testTag("menu-settings"))
+                    DropdownMenuItem(text = { Text(stringResource(R.string.about)) }, onClick = { menu = false; vm.navigate(Screen.About) })
+                }
+            }
         }
     }) { pad ->
         LazyColumn(
+            modifier = Modifier.testTag("home-list"),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 4.dp, bottom = pad.calculateBottomPadding() + 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("home-subtitle"))
             }
             NativeBridge.loadError?.let { err ->
                 item { Text(stringResource(R.string.native_missing, err.toString()), color = MaterialTheme.colorScheme.error) }
@@ -165,7 +182,7 @@ fun HomeScreen(vm: AppViewModel) {
                     val title = stringResource(t.title)
                     val desc = stringResource(t.desc)
                     if (query.isBlank() || listOf(title, desc, cmd).any { it.contains(query.trim(), ignoreCase = true) }) {
-                        Card(Modifier.fillMaxWidth().clickable { vm.navigate(Screen.Tool(cmd)) }) {
+                        Card(Modifier.fillMaxWidth().testTag("tool-$cmd").clickable { vm.navigate(Screen.Tool(cmd)) }) {
                             Column(Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
@@ -195,16 +212,21 @@ fun ToolScreen(vm: AppViewModel, cmd: String) {
     val scroll = rememberScrollState()
     LaunchedEffect(run) { if (run != null) scroll.animateScrollTo(scroll.maxValue) }
 
-    Scaffold(topBar = { AppTopBar(stringResource(tool.title), { vm.back() }) }) { pad ->
+    Scaffold(topBar = {
+        AppTopBar(stringResource(tool.title), { vm.back() }) {
+            IconButton(onClick = { vm.navigate(Screen.Help(cmd)) }, modifier = Modifier.testTag("tool-help")) { Icon(Icons.Filled.Info, stringResource(R.string.guide)) }
+        }
+    }) { pad ->
         Column(
             Modifier
                 .padding(pad)
                 .imePadding()
+                .testTag("tool-form")
                 .verticalScroll(scroll)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(tool.cmd, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+            Text(tool.cmd, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("tool-cmd"))
             Text(stringResource(tool.desc), style = MaterialTheme.typography.bodyMedium)
             form.args.forEach { ArgControl(it, vm) }
             HorizontalDivider()
@@ -212,21 +234,22 @@ fun ToolScreen(vm: AppViewModel, cmd: String) {
             form.globals.forEach { ArgControl(it, vm) }
             CommandPreview(ArgBuilder.preview(form))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(enabled = !busy, onClick = {
+                Button(enabled = !busy, modifier = Modifier.testTag("run-button"), onClick = {
                     error = null
                     vm.runTool(cmd) { e ->
                         val label = ctx.getString(e.labelRes)
                         error = if (e.n > 0) ctx.getString(e.message, e.n, label) else ctx.getString(e.message, label)
                     }
                 }) { Text(stringResource(R.string.run)) }
-                OutlinedButton(enabled = !busy, onClick = { vm.runHelp(cmd) }) { Text(stringResource(R.string.help)) }
+                OutlinedButton(enabled = !busy, modifier = Modifier.testTag("cli-help-button"), onClick = { vm.runHelp(cmd) }) { Text("--help") }
+                TextButton(onClick = { vm.navigate(Screen.Help(cmd)) }) { Text(stringResource(R.string.guide)) }
                 if (busy) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
                     Text(stringResource(R.string.running))
                 }
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("form-error")) }
             run?.let {
                 RunResultCard(it, saver, onViewFull = { vm.navigate(Screen.Output(cmd)) }) { f ->
                     vm.selectCurrentPdf(f)
@@ -324,9 +347,10 @@ fun RawScreen(vm: AppViewModel) {
             OutlinedTextField(
                 value = vm.rawArgs, onValueChange = { vm.rawArgs = it },
                 label = { Text(stringResource(R.string.raw_args)) },
+                modifier = Modifier.fillMaxWidth().testTag("raw-input"),
                 prefix = { Text("pdf-knife ", fontFamily = FontFamily.Monospace) },
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                minLines = 3, modifier = Modifier.fillMaxWidth(),
+                minLines = 3,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { pick.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.insert_input)) }
@@ -337,7 +361,7 @@ fun RawScreen(vm: AppViewModel) {
                 listOf("--help", "--version").forEach { a -> TextButton(onClick = { vm.rawArgs = a }) { Text(a, fontFamily = FontFamily.Monospace) } }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(enabled = !busy && vm.rawArgs.isNotBlank(), onClick = { vm.runRaw() }) { Text(stringResource(R.string.run)) }
+                Button(enabled = !busy && vm.rawArgs.isNotBlank(), onClick = { vm.runRaw() }, modifier = Modifier.testTag("raw-run")) { Text(stringResource(R.string.run)) }
                 if (busy) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp); Text(stringResource(R.string.running)) }
             }
             vm.runs[AppViewModel.RAW_KEY]?.let {

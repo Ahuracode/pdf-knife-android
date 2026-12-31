@@ -61,7 +61,8 @@
     <string name="arg_list_res_pages" formatted="false">محدوده صفحات، مثل 1,3,5-8</string>
     <string name="arg_list_res_pages_help" formatted="false">به‌جای «شماره صفحه»؛ همراه با «همه صفحات» نه</string>
     <string name="arg_list_res_all_pages" formatted="false">همه صفحات</string>
-    <string name="arg_list_res_query" formatted="false">فیلتر با کلیدواژه (نام یا نوع)</string>
+    <string name="arg_list_res_query" formatted="false">فیلتر: نام منبع شامل این متن</string>
+    <string name="arg_list_res_query_help" formatted="false">مثلاً Im (تصاویر Im0، Im1…) یا F (فونت‌ها)</string>
     <string name="arg_list_res_name" formatted="false">نام دقیق منبع (مثل Im0، F1)</string>
     <string name="arg_list_res_show_stream" formatted="false">نمایش خلاصه جریان منبع</string>
     <string name="tool_list_images_title" formatted="false">فهرست تصاویر</string>

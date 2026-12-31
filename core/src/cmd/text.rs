@@ -1,3 +1,5 @@
+#[allow(unused_imports)]
+use crate::util::DecodedContent; // Android-port fix, see util.rs
 use crate::util::resolve_resources;
 use lopdf::{Document, content::Content};
 use std::collections::HashMap;
@@ -242,7 +244,7 @@ pub(crate) fn build_cmap_table(
             Err(_) => continue,
         };
         if let Ok(stream) = doc.get_object(to_u_id).and_then(|o| o.as_stream())
-            && let Ok(data) = stream.decompressed_content()
+            && let Ok(data) = stream.decompressed_content_or_raw()
         {
             let cmap = parse_to_unicode(&data);
             if !cmap.is_empty() {
@@ -272,14 +274,14 @@ pub(crate) fn extract_page_text_runs(doc: &Document, page: u32) -> anyhow::Resul
                 ly = 0.0;
             }
             "Tm" if op.operands.len() >= 6 => {
-                cx = op.operands[4].as_f32().unwrap_or(0.0);
-                cy = op.operands[5].as_f32().unwrap_or(0.0);
+                cx = op.operands[4].as_float().unwrap_or(0.0);
+                cy = op.operands[5].as_float().unwrap_or(0.0);
                 lx = cx;
                 ly = cy;
             }
             "Td" | "TD" if op.operands.len() >= 2 => {
-                lx += op.operands[0].as_f32().unwrap_or(0.0);
-                ly += op.operands[1].as_f32().unwrap_or(0.0);
+                lx += op.operands[0].as_float().unwrap_or(0.0);
+                ly += op.operands[1].as_float().unwrap_or(0.0);
                 cx = lx;
                 cy = ly;
             }
@@ -288,7 +290,7 @@ pub(crate) fn extract_page_text_runs(doc: &Document, page: u32) -> anyhow::Resul
                     .as_name()
                     .map(|n| String::from_utf8_lossy(n).to_string())
                     .unwrap_or_default();
-                font_size = op.operands[1].as_f32().unwrap_or(font_size);
+                font_size = op.operands[1].as_float().unwrap_or(font_size);
             }
             "Tj" => {
                 if let Some(bytes) = op.operands.first().and_then(|v| v.as_str().ok()) {
@@ -413,14 +415,14 @@ pub fn inspect(
                         ly = 0.0;
                     }
                     "Tm" if op.operands.len() >= 6 => {
-                        cx = op.operands[4].as_f32().unwrap_or(0.0);
-                        cy = op.operands[5].as_f32().unwrap_or(0.0);
+                        cx = op.operands[4].as_float().unwrap_or(0.0);
+                        cy = op.operands[5].as_float().unwrap_or(0.0);
                         lx = cx;
                         ly = cy;
                     }
                     "Td" | "TD" if op.operands.len() >= 2 => {
-                        lx += op.operands[0].as_f32().unwrap_or(0.0);
-                        ly += op.operands[1].as_f32().unwrap_or(0.0);
+                        lx += op.operands[0].as_float().unwrap_or(0.0);
+                        ly += op.operands[1].as_float().unwrap_or(0.0);
                         cx = lx;
                         cy = ly;
                     }

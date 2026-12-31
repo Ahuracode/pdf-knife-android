@@ -14,6 +14,10 @@ XML_EN = os.path.join(ROOT, "app/src/main/res/values/tool_strings.xml")
 XML_FA = os.path.join(ROOT, "app/src/main/res/values-fa/tool_strings.xml")
 JSON = os.path.join(ROOT, "spec/tools.json")
 FEAT = os.path.join(ROOT, "FEATURES.md")
+GUIDE_ASSET = os.path.join(ROOT, "app/src/main/assets/guide/{lang}.md")
+GUIDE_DOC = os.path.join(ROOT, "docs/GUIDE_{LANG}.md")
+
+import guide  # noqa: E402
 
 TOOLS = {t["cmd"]: t for t in spec.TOOLS}
 
@@ -109,6 +113,7 @@ object ToolSpecs {{
     open(JSON, "w", encoding="utf-8").write(json.dumps(j, indent=1, ensure_ascii=False) + "\n")
 
     write_features()
+    write_guides()
     print(f"tools={len(spec.TOOLS)} args={sum(len(t['args']) for t in spec.TOOLS)} strings={len(en)}")
 
 
@@ -219,6 +224,134 @@ def write_features():
             w("")
     w("## Not ported\n\nNothing. Every subcommand, flag and option of the original is available.\n")
     open(FEAT, "w", encoding="utf-8").write("\n".join(out))
+
+
+# ------------------------------------------------------------------ guide ---
+
+L = {
+    "fa": dict(top="PDF Knife — راهنمای کامل", sub="راهنمای فارسی همه ۲۷ دستور و همه گزینه‌ها، با مثال و سناریو.",
+               toc="فهرست", guide="راهنما", ref="مرجع دستورها", more="بیشتر", options="گزینه‌ها", examples="مثال‌ها",
+               req="الزامی", default="پیش‌فرض", positional="ورودی بدون نام", flag="گزینه", global_note="این گزینه سراسری در همه ابزارها (بخش «گزینه‌ها») موجود است.",
+               see_above="کادرها و چرخش صفحه (`page-info`) — بالاتر در بخش ابزارهای تشخیص توضیح داده شده است.",
+               cmd_line="خط فرمان معادل", warn="هشدار"),
+    "en": dict(top="PDF Knife — complete guide", sub="Every one of the 27 commands and every option, with examples and workflows.",
+               toc="Contents", guide="Guide", ref="Command reference", more="More", options="Options", examples="Examples",
+               req="required", default="default", positional="positional", flag="option", global_note="This global option is available on every tool (Options section).",
+               see_above="Page boxes & rotation (`page-info`) — described above under Diagnostics.",
+               cmd_line="Equivalent command line", warn="Warning"),
+}
+
+
+def opt_text(cmd, a, lang):
+    t = guide.TOOLS.get(cmd, {}).get("opts", {}).get(a["id"]) or guide.COMMON.get(a["id"])
+    if not t:
+        raise SystemExit(f"guide: no explanation for {cmd} {a['id']}")
+    return t[lang]
+
+
+def opt_line(cmd, a, lang):
+    l = L[lang]
+    label = a[lang]
+    meta = []
+    if a.get("positional"):
+        meta.append(l["positional"])
+    else:
+        meta.append(f"`{a['flag']}`" + (f" / `{a['short']}`" if a.get("short") else ""))
+    if a.get("required"):
+        meta.append(l["req"])
+    if a.get("default") not in (None, ""):
+        meta.append(f"{l['default']} `{a['default']}`")
+    if a.get("choices"):
+        meta.append(" · ".join(f"`{c}`" for c in a["choices"]))
+    sep = "، " if lang == "fa" else ", "
+    return f"- **{label}** ({sep.join(meta)}): {opt_text(cmd, a, lang)}"
+
+
+def tool_section(t, lang):
+    l = L[lang]
+    g = guide.TOOLS.get(t["cmd"])
+    if g is None:
+        raise SystemExit(f"guide: no section for {t['cmd']}")
+    out = [f"## {t[lang]} — `{t['cmd']}` {{#{t['cmd']}}}", "", t["dfa"] if lang == "fa" else t["den"], ""]
+    if g[f"{lang}_intro"]:
+        out += [g[f"{lang}_intro"], ""]
+    if g[f"{lang}_warn"]:
+        out += [f"> ⚠️ **{l['warn']}:** {g[lang + '_warn']}", ""]
+    out += [f"### {l['options']}", ""]
+    for a in t["args"]:
+        out.append(opt_line(t["cmd"], a, lang))
+    for a in spec.GLOBAL_ARGS:
+        out.append(opt_line(t["cmd"], a, lang))
+    out.append("")
+    if g[f"{lang}_examples"]:
+        out += [f"### {l['examples']}", ""]
+        for title, body in g[f"{lang}_examples"]:
+            out += [f"**{title}**", "", body, ""]
+    out += [f"{l['cmd_line']}: `pdf-knife {t['cmd']} --help`", ""]
+    return out
+
+
+def guide_markdown(lang):
+    l = L[lang]
+    out = [f"# {l['top']} {{#top}}", "", l["sub"], ""]
+    seen = set()
+    after_tools = False
+    out_toc_marker = len(out)
+    for anchor, tfa, ten, bfa, ben in guide.CHAPTERS:
+        title, body = (tfa, bfa) if lang == "fa" else (ten, ben)
+        if body == "{TOOLS}":
+            out += [f"# {title} {{#tools}}", ""]
+            for gid, ge, gf, cmds in spec.GROUPS:
+                gtitle = gf if lang == "fa" else ge
+                out += [f"# {gtitle} {{#group-{gid}}}", ""]
+                for cmd in cmds:
+                    if cmd in seen:
+                        out += [f"- {l['see_above']}", ""]
+                        continue
+                    seen.add(cmd)
+                    out += tool_section(TOOLS[cmd], lang)
+            after_tools = True
+            out += [f"# {l['more']} {{#more}}", ""]
+            continue
+        out += [f"## {title} {{#{anchor}}}", "", body.strip(), ""]
+    missing = set(TOOLS) - seen
+    if missing:
+        raise SystemExit(f"guide: commands missing {missing}")
+    return "\n".join(out).rstrip() + "\n"
+
+
+def github_markdown(md, lang):
+    """{#id} anchors → <a id="id"></a> lines + a table of contents, for GitHub rendering."""
+    import re
+    lines, toc = [], []
+    for line in md.split("\n"):
+        m = re.match(r"^(#{1,3}) (.*?) \{#([a-z0-9-]+)\}$", line)
+        if m:
+            hashes, title, aid = m.groups()
+            lines += [f'<a id="{aid}"></a>', "", f"{hashes} {title}"]
+            if aid != "top":
+                toc.append(("  " if len(hashes) == 2 else "") + f"- [{title.replace('`', '')}](#{aid})")
+        else:
+            lines.append(line)
+    head = "<!-- GENERATED by spec/generate.py from spec/guide.py + spec/spec.py — do not edit by hand. -->\n"
+    if lang == "fa":
+        head += '<div dir="rtl">\n\n'
+    body = "\n".join(lines)
+    i = body.index("\n\n", body.index("# ")) + 2
+    body = body[:i] + f"## {L[lang]['toc']}\n\n" + "\n".join(toc) + "\n\n" + body[i:]
+    tail = "\n</div>\n" if lang == "fa" else ""
+    return head + body + tail
+
+
+def write_guides():
+    for lang in ("fa", "en"):
+        md = guide_markdown(lang)
+        p = GUIDE_ASSET.format(lang=lang)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w", encoding="utf-8").write(md)
+        d = GUIDE_DOC.format(LANG=lang.upper())
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        open(d, "w", encoding="utf-8").write(github_markdown(md, lang))
 
 
 if __name__ == "__main__":

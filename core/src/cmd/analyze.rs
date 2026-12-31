@@ -302,8 +302,8 @@ fn parse_content(
                 .filter_map(|(k, v)| {
                     let id = v.as_reference().ok()?;
                     let gs = doc.get_object(id).and_then(|o| o.as_dict()).ok()?;
-                    let ca = gs.get(b"ca").and_then(|v| v.as_f32()).unwrap_or(1.0) as f64;
-                    let ca_s = gs.get(b"CA").and_then(|v| v.as_f32()).unwrap_or(1.0) as f64;
+                    let ca = gs.get(b"ca").and_then(|v| v.as_float()).unwrap_or(1.0) as f64;
+                    let ca_s = gs.get(b"CA").and_then(|v| v.as_float()).unwrap_or(1.0) as f64;
                     Some((String::from_utf8_lossy(k).to_string(), (ca, ca_s)))
                 })
                 .collect()
@@ -594,8 +594,8 @@ fn collect_extgstate(doc: &Document, resources: &Option<Dictionary>) -> Vec<GsIn
                 Err(_) => continue,
             }
         };
-        let ca = gs_dict.get(b"ca").and_then(|v| v.as_f32()).unwrap_or(1.0) as f64;
-        let ca_s = gs_dict.get(b"CA").and_then(|v| v.as_f32()).unwrap_or(1.0) as f64;
+        let ca = gs_dict.get(b"ca").and_then(|v| v.as_float()).unwrap_or(1.0) as f64;
+        let ca_s = gs_dict.get(b"CA").and_then(|v| v.as_float()).unwrap_or(1.0) as f64;
         list.push(GsInfo {
             name: String::from_utf8_lossy(name).to_string(),
             fill_opacity: ca,
