@@ -5,7 +5,12 @@ plugins {
 
 android {
     namespace = "com.ahuracode.pdfknife"
-    compileSdk = 37
+    compileSdk {
+        // androidx Compose 1.13 requires compiling against API 37.1+
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.ahuracode.pdfknife"

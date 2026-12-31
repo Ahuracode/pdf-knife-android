@@ -40,6 +40,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val current: Screen get() = backStack.last()
 
     var currentPdf by mutableStateOf<PickedFile?>(null)
+        private set
     var busyKey by mutableStateOf<String?>(null)
     val runs = mutableStateMapOf<String, ToolRun>()
     var message by mutableStateOf<String?>(null)
@@ -72,7 +73,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setCurrentPdf(f: PickedFile?) {
+    fun selectCurrentPdf(f: PickedFile?) {
         val old = currentPdf
         currentPdf = f
         // Replace the old default input in every form that still uses it.

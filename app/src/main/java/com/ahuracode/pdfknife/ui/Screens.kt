@@ -107,7 +107,7 @@ fun AppTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> U
 fun HomeScreen(vm: AppViewModel) {
     var query by remember { mutableStateOf("") }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) vm.importFile(uri) { vm.setCurrentPdf(it) }
+        if (uri != null) vm.importFile(uri) { vm.selectCurrentPdf(it) }
     }
     val ctx = LocalContext.current
     Scaffold(topBar = {
@@ -141,7 +141,7 @@ fun HomeScreen(vm: AppViewModel) {
                             vm.currentPdf?.let { f ->
                                 Row {
                                     TextButton(onClick = { FileStore.share(ctx, f.file) }) { Text(stringResource(R.string.share)) }
-                                    TextButton(onClick = { vm.setCurrentPdf(null) }) { Text(stringResource(R.string.clear)) }
+                                    TextButton(onClick = { vm.selectCurrentPdf(null) }) { Text(stringResource(R.string.clear)) }
                                 }
                             }
                         }
@@ -229,7 +229,7 @@ fun ToolScreen(vm: AppViewModel, cmd: String) {
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             run?.let {
                 RunResultCard(it, saver, onViewFull = { vm.navigate(Screen.Output(cmd)) }) { f ->
-                    vm.setCurrentPdf(f)
+                    vm.selectCurrentPdf(f)
                     Toast.makeText(ctx, f.name, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -354,7 +354,7 @@ fun RawScreen(vm: AppViewModel) {
                                 TextButton(onClick = { FileStore.share(ctx, f) }) { Text(stringResource(R.string.share)) }
                                 TextButton(onClick = { append(f.absolutePath) }) { Text(stringResource(R.string.insert)) }
                                 if (f.name.endsWith(".pdf", true)) TextButton(onClick = {
-                                    vm.setCurrentPdf(com.ahuracode.pdfknife.core.PickedFile(f.name, f.absolutePath))
+                                    vm.selectCurrentPdf(com.ahuracode.pdfknife.core.PickedFile(f.name, f.absolutePath))
                                 }) { Text(stringResource(R.string.use_as_input)) }
                                 TextButton(onClick = { vm.deleteRawFile(f) }) { Text(stringResource(R.string.remove)) }
                             }

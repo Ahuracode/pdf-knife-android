@@ -63,6 +63,6 @@ class MainActivity : ComponentActivity() {
             }
             else -> null
         }
-        if (uri != null) vm.importFile(uri) { vm.setCurrentPdf(it) }
+        if (uri != null) vm.importFile(uri) { vm.selectCurrentPdf(it) }
     }
 }
