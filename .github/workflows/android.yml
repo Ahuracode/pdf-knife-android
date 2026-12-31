@@ -95,7 +95,7 @@ jobs:
 
       - name: Every UI form option → argv → original clap parser
         run: |
-          UI_ARGV_SAMPLES=app/build/ui-argv/samples.json \
+          UI_ARGV_SAMPLES="$PWD/app/build/ui-argv/samples.json" \
             cargo test --locked -p pdfknife-android-bridge --test ui_argv -- --nocapture
 
       - name: Collect APKs

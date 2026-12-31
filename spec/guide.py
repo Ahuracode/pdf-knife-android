@@ -447,10 +447,12 @@ Content tagged with the standard `/Artifact <</Subtype /Watermark>>` marker is r
     ("wm-tuning", "آستانه شفافیت، کلیدواژه‌ها و پیش‌نمایش", "Opacity threshold, keywords and dry run",
      """- **آستانه شفافیت** (پیش‌فرض ۰٫۸): فقط لایه‌هایی که از این عدد شفاف‌ترند «کم‌رنگ» حساب می‌شوند. اگر محتوای عادی (مثلاً یک تصویر نیمه‌شفاف مفید) هم حذف شد، آن را کم کنید (۰٫۵ یا ۰٫۳). اگر واترمارک کم‌رنگی پیدا نشد، تا ۰٫۹–۱٫۰ زیاد کنید.
 - **کلیدواژه‌ها**: برای حاشیه‌نویسی‌ها و فرم‌ها مهم‌اند (نه برای متن داخل محتوا). مثال: `CONFIDENTIAL`، `DRAFT`، «محرمانه»، «پیش‌نویس». مقایسه به حروف بزرگ/کوچک حساس نیست.
-- **پیش‌نمایش (dry-run)**: هیچ فایلی نمی‌سازد؛ گزارش را با `[预览]` نشان می‌دهد. بی‌خطرترین راه برای آزمودن تنظیمات.""",
+- **پیش‌نمایش (dry-run)**: هیچ فایلی نمی‌سازد؛ گزارش را با `[预览]` نشان می‌دهد. بی‌خطرترین راه برای آزمودن تنظیمات.
+- **محدودیت**: آشکارسازهای محتوایی فقط بلوک‌های q…Q با حداکثر ۲۰۰ عملگر را بررسی می‌کنند (تا کل صفحه به اشتباه واترمارک تشخیص داده نشود). واترمارکی که داخل یک بلوک بزرگ‌تر کشیده شده باشد را با «جستجو در جریان محتوا» حذف کنید.""",
      """- **Opacity threshold** (default 0.8): only layers more transparent than this count as faint. Lower it (0.5 or 0.3) if useful content got removed; raise it to 0.9–1.0 if a faint watermark is missed.
 - **Keywords** matter for annotations and form fields (not for text inside the content stream). Comparison is case-insensitive.
-- **Dry run** writes no file and tags findings with `[预览]` — the safe way to try settings."""),
+- **Dry run** writes no file and tags findings with `[预览]` — the safe way to try settings.
+- **Limit**: content detectors only judge q…Q blocks of at most 200 operators (so a whole page is never mistaken for a watermark). Remove a watermark drawn inside a bigger block with Content-stream search."""),
     ("stream-search", "جستجو در جریان محتوا (stream-search)", "Content-stream search",
      """وقتی آشکارسازها چیزی پیدا نمی‌کنند، می‌توانید دقیقاً بگویید چه چیزی حذف شود. بلوکی که الگو را در بر دارد (q…Q، یا اگر نبود BT…ET) کامل حذف می‌شود.
 

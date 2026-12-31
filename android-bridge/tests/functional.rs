@@ -295,6 +295,10 @@ fn cases() -> Vec<Case> {
             let x = xobject_names(&o.doc("o.pdf"), 1);
             assert!(x.contains(&"ImOk".to_string()) && !x.contains(&"ImWm".to_string()), "{x:?}");
         }),
+        case!("remove-watermark", "integer rotation matrix (port fix)", ["remove-watermark", "-i", "@introt", "-o", "@out:o.pdf", "--text"], true, |o| {
+            let c = content(&o.doc("o.pdf"), 1);
+            assert!(!c.contains("ROTATED-INT") && c.contains("Normal body text"), "{c}");
+        }),
         case!("remove-watermark", "encrypted input + --password", ["remove-watermark", "--input=@encrypted", "--output=@out:o.pdf", "--password=secret"], true, |o| {
             assert!(!content(&o.doc("o.pdf"), 1).contains("CONFIDENTIAL"));
         }),
@@ -592,6 +596,7 @@ fn cases() -> Vec<Case> {
 ///   F4 patch-op / insert-op on an XObject/object stream left a stale /Length → corrupt output
 const PORT_FIX_CASES: &[(&str, &str, &str)] = &[
     ("remove-watermark", "--stream-search in resource streams", "F2"),
+    ("remove-watermark", "integer rotation matrix (port fix)", "F1"),
     ("sanitize", "everything (default)", "F2+F3"),
     ("sanitize", "--flatten-forms", "F2"),
     ("sanitize", "--flatten-forms wins over --remove-forms", "F2"),

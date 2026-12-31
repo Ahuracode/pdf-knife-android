@@ -74,6 +74,7 @@ Content tagged with the standard `/Artifact <</Subtype /Watermark>>` marker is r
 - **Opacity threshold** (default 0.8): only layers more transparent than this count as faint. Lower it (0.5 or 0.3) if useful content got removed; raise it to 0.9–1.0 if a faint watermark is missed.
 - **Keywords** matter for annotations and form fields (not for text inside the content stream). Comparison is case-insensitive.
 - **Dry run** writes no file and tags findings with `[预览]` — the safe way to try settings.
+- **Limit**: content detectors only judge q…Q blocks of at most 200 operators (so a whole page is never mistaken for a watermark). Remove a watermark drawn inside a bigger block with Content-stream search.
 
 ## Content-stream search {#stream-search}
 

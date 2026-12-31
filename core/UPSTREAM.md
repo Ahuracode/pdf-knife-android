@@ -15,4 +15,21 @@ Changes made for the Android port (behaviour of every command is unchanged):
   binary working exactly as before (`cargo run -p pdf-knife -- …`).
 * `Cargo.toml`: added the `[lib]` target; the release profile moved to the workspace root.
 
-All files in `src/cmd/` and `src/util.rs` are byte-for-byte identical to upstream.
+## Port fixes (found by the 0.2.0 functional audit, see `../AUDIT.md`)
+
+Apart from the four fixes below, all files in `src/cmd/` and `src/util.rs` are identical to upstream.
+Every change is marked with an `Android-port fix` comment. On inputs that do not trigger these bugs
+the output is byte-identical to the upstream binary (verified in CI on 126 of 150 audit cases; the
+remaining 24 differ only because of these fixes).
+
+| # | Bug in upstream | Fix | Files |
+|---|---|---|---|
+| F1 | Numeric operands/values were read with lopdf `as_f32()`, which only accepts *Real* objects. Integer operands — `/F1 12 Tf`, `72 700 Td`, `/ca 0`, an integer `cm` rotation — were silently treated as 0 / default: `text-info` printed every position as (0,0) and size 12, `inspect`/`auto-outline --detect-headings` could not see font sizes, opacity `0` and integer rotation matrices escaped watermark detection. | `as_f32()` → `as_float()` (Integer or Real). | analyze.rs, obj_view.rs, text.rs, watermark.rs |
+| F2 | lopdf 0.39 `Stream::decompressed_content()` fails on a stream without `/Filter` (uncompressed). Commands errored with `missing required dictionary key "Filter"` (`obj --stream`, `list-res --show-stream`, `list-ops/patch-op/insert-op --xobject`, `extract-image` of raw images, `font-info --cmap`) and detectors silently skipped such streams (form-content watermark check, `--search-resource-streams`, ToUnicode maps, `sanitize --flatten-forms` appearances). | `DecodedContent::decompressed_content_or_raw()` in util.rs: unfiltered streams return their bytes as-is. | util.rs + 6 cmd files |
+| F3 | `sanitize` in its default "everything" mode removed `/Annots` **before** flattening forms, so flattening found no widgets and filled-in form values were lost. | Flatten/remove forms first, then remove annotations. | document.rs |
+| F4 | `patch-op`/`insert-op` on an object or Form XObject replaced the stream bytes without updating `/Length`; when the new content was not re-compressed on save the output object was corrupt (read back as a plain dictionary). | `Stream::set_plain_content()` (updates `/Length`). | content.rs |
+
+Known upstream behaviours that were **not** changed (documented in the in-app guide): `remove-watermark` does not look
+inside a `q…Q` block that spans more than 200 operators; `list-res --query` matches resource names only;
+`outline --depth` counts from 0; `del-res` only works when `/Resources` is a direct dictionary of the page;
+`auto-outline` ignores short lines above y = 740 as running headers.

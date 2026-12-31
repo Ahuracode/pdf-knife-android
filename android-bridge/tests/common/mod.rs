@@ -388,6 +388,21 @@ pub fn book() -> Document {
     b.finish(dictionary! {}, None)
 }
 
+/// A text watermark rotated 90° with an *integer* matrix (`0 1 -1 0 300 100 cm`), as many
+/// generators write it; upstream missed it (port fix F1).
+pub fn int_rotated() -> Document {
+    let mut b = Builder::new();
+    let font = b.font();
+    let mut ops = vec![];
+    text(&mut ops, "F1", 12.0, 72.0, 700.0, "Normal body text");
+    ops.push(op("q", vec![]));
+    ops.push(op("cm", vec![i(0), i(1), i(-1), i(0), i(300), i(100)]));
+    text(&mut ops, "F1", 40.0, 0.0, 0.0, "ROTATED-INT");
+    ops.push(op("Q", vec![]));
+    b.page(ops, dictionary! {"Font" => dictionary! {"F1" => font}}, dictionary! {});
+    b.finish(dictionary! {}, None)
+}
+
 /// `basic()` plus a two-level bookmark outline.
 pub fn with_outline() -> Document {
     let mut doc = basic();
@@ -446,6 +461,7 @@ pub fn write_all(dir: &Path) -> std::collections::BTreeMap<&'static str, PathBuf
     put("basic", basic());
     put("raw", basic());
     put("book", book());
+    put("introt", int_rotated());
     put("watermarks", watermarks());
     put("secure", secure());
     put("outline", with_outline());
