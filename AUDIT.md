@@ -77,7 +77,8 @@ Emulator: *UI run* = navigated, configured and run through the real UI and JNI, 
 | F3 | core (upstream) | `sanitize` (default mode) removed annotations before flattening forms. | Filled-in form values lost instead of flattened. | Flatten/remove forms first. |
 | F4 | core (upstream) | `patch-op`/`insert-op` on an object/XObject stream kept the old `/Length`. | Corrupt output object (read back as a dictionary) when the new stream was not re-compressed. | `set_plain_content()` updates `/Length`. |
 | A1 | app | `list-res --query` labelled “keyword (name or type)” | Misleading: it only matches resource names. | Label + help + guide corrected. |
-| A2 | CI | Bridge tests ran with captured output in parallel | The process-wide stdout/stderr redirect of the bridge requires `--nocapture` and serial runs. | CI runs `--nocapture --test-threads=1`. |
+| A2 | app | Guide search kept the old scroll position | After opening the guide at a tool's section, a new search showed its results above the visible area (the result count was off-screen). | A new search scrolls to the top (found by the emulator test). |
+| A3 | CI | Bridge tests ran with captured output in parallel | The process-wide stdout/stderr redirect of the bridge requires `--nocapture` and serial runs. | CI runs `--nocapture --test-threads=1`. |
 
 All core fixes are marked `Android-port fix` in the source and listed in `core/UPSTREAM.md`.
 
@@ -92,7 +93,37 @@ All core fixes are marked `Android-port fix` in the source and listed in `core/U
 
 ## On-device tests
 
-EMULATOR_RESULTS
+Run in CI on every push (job “Instrumented tests”, Android 11 / API 30 x86_64 emulator, real debug APK with the
+native library; run [53057577992](https://github.com/Ahuracode/pdf-knife-android/actions/runs/53057577992)): **OK (13 tests)**.
+
+| Test class | Test | Result |
+|---|---|---|
+| AppUiTest | runsAreLoggedAndExportedAsMarkdown | PASS |
+| AppUiTest | removeWatermarkThroughTheUi | PASS |
+| AppUiTest | everyToolScreenAndEveryOtherScreenOpens | PASS |
+| AppUiTest | analyzeThroughTheUi | PASS |
+| AppUiTest | mergeThroughTheUi | PASS |
+| AppUiTest | sanitizeThroughTheUi | PASS |
+| AppUiTest | failedRunIsCaughtAndLoggedAsError | PASS |
+| AppUiTest | cliHelpButtonRunsOriginalHelp | PASS |
+| AppUiTest | passwordIsMaskedInLogs | PASS |
+| AppUiTest | nativeLibraryLoadsAndCoreVersion | PASS |
+| AppUiTest | pageOpThroughTheUiTyping | PASS |
+| AppUiTest | helpOpensTheToolSectionAndSearches | PASS |
+| PersianRtlTest | persianLocaleRendersRtl | PASS |
+
+What they check:
+- **App launch / native core:** `libpdfknife.so` loads, core version 0.2.0, home screen renders.
+- **Every screen:** all 27 tool screens open from their home-screen card (form, guide button and `--help` button present), plus Guide, Logs, Raw command, Settings.
+- **End-to-end through the real UI + JNI** on the bundled `sample.pdf` / `watermarks.pdf` (generated fixtures):
+  `remove-watermark --all-pages` (watermark text gone from all 5 pages, body text kept), `merge` (5 + 2 = 7 pages),
+  `analyze`, `sanitize` (AcroForm removed), `page-op` (page typed into the form through the keyboard, delete + rotate → 4 pages, page 1 rotated 90°),
+  `doc-info`; the original `--help` button.
+- **Logs:** each run is logged with argv, input file + size, exit code and output; the Logs list and detail screen open; Markdown export
+  contains the header, the fenced command and the metadata table; the password typed into a form is stored only as `••••`;
+  a failing run (missing input) is caught, shown as failed and logged at ERROR level.
+- **Guide:** the tool's help button opens the guide at that tool's section; search shows results.
+- **Persian / RTL:** with the in-app language set to فارسی the configuration and window are right-to-left, tool titles and the guide are Persian.
 
 ## Reproduce
 
