@@ -19,7 +19,7 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set version
         id: ver
@@ -36,7 +36,7 @@ jobs:
           python3 spec/generate.py
           git diff --exit-code
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -50,12 +50,15 @@ jobs:
       - name: Rust tests (CLI coverage + bridge smoke test)
         run: cargo test --locked --workspace -- --nocapture
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install NDK
+      - name: Install NDK (preinstalled Android SDK on the runner)
         run: |
-          sdkmanager --install "ndk;${NDK_VERSION}"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "Using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "ndk;${NDK_VERSION}" "platform-tools" > /dev/null
+          echo "ANDROID_NDK_HOME=$SDK/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          ls "$SDK/ndk"
 
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
