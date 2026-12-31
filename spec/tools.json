@@ -1,0 +1,1310 @@
+{
+ "tools": [
+  {
+   "cmd": "remove-watermark",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": "--input",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "annot",
+     "kind": "switch",
+     "flag": "--annot",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "text",
+     "kind": "switch",
+     "flag": "--text",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "curve",
+     "kind": "switch",
+     "flag": "--curve",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "path",
+     "kind": "switch",
+     "flag": "--path",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "trace",
+     "kind": "switch",
+     "flag": "--trace",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "form",
+     "kind": "switch",
+     "flag": "--form",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "image",
+     "kind": "switch",
+     "flag": "--image",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pattern",
+     "kind": "switch",
+     "flag": "--pattern",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "opacity_threshold",
+     "kind": "float",
+     "flag": "--opacity-threshold",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "keyword",
+     "kind": "list",
+     "flag": "--keyword",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "dry_run",
+     "kind": "switch",
+     "flag": "--dry-run",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "stream_search",
+     "kind": "text",
+     "flag": "--stream-search",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "search_resource_streams",
+     "kind": "switch",
+     "flag": "--search-resource-streams",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "res_del",
+     "kind": "text",
+     "flag": "--res-del",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "res_skip",
+     "kind": "text",
+     "flag": "--res-skip",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "sanitize",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": "--input",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "remove_perms",
+     "kind": "switch",
+     "flag": "--remove-perms",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "flatten_forms",
+     "kind": "switch",
+     "flag": "--flatten-forms",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "remove_forms",
+     "kind": "switch",
+     "flag": "--remove-forms",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "remove_actions",
+     "kind": "switch",
+     "flag": "--remove-actions",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "remove_sigs",
+     "kind": "switch",
+     "flag": "--remove-sigs",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "remove_annots",
+     "kind": "switch",
+     "flag": "--remove-annots",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "clean_meta",
+     "kind": "switch",
+     "flag": "--clean-meta",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "analyze",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "list-res",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "query",
+     "kind": "text",
+     "flag": "--query",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "name",
+     "kind": "text",
+     "flag": "--name",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "show_stream",
+     "kind": "switch",
+     "flag": "--show-stream",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "list-images",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "list-annots",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "font-info",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "name",
+     "kind": "text",
+     "flag": "--name",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "cmap",
+     "kind": "switch",
+     "flag": "--cmap",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "widths",
+     "kind": "switch",
+     "flag": "--widths",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "doc-info",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "outline",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "depth",
+     "kind": "int",
+     "flag": "--depth",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "obj",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "id",
+     "kind": "int",
+     "flag": "--id",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "trailer",
+     "kind": "switch",
+     "flag": "--trailer",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "catalog",
+     "kind": "switch",
+     "flag": "--catalog",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "stream",
+     "kind": "switch",
+     "flag": "--stream",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "hex-view",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "text-info",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "inspect",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "annots",
+     "kind": "switch",
+     "flag": "--annots",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "resources",
+     "kind": "switch",
+     "flag": "--resources",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "raw",
+     "kind": "switch",
+     "flag": "--raw",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "text",
+     "kind": "switch",
+     "flag": "--text",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "page-info",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "set_box",
+     "kind": "text",
+     "flag": "--set-box",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "rect",
+     "kind": "fixed",
+     "flag": "--rect",
+     "positional": false,
+     "n": 4
+    },
+    {
+     "id": "output",
+     "kind": "out_file_opt",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "rotate",
+     "kind": "switch",
+     "flag": "--rotate",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "set_rotate",
+     "kind": "int",
+     "flag": "--set-rotate",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "extract",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "text",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file_opt",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "import",
+   "args": [
+    {
+     "id": "input_pdf",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output_pdf",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "stream_file",
+     "kind": "in_file",
+     "flag": "--stream-file",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "strip_whitespace",
+     "kind": "switch",
+     "flag": "--strip-whitespace",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "list-ops",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "category",
+     "kind": "text",
+     "flag": "--category",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "op",
+     "kind": "list",
+     "flag": "--op",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "stats",
+     "kind": "switch",
+     "flag": "--stats",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "offsets",
+     "kind": "switch",
+     "flag": "--offsets",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "xobject",
+     "kind": "text",
+     "flag": "--xobject",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "all_pages",
+     "kind": "switch",
+     "flag": "--all-pages",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "delete-ops",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "range",
+     "kind": "fixed",
+     "flag": "--range",
+     "positional": false,
+     "n": 2
+    },
+    {
+     "id": "skip",
+     "kind": "list",
+     "flag": "--skip",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "replace",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "old",
+     "kind": "text",
+     "flag": "--old",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "new",
+     "kind": "text",
+     "flag": "--new",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "regex",
+     "kind": "switch",
+     "flag": "--regex",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "patch-op",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": "--input",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "obj_id",
+     "kind": "int",
+     "flag": "--obj-id",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "index",
+     "kind": "int",
+     "flag": "--index",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "operator",
+     "kind": "text",
+     "flag": "--operator",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "operands",
+     "kind": "list",
+     "flag": "--operands",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "xobject",
+     "kind": "text",
+     "flag": "--xobject",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "insert-op",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": "--input",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "obj_id",
+     "kind": "int",
+     "flag": "--obj-id",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "index",
+     "kind": "int",
+     "flag": "--index",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "operator",
+     "kind": "text",
+     "flag": "--operator",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "operands",
+     "kind": "list",
+     "flag": "--operands",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "xobject",
+     "kind": "text",
+     "flag": "--xobject",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "del-res",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "res_type",
+     "kind": "text",
+     "flag": "--res-type",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "res_name",
+     "kind": "text",
+     "flag": "--res-name",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "extract-image",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "page",
+     "kind": "int",
+     "flag": "--page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "res_name",
+     "kind": "text",
+     "flag": "--res-name",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "set-obj",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "id",
+     "kind": "int",
+     "flag": "--id",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "key",
+     "kind": "text",
+     "flag": "--key",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "value",
+     "kind": "text",
+     "flag": "--value",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "merge",
+   "args": [
+    {
+     "id": "inputs",
+     "kind": "in_files",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "pages",
+     "kind": "list",
+     "flag": "--pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "page-op",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "delete",
+     "kind": "list",
+     "flag": "--delete",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "rotate",
+     "kind": "list",
+     "flag": "--rotate",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "keep",
+     "kind": "list",
+     "flag": "--keep",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "reorder",
+     "kind": "list",
+     "flag": "--reorder",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
+   "cmd": "auto-outline",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "title_prefix",
+     "kind": "text",
+     "flag": "--title-prefix",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "detect_headings",
+     "kind": "switch",
+     "flag": "--detect-headings",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "hierarchical",
+     "kind": "switch",
+     "flag": "--hierarchical",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "preview_headings",
+     "kind": "switch",
+     "flag": "--preview-headings",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "min_font_size",
+     "kind": "float",
+     "flag": "--min-font-size",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "max_per_page",
+     "kind": "int",
+     "flag": "--max-per-page",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "chapter_pattern",
+     "kind": "text",
+     "flag": "--chapter-pattern",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "section_pattern",
+     "kind": "text",
+     "flag": "--section-pattern",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "subsection_pattern",
+     "kind": "text",
+     "flag": "--subsection-pattern",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "fallback_to_pages",
+     "kind": "switch",
+     "flag": "--fallback-to-pages",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "force",
+     "kind": "switch",
+     "flag": "--force",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  }
+ ],
+ "global": [
+  {
+   "id": "password",
+   "kind": "text",
+   "flag": "--password",
+   "positional": false,
+   "n": 0
+  }
+ ]
+}

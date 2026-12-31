@@ -1,0 +1,23 @@
+[package]
+name = "pdf-knife"
+version = "0.1.0"
+edition = "2024"
+description = "PDF 命令行工具：内容流编辑 / 水印去除 / 页面操作 / 结构分析"
+license = "MIT"
+authors = ["molin"]
+repository = "https://github.com/zeromoul/pdf-knife"
+
+[lib]
+name = "pdf_knife"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pdf-knife"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.4", features = ["derive"] }
+anyhow = "1.0"
+regex = "1.10"
+lopdf = "0.39.0"
+encoding_rs = "0.8"

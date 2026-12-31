@@ -1,0 +1,132 @@
+package com.ahuracode.pdfknife.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.ahuracode.pdfknife.core.FileStore
+import com.ahuracode.pdfknife.core.PdfKnife
+import com.ahuracode.pdfknife.core.PickedFile
+import com.ahuracode.pdfknife.core.RunResult
+import com.ahuracode.pdfknife.tools.BuildResult
+import com.ahuracode.pdfknife.tools.FormState
+import com.ahuracode.pdfknife.tools.OutputTarget
+import com.ahuracode.pdfknife.tools.ArgBuilder
+import com.ahuracode.pdfknife.tools.ArgKind
+import com.ahuracode.pdfknife.tools.ToolSpecs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+sealed class Screen {
+    data object Home : Screen()
+    data class Tool(val cmd: String) : Screen()
+    data object Raw : Screen()
+    data object About : Screen()
+    data class Output(val key: String) : Screen()
+}
+
+/** Result of a run plus the files it was expected to produce. */
+data class ToolRun(val result: RunResult, val outputs: List<OutputTarget>)
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    val backStack = mutableStateListOf<Screen>(Screen.Home)
+    val current: Screen get() = backStack.last()
+
+    var currentPdf by mutableStateOf<PickedFile?>(null)
+    var busyKey by mutableStateOf<String?>(null)
+    val runs = mutableStateMapOf<String, ToolRun>()
+    var message by mutableStateOf<String?>(null)
+
+    var rawArgs by mutableStateOf("")
+    val rawFiles = mutableStateListOf<File>()
+
+    private val forms = HashMap<String, FormState>()
+
+    init {
+        FileStore.cleanup(app)
+        refreshRawFiles()
+    }
+
+    fun navigate(s: Screen) { backStack.add(s) }
+    fun back(): Boolean = if (backStack.size > 1) { backStack.removeAt(backStack.lastIndex); true } else false
+
+    fun form(cmd: String): FormState = forms.getOrPut(cmd) {
+        FormState(ToolSpecs.byCmd(cmd)!!)
+    }.also { it.applyDefaultInput(currentPdf) }
+
+    fun importFile(uri: Uri, onDone: (PickedFile) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val f = withContext(Dispatchers.IO) { FileStore.import(getApplication(), uri) }
+                onDone(f)
+            } catch (e: Exception) {
+                message = "⚠ ${e.message ?: e}"
+            }
+        }
+    }
+
+    fun setCurrentPdf(f: PickedFile?) {
+        val old = currentPdf
+        currentPdf = f
+        // Replace the old default input in every form that still uses it.
+        forms.values.forEach { form ->
+            form.args.forEach { a ->
+                if (a.spec.kind == ArgKind.IN_FILE && a.spec.mime == "application/pdf" && (a.file == null || a.file == old)) {
+                    a.file = f
+                }
+            }
+        }
+    }
+
+    fun runTool(cmd: String, onError: (BuildResult.Error) -> Unit) {
+        val form = form(cmd)
+        val ctx = getApplication<Application>()
+        val runDir = FileStore.newRunDir(ctx)
+        when (val b = ArgBuilder.build(form, runDir)) {
+            is BuildResult.Error -> onError(b)
+            is BuildResult.Ok -> execute(cmd, b.args, b.outputs)
+        }
+    }
+
+    fun runHelp(cmd: String) = execute(cmd, listOf(cmd, "--help"), emptyList())
+
+    fun runRaw() {
+        val args = ArgBuilder.splitArgs(rawArgs)
+        execute(RAW_KEY, args, emptyList()) { refreshRawFiles() }
+    }
+
+    private fun execute(key: String, args: List<String>, outputs: List<OutputTarget>, after: () -> Unit = {}) {
+        if (busyKey != null) return
+        busyKey = key
+        viewModelScope.launch {
+            try {
+                val r = PdfKnife.run(getApplication(), args)
+                runs[key] = ToolRun(r, outputs)
+            } finally {
+                busyKey = null
+                after()
+            }
+        }
+    }
+
+    fun refreshRawFiles() {
+        val dir = FileStore.rawDir(getApplication())
+        rawFiles.clear()
+        rawFiles.addAll(dir.listFiles()?.filter { it.isFile }?.sortedByDescending { it.lastModified() } ?: emptyList())
+    }
+
+    fun rawOutputPath(name: String): String = File(FileStore.rawDir(getApplication()), FileStore.sanitize(name)).absolutePath
+
+    fun deleteRawFile(f: File) { f.delete(); refreshRawFiles() }
+
+    companion object {
+        const val RAW_KEY = "__raw__"
+    }
+}

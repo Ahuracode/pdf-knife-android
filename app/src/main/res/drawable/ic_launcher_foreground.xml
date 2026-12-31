@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- page -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M36,28h26l10,10v42a2,2 0,0 1,-2 2H36a2,2 0,0 1,-2 -2V30a2,2 0,0 1,2 -2z" />
+    <path android:fillColor="#FFCDD2" android:pathData="M62,28v10h10z" />
+    <!-- knife blade -->
+    <path android:fillColor="#37474F"
+        android:pathData="M40,70 L66,44 C69,41 73,43 71,47 L46,74 Z" />
+    <!-- handle -->
+    <path android:fillColor="#212121"
+        android:pathData="M40,70 L46,74 L39,81 C37,83 33,79 35,77 Z" />
+</vector>
