@@ -99,6 +99,8 @@ fun HelpScreen(vm: AppViewModel, anchor: String?) {
             if (i >= 0) list.scrollToItem(i + 1)
         }
     }
+    // a new search shows its results from the top (result count first)
+    LaunchedEffect(query) { if (query.isNotBlank()) list.scrollToItem(0) }
     Scaffold(topBar = { AppTopBar(stringResource(R.string.guide), { vm.back() }) }) { pad ->
         Column(Modifier.padding(pad).imePadding().fillMaxSize()) {
             OutlinedTextField(

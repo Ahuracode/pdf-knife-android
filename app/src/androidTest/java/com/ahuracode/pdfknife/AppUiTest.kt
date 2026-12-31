@@ -8,7 +8,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -73,9 +75,13 @@ class AppUiTest {
     private fun openTool(cmd: String) {
         home()
         rule.onNodeWithTag("home-list").performScrollToNode(hasTestTag("tool-$cmd"))
-        rule.onAllNodesWithTag("tool-$cmd").onFirst().performClick()
-        rule.onNodeWithTag("tool-cmd").assertExists()
-        assertEquals(Screen.Tool(cmd), vm.current)
+        for (attempt in 1..3) {
+            rule.onAllNodesWithTag("tool-$cmd").onFirst().performScrollTo().performClick()
+            rule.waitForIdle()
+            if (vm.current == Screen.Tool(cmd)) break
+        }
+        assertEquals("tapping the $cmd card must open its screen", Screen.Tool(cmd), vm.current)
+        rule.onNodeWithTag("tool-cmd").assertTextEquals(cmd)
     }
 
     private fun runAndWait(cmd: String) {

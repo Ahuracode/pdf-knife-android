@@ -13,7 +13,11 @@
 
 PDF Knife is a precise PDF surgery tool: smart watermark removal, sanitizing, structure analysis,
 content-stream editing, page operations and more. This app runs the **original Rust code of
-pdf-knife unchanged** on your phone and gives every command a native Material 3 form.
+pdf-knife** on your phone (plus four small, documented bug fixes) and gives every command a native Material 3 form.
+
+**New in 0.2.0:** a complete built-in **guide** (Persian + English), **advanced logs** with Markdown export,
+and an extensive **[functional audit](AUDIT.md)** — every command run on test PDFs, compared with the upstream binary,
+and exercised on an Android emulator in CI.
 
 ### Credit
 
@@ -46,6 +50,19 @@ App features:
 * Equivalent command line shown for every form; **Help** prints the original `--help`.
 * **Raw command** screen: run any `pdf-knife …` argument list, insert input/output paths with buttons.
 * Runs off the main thread with progress and clear error output (exit code + message).
+* **Guide (راهنما)** — a complete, searchable, right-to-left Persian guide (English as second language):
+  how to open/save files, every one of the 27 commands and **every option** in plain language with examples,
+  the watermark workflow (analyze → dry run → remove → verify), the 8 watermark types, opacity threshold, keywords,
+  stream-search and `--res-del`/`--res-skip` syntax, sanitize options, surgical tools (with warnings), page ranges,
+  password-protected files, raw command, logs and FAQ/troubleshooting. Reachable from the home screen and from every
+  tool (opens that tool's section); the original `--help` button is still there. Also on GitHub:
+  **[docs/GUIDE_FA.md](docs/GUIDE_FA.md)** · [docs/GUIDE_EN.md](docs/GUIDE_EN.md).
+* **Logs** — every run is stored persistently: time, tool, full command line (password masked), input/output
+  files and sizes, duration, exit code, captured output, errors/stack traces, app/core version, device and Android
+  version; levels DEBUG/INFO/WARN/ERROR incl. app events, app crashes and caught native panics (with backtrace in
+  verbose mode). Filter by level/tool/success/date, full-text search, detail view, delete/clear, retention setting.
+  **Export to Markdown** (one entry, the filtered set or everything) via Save (SAF) or the share sheet.
+* Settings: language (system / فارسی / English), verbose logging, log retention.
 * UI in English and Persian (RTL). Android 7.0+ (API 24), arm64-v8a / armeabi-v7a / x86_64.
 
 > Reports printed by the core (e.g. `analyze`, `doc-info`) keep the original tool's wording (Chinese),
@@ -54,10 +71,11 @@ App features:
 ### How it works
 
 ```
-core/            original pdf-knife (vendored, MIT © molin) + tiny lib refactor, see core/UPSTREAM.md
-android-bridge/  Rust cdylib (JNI): run(args[], logPath) → original clap parser, stdout/stderr captured
-spec/            single source of truth for the UI → generates ToolSpecs.kt, strings (en/fa), FEATURES.md
-app/             Kotlin + Jetpack Compose + Material 3
+core/            original pdf-knife (vendored, MIT © molin) + lib refactor + 4 bug fixes, see core/UPSTREAM.md
+android-bridge/  Rust cdylib (JNI): run(args[], logPath) → original clap parser, stdout/stderr captured,
+                 panics caught; tests/: spec coverage, functional audit (151 cases), UI-argv check
+spec/            single source of truth → ToolSpecs.kt, strings (en/fa), FEATURES.md, guide (assets + docs/)
+app/             Kotlin + Jetpack Compose + Material 3; src/test (JVM) + src/androidTest (emulator)
 ```
 
 The app builds the exact argument vector (`pdf-knife <command> …`) from the form and passes it to the
@@ -78,10 +96,11 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -P 24 -o app/src/main/jniLibs \
   build --release -p pdfknife-android-bridge
 
 ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
-cargo test --workspace -- --nocapture   # CLI coverage + bridge smoke tests
+cargo test --workspace -- --nocapture --test-threads=1   # coverage, smoke, functional audit
+./gradlew testDebugUnitTest connectedDebugAndroidTest       # JVM + device tests
 ```
 
-After editing `spec/spec.py` run `python3 spec/generate.py`. CI (`.github/workflows/android.yml`)
+After editing `spec/spec.py` or `spec/guide.py` run `python3 spec/generate.py`. See [AUDIT.md](AUDIT.md) for the test strategy. CI (`.github/workflows/android.yml`)
 builds the native libraries and APKs on every push and publishes a GitHub Release for tags `v*`.
 
 The release APK is signed with a debug key so it installs directly; use your own key for store distribution.
@@ -99,7 +118,10 @@ Android port © 2026 Ahura (Ahuracode).
 
 **PDF Knife** نسخه کامل اندروید ابزار [pdf-knife](https://github.com/zeromoul/pdf-knife) است؛ یک چاقوی سوئیسی برای جراحی دقیق فایل‌های PDF:
 حذف هوشمند واترمارک، پاک‌سازی و ایمن‌سازی، تحلیل ساختار، ویرایش جریان محتوا، عملیات صفحه و بسیاری قابلیت دیگر.
-این برنامه **کد اصلی Rust ابزار pdf-knife را بدون تغییر** روی گوشی اجرا می‌کند و برای هر فرمان یک فرم بومی Material 3 دارد.
+این برنامه **کد اصلی Rust ابزار pdf-knife** را (با چهار اصلاح کوچک و مستند) روی گوشی اجرا می‌کند و برای هر فرمان یک فرم بومی Material 3 دارد.
+
+**تازه‌های نسخه 0.2.0:** **راهنمای کامل فارسی** درون برنامه، **سیستم گزارش (لاگ) پیشرفته** با خروجی Markdown،
+و **[بازبینی کامل](AUDIT.md)** که هر ۲۷ فرمان را روی PDFهای آزمایشی اجرا، با نسخه اصلی مقایسه و روی شبیه‌ساز اندروید آزمایش می‌کند.
 
 **⬇️ دانلود APK: [صفحه Releases](https://github.com/Ahuracode/pdf-knife-android/releases/latest)**
 
@@ -124,6 +146,16 @@ Android port © 2026 Ahura (Ahuracode).
 باز کردن PDF از برنامه‌های دیگر (Open with / Share)، نمایشگر گزارش تک‌فاصله با کپی/اشتراک/ذخیره، نمایش خط فرمان معادل،
 دکمه «راهنما» (همان `--help` اصلی)، صفحه «فرمان خام» برای اجرای هر فرمان دلخواه، اجرا در پس‌زمینه با نمایش پیشرفت و خطا،
 رابط کاربری انگلیسی و فارسی (راست‌به‌چپ)، اندروید ۷ به بالا.
+
+* **راهنما:** راهنمای کامل، قابل جستجو و راست‌به‌چپ فارسی (و انگلیسی): باز کردن و ذخیره فایل، توضیح هر ۲۷ فرمان و **همه گزینه‌ها** به زبان ساده با مثال،
+  سناریوی حذف واترمارک (تحلیل ← پیش‌نمایش ← حذف ← بررسی)، انواع هشت‌گانه واترمارک، آستانه شفافیت، کلیدواژه‌ها، قالب جستجو در جریان محتوا و res-del/res-skip،
+  گزینه‌های پاک‌سازی، ابزارهای جراحی با هشدار، محدوده صفحات، فایل‌های رمزدار، فرمان خام، گزارش‌ها و پرسش‌های متداول.
+  از صفحه اصلی و از هر ابزار (مستقیم به بخش همان ابزار) در دسترس است؛ دکمه `--help` اصلی هم سر جایش است.
+  نسخه گیت‌هاب: **[docs/GUIDE_FA.md](docs/GUIDE_FA.md)**.
+* **گزارش‌ها (لاگ):** هر اجرا با زمان، ابزار، خط فرمان کامل (گذرواژه پوشیده)، فایل‌های ورودی/خروجی و اندازه، مدت، کد خروج، خروجی کامل، خطا و ردپای پشته،
+  نسخه برنامه و هسته، مدل دستگاه و نسخه اندروید ذخیره می‌شود؛ سطح‌های DEBUG/INFO/WARN/ERROR شامل رویدادهای برنامه، کرش‌ها و panic هسته.
+  فیلتر سطح/ابزار/موفق‌ناموفق/تاریخ، جستجو، صفحه جزئیات، حذف، مدت نگهداری، حالت مفصل، و **خروجی Markdown** (یک مورد، موارد فیلترشده یا همه) با ذخیره یا اشتراک‌گذاری.
+* **تنظیمات:** زبان (سیستم / فارسی / English)، گزارش مفصل، مدت نگهداری گزارش‌ها.
 
 > گزارش‌هایی که هسته تولید می‌کند (مثل `analyze`) همان متن ابزار اصلی (چینی) را دارند، دقیقاً مثل خروجی خط فرمان.
 

@@ -189,6 +189,28 @@ def write_features():
       "original clap parser through JNI, so defaults, validation, conflicts and behaviour are the upstream ones. "
       "Every tool screen also shows the equivalent command line, has a **Help** button that prints the original `--help`, "
       "and the **Raw command** screen accepts any free-form argument list.\n")
+    w("Every command and option is also explained in the in-app **Guide** (Persian + English) — "
+      "[docs/GUIDE_FA.md](docs/GUIDE_FA.md) · [docs/GUIDE_EN.md](docs/GUIDE_EN.md) — and verified to work by the "
+      "functional audit in [AUDIT.md](AUDIT.md).\n")
+    w("## App features beyond the CLI (0.2.0)\n")
+    w("| Feature | Details | Status |\n|---|---|---|")
+    w("| Guide / راهنما | Complete searchable RTL Persian guide (+ English): intro, files, page ranges, passwords, watermark workflow, "
+      "the 8 watermark types, opacity/keywords/dry-run, stream-search and res-del/res-skip syntax, every command and **every option** "
+      "with examples, surgical-tool warnings, raw command, logs, FAQ. Opened from Home and from each tool (jumps to that tool). "
+      "Generated from `spec/guide.py`; a test fails if any option is undocumented. | ✅ |")
+    w("| Logs | Persistent log of every run: time, tool, full argv (password masked), input/output files + sizes, duration, exit code, "
+      "captured output, errors/stack traces, app/core version, device/Android. Levels DEBUG/INFO/WARN/ERROR incl. app events, crashes "
+      "and caught native panics (backtrace in verbose mode). Filters (level, tool, success/fail, date), search, detail view, delete/clear, "
+      "retention setting. | ✅ |")
+    w("| Markdown export | One entry, the filtered set or all entries → `.md` with metadata tables and fenced code blocks; Save (SAF) or Share. | ✅ |")
+    w("| Settings | Language (system / فارسی / English), verbose logging, log retention. | ✅ |")
+    w("")
+    w('<div dir="rtl">\n')
+    w("**فارسی:** همه فرمان‌ها و گزینه‌ها در **راهنمای** درون برنامه (فارسی و انگلیسی) توضیح داده شده‌اند — "
+      "[docs/GUIDE_FA.md](docs/GUIDE_FA.md). نسخه 0.2.0 همچنین **گزارش (لاگ) پیشرفته** دارد: ثبت دائمی هر اجرا با خط فرمان کامل "
+      "(گذرواژه پوشیده)، فایل‌ها، مدت، کد خروج، خروجی و خطاها، اطلاعات دستگاه؛ فیلتر، جستجو، حذف، مدت نگهداری و **خروجی Markdown** "
+      "(ذخیره یا اشتراک‌گذاری). درستی کارکرد همه فرمان‌ها در [AUDIT.md](AUDIT.md) آمده است.\n")
+    w("</div>\n")
     w("## Global\n")
     w("| CLI option | Android control | Status |\n|---|---|---|")
     for a in spec.GLOBAL_ARGS:
