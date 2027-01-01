@@ -108,17 +108,17 @@ pub fn remove_watermark(
     }
 
     if dry_run {
-        println!("🔍 [dry-run] 以下内容将被去除（实际未写入文件）：");
+        println!("🔍 [dry-run] The following would be removed (nothing is written):");
         report.print();
         println!(
-            "\n共检测到 {} 项水印。（dry-run 模式，未写入文件）",
+            "\n{} watermark item(s) detected. (dry-run mode, no file written)",
             report.total()
         );
     } else {
         report.print();
         crate::util::save_document(&mut doc, &output)?;
         println!(
-            "\n✅ 水印去除完成，共处理 {} 项。输出: {:?}",
+            "\n✅ Watermark removal done: {} item(s) processed. Output: {:?}",
             report.total(),
             output
         );
@@ -150,13 +150,13 @@ impl Report {
     }
     fn print(&self) {
         if self.entries.is_empty() {
-            println!("  （未检测到任何水印）");
+            println!("  (no watermarks detected)");
         } else {
             for e in &self.entries {
                 let prefix = if self.dry_run {
-                    "  [预览]"
+                    "  [preview]"
                 } else {
-                    "  [已删]"
+                    "  [removed]"
                 };
                 println!("{} {}", prefix, e);
             }
@@ -260,7 +260,7 @@ fn remove_annot_watermarks(
             remove_annot_ref_from_page(doc, page_id, *id);
             delete_annot_object(doc, *id);
             report.add(format!(
-                "[注释水印] 第{}页 注释 {} {} R",
+                "[annotation watermark] page {} annotation {} {} R",
                 pg_num, id.0, id.1
             ));
         }
@@ -272,7 +272,7 @@ fn remove_annot_watermarks(
                 Ok(d) => d.clone(),
                 Err(_) => {
                     report.add(format!(
-                        "[注释水印] 第{}页 {} 个内联注释（跳过，页面字典不可变）",
+                        "[annotation watermark] page {}: {} inline annotation(s) (skipped, page dictionary not mutable)",
                         pg_num,
                         inline_wm_indices.len()
                     ));
@@ -313,7 +313,7 @@ fn remove_annot_watermarks(
                 }
             }
             report.add(format!(
-                "[注释水印] 第{}页 {} 个内联水印注释",
+                "[annotation watermark] page {}: {} inline watermark annotation(s)",
                 pg_num,
                 inline_wm_indices.len()
             ));
@@ -476,6 +476,7 @@ fn remove_form_watermarks(
             "机密".into(),
             "sample".into(),
             "示例".into(),
+            "واترمارک".into(),
         ]
     } else {
         keywords.to_vec()
@@ -493,7 +494,7 @@ fn remove_form_watermarks(
             remove_annot_ref_from_page(doc, pg_id, *fid);
         }
         delete_annot_object(doc, *fid);
-        report.add(format!("[表单水印] 字段对象 {} {} R", fid.0, fid.1));
+        report.add(format!("[form watermark] field object {} {} R", fid.0, fid.1));
     }
 
     if !wm_ids.is_empty() {
@@ -918,26 +919,26 @@ fn remove_content_watermarks(
                                 .and_then(|nm| xobj_map.get(nm.as_str()))
                                 .unwrap();
                             report.add(format!(
-                                "[图案水印] 第{}页 BDC-Watermark/Form /{} ops #{}-#{}",
+                                "[pattern watermark] page {} BDC-Watermark/Form /{} ops #{}-#{}",
                                 pg_num, xi.xobj_name, bdc_start, bdc_end
                             ));
                             true
                         } else if has_do && xobj_is_image && do_image {
                             report.add(format!(
-                                "[图片水印] 第{}页 BDC-Watermark/Image ops #{}-#{}",
+                                "[image watermark] page {} BDC-Watermark/Image ops #{}-#{}",
                                 pg_num, bdc_start, bdc_end
                             ));
                             true
                         } else if has_text && do_text {
                             report.add(format!(
-                                "[文本水印] 第{}页 BDC-Watermark/Text ops #{}-#{}",
+                                "[text watermark] page {} BDC-Watermark/Text ops #{}-#{}",
                                 pg_num, bdc_start, bdc_end
                             ));
                             true
                         } else if has_path && !has_text && !has_do {
                             if do_path {
                                 report.add(format!(
-                                    "[路径水印] 第{}页 BDC-Watermark/Path ops #{}-#{}",
+                                    "[path watermark] page {} BDC-Watermark/Path ops #{}-#{}",
                                     pg_num, bdc_start, bdc_end
                                 ));
                                 true
@@ -948,7 +949,7 @@ fn remove_content_watermarks(
                             // 纯 gs/cm 层（痕迹）
                             if do_trace {
                                 report.add(format!(
-                                    "[痕迹水印] 第{}页 BDC-Watermark ops #{}-#{}",
+                                    "[trace watermark] page {} BDC-Watermark ops #{}-#{}",
                                     pg_num, bdc_start, bdc_end
                                 ));
                                 true
@@ -958,7 +959,7 @@ fn remove_content_watermarks(
                         } else {
                             // 兜底：只要是 Watermark artifact 就删
                             report.add(format!(
-                                "[水印] 第{}页 BDC-Artifact/Watermark ops #{}-#{}",
+                                "[watermark] page {} BDC-Artifact/Watermark ops #{}-#{}",
                                 pg_num, bdc_start, bdc_end
                             ));
                             true
@@ -1101,7 +1102,7 @@ fn remove_content_watermarks(
                     && (has_low_opacity || has_tm_rotate || has_cm_rotate || has_tr_invisible)
                 {
                     report.add(format!(
-                        "[文本水印] 第{}页 q-Text ops #{}-#{}",
+                        "[text watermark] page {} q-Text ops #{}-#{}",
                         pg_num, q_start, q_end
                     ));
                     for j in q_start..=q_end {
@@ -1118,7 +1119,7 @@ fn remove_content_watermarks(
                         .count();
                     if has_low_opacity || curve_count >= 8 {
                         report.add(format!(
-                            "[曲线水印] 第{}页 q-Curve({} segs) ops #{}-#{}",
+                            "[curve watermark] page {} q-Curve({} segs) ops #{}-#{}",
                             pg_num, curve_count, q_start, q_end
                         ));
                         for j in q_start..=q_end {
@@ -1131,7 +1132,7 @@ fn remove_content_watermarks(
                 // ── ⑤ 路径水印：路径填充/描边 + 低透明度 ────────────
                 if do_path && !has_text_show && !has_bezier && has_path_paint && has_low_opacity {
                     report.add(format!(
-                        "[路径水印] 第{}页 q-Path ops #{}-#{}",
+                        "[path watermark] page {} q-Path ops #{}-#{}",
                         pg_num, q_start, q_end
                     ));
                     for j in q_start..=q_end {
@@ -1149,7 +1150,7 @@ fn remove_content_watermarks(
                     && min_opacity < 0.3
                 {
                     report.add(format!(
-                        "[痕迹水印] 第{}页 q-Trace(ca={:.2}) ops #{}-#{}",
+                        "[trace watermark] page {} q-Trace(ca={:.2}) ops #{}-#{}",
                         pg_num, min_opacity, q_start, q_end
                     ));
                     for j in q_start..=q_end {
@@ -1167,7 +1168,7 @@ fn remove_content_watermarks(
                         {
                             let kind = if xi.has_smask { "SMask" } else { "ImageMask" };
                             report.add(format!(
-                                "[图片水印] 第{}页 q-Do-Image/{} ({}) ops #{}-#{}",
+                                "[image watermark] page {} q-Do-Image/{} ({}) ops #{}-#{}",
                                 pg_num, xname, kind, q_start, q_end
                             ));
                             for j in q_start..=q_end {
@@ -1193,7 +1194,7 @@ fn remove_content_watermarks(
                                     && is_form_content_watermark(&xi.content_preview)))
                         {
                             report.add(format!(
-                                "[图案水印] 第{}页 q-Do-Form/{} ops #{}-#{}",
+                                "[pattern watermark] page {} q-Do-Form/{} ops #{}-#{}",
                                 pg_num, xname, q_start, q_end
                             ));
                             for j in q_start..=q_end {
@@ -1225,10 +1226,10 @@ fn remove_content_watermarks(
         {
             Ok(encoded) => {
                 if let Err(e) = doc.change_page_content(page_id, encoded) {
-                    eprintln!("⚠️  第{}页内容流写入失败: {}", pg_num, e);
+                    eprintln!("⚠️  page {}: writing the content stream failed: {}", pg_num, e);
                 }
             }
-            Err(e) => eprintln!("⚠️  第{}页内容流重编码失败: {}", pg_num, e),
+            Err(e) => eprintln!("⚠️  page {}: re-encoding the content stream failed: {}", pg_num, e),
         }
     }
 
@@ -1242,7 +1243,7 @@ fn remove_content_watermarks(
 /// 检查 Form XObject 内容流预览是否含水印特征文字
 fn is_form_content_watermark(preview: &[u8]) -> bool {
     let s = String::from_utf8_lossy(preview).to_lowercase();
-    const WM_KW: &[&str] = &["watermark", "水印", "draft", "草稿", "confidential", "机密"];
+    const WM_KW: &[&str] = &["watermark", "水印", "draft", "草稿", "confidential", "机密", "واترمارک"];
     WM_KW.iter().any(|kw| s.contains(kw))
 }
 
@@ -1575,11 +1576,11 @@ fn remove_stream_search_watermarks(
             if direct_match || res_match {
                 let (start, end) = block_to_delete(&ops, i);
                 let kind = if res_match {
-                    "资源内容搜索"
+                    "resource stream search"
                 } else {
-                    "内容搜索"
+                    "stream search"
                 };
-                report.add(format!("[{}] 第{}页 ops #{}-#{}", kind, pg_num, start, end));
+                report.add(format!("[{}] page {} ops #{}-#{}", kind, pg_num, start, end));
                 for j in start..=end {
                     to_delete.insert(j);
                 }
@@ -1604,10 +1605,10 @@ fn remove_stream_search_watermarks(
         {
             Ok(encoded) => {
                 if let Err(e) = doc.change_page_content(page_id, encoded) {
-                    eprintln!("⚠️  第{}页内容流写入失败: {}", pg_num, e);
+                    eprintln!("⚠️  page {}: writing the content stream failed: {}", pg_num, e);
                 }
             }
-            Err(e) => eprintln!("⚠️  第{}页内容流重编码失败: {}", pg_num, e),
+            Err(e) => eprintln!("⚠️  page {}: re-encoding the content stream failed: {}", pg_num, e),
         }
     }
     Ok(())
@@ -1822,7 +1823,7 @@ fn remove_res_index_watermarks(
                 .encode()
                     && let Err(e) = doc.change_page_content(page_id, encoded)
                 {
-                    eprintln!("⚠️  第{}页内容流写入失败: {}", pg_num, e);
+                    eprintln!("⚠️  page {}: writing the content stream failed: {}", pg_num, e);
                 }
             }
         }
@@ -1831,7 +1832,7 @@ fn remove_res_index_watermarks(
         remove_xobj_from_resources(doc, page_id, &to_delete);
 
         for name in &to_delete {
-            report.add(format!("[资源序号水印] 第{}页 图像资源 /{}", pg_num, name));
+            report.add(format!("[resource-index watermark] page {} image resource /{}", pg_num, name));
         }
     }
     Ok(())

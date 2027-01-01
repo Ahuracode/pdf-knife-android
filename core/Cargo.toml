@@ -2,7 +2,7 @@
 name = "pdf-knife"
 version = "0.1.0"
 edition = "2024"
-description = "PDF 命令行工具：内容流编辑 / 水印去除 / 页面操作 / 结构分析"
+description = "PDF command-line tool: content-stream editing / watermark removal / page operations / structure analysis"
 license = "MIT"
 authors = ["molin"]
 repository = "https://github.com/zeromoul/pdf-knife"

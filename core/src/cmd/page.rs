@@ -18,42 +18,42 @@ pub fn page_info(
 
     if let Some(ref box_name) = set_box {
         if rect.len() < 4 {
-            anyhow::bail!("--set-box 需要配合 --rect 提供 4 个坐标值");
+            anyhow::bail!("--set-box needs --rect with 4 coordinates");
         }
         let out = output
             .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("--set-box 需要 --output 指定输出文件"))?;
+            .ok_or_else(|| anyhow::anyhow!("--set-box needs --output (output file)"))?;
         let box_obj = Object::Array(rect.iter().copied().map(Object::Real).collect());
         doc.get_object_mut(page_id)?
             .as_dict_mut()?
             .set(box_name.as_bytes(), box_obj);
         doc.save(out)?;
-        println!("✅ {} 已更新。", box_name);
+        println!("✅ {} updated.", box_name);
         return Ok(());
     }
 
     if let Some(angle) = set_rotate {
         if ![0, 90, 180, 270].contains(&angle) {
-            anyhow::bail!("旋转角度必须为 0/90/180/270，收到: {}", angle);
+            anyhow::bail!("the rotation must be 0/90/180/270, got: {}", angle);
         }
         let out = output
             .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("--set-rotate 需要 --output 指定输出文件"))?;
+            .ok_or_else(|| anyhow::anyhow!("--set-rotate needs --output (output file)"))?;
         doc.get_object_mut(page_id)?
             .as_dict_mut()?
             .set("Rotate", Object::Integer(angle));
         doc.save(out)?;
-        println!("✅ 第 {} 页旋转角度已设为 {}°。", page, angle);
+        println!("✅ Page {} rotation set to {}°.", page, angle);
         return Ok(());
     }
 
-    println!("\n--- 第 {} 页尺寸信息 ---", page);
+    println!("\n--- Page {} boxes ---", page);
     for box_name in &["MediaBox", "CropBox", "BleedBox", "TrimBox", "ArtBox"] {
         if let Some(arr) = find_inherited_box(&doc, page_id, box_name.as_bytes()) {
             let vals: Vec<String> = arr.iter().map(fmt_box_val).collect();
             println!("  {:12}: [{}]", box_name, vals.join(", "));
         } else {
-            println!("  {:12}: (未定义)", box_name);
+            println!("  {:12}: (not defined)", box_name);
         }
     }
     let rotate = find_inherited_i64(&doc, page_id, b"Rotate").unwrap_or(0);
@@ -76,16 +76,16 @@ pub fn page_op(
     for spec in &rotate_specs {
         let parts: Vec<&str> = spec.splitn(2, ':').collect();
         if parts.len() != 2 {
-            anyhow::bail!("--rotate 格式应为 页码:角度，如 1:90，收到: {}", spec);
+            anyhow::bail!("--rotate format is page:angle, e.g. 1:90, got: {}", spec);
         }
         let pn: u32 = parts[0]
             .parse()
-            .map_err(|_| anyhow::anyhow!("无效页码: {}", parts[0]))?;
+            .map_err(|_| anyhow::anyhow!("invalid page number: {}", parts[0]))?;
         let ang: i64 = parts[1]
             .parse()
-            .map_err(|_| anyhow::anyhow!("无效角度: {}", parts[1]))?;
+            .map_err(|_| anyhow::anyhow!("invalid angle: {}", parts[1]))?;
         if ![0i64, 90, 180, 270].contains(&ang) {
-            anyhow::bail!("旋转角度须为 0/90/180/270，收到: {}", ang);
+            anyhow::bail!("the rotation must be 0/90/180/270, got: {}", ang);
         }
         let pid = get_page_id(&doc, pn)?;
         doc.get_object_mut(pid)?
@@ -136,10 +136,10 @@ pub fn page_op(
     crate::util::save_document(&mut doc, &output)?;
 
     if !to_delete.is_empty() {
-        println!("✅ 已删除页面: {:?}", to_delete);
+        println!("✅ Pages deleted: {:?}", to_delete);
     }
     if !rotate_specs.is_empty() {
-        println!("✅ 已旋转页面: {:?}", rotate_specs);
+        println!("✅ Pages rotated: {:?}", rotate_specs);
     }
     // 4. 重排页序
     if !reorder.is_empty() {
@@ -148,7 +148,7 @@ pub fn page_op(
         // 校验 reorder 列表包含了所有页码且无重复
         if reorder.len() as u32 != total {
             anyhow::bail!(
-                "--reorder 需要指定所有 {} 个页码，当前只有 {}",
+                "--reorder needs all {} page numbers, got {}",
                 total,
                 reorder.len()
             );
@@ -156,10 +156,10 @@ pub fn page_op(
         let mut seen = std::collections::HashSet::new();
         for &p in &reorder {
             if p < 1 || p > total {
-                anyhow::bail!("--reorder 页码 {} 超出范围 1~{}", p, total);
+                anyhow::bail!("--reorder: page {} is outside 1~{}", p, total);
             }
             if !seen.insert(p) {
-                anyhow::bail!("--reorder 页码 {} 重复", p);
+                anyhow::bail!("--reorder: page {} is repeated", p);
             }
         }
         // 按 reorder 页码顺序构建新 Kids 数组
@@ -176,7 +176,7 @@ pub fn page_op(
             .map(|pnum| {
                 let pid = pages_map
                     .get(pnum)
-                    .ok_or_else(|| anyhow::anyhow!("--reorder: 页码 {} 不存在", pnum))?;
+                    .ok_or_else(|| anyhow::anyhow!("--reorder: page {} does not exist", pnum))?;
                 Ok(Object::Reference(*pid))
             })
             .collect::<anyhow::Result<Vec<_>>>()?;
@@ -184,7 +184,7 @@ pub fn page_op(
         parent_dict.set("Kids", Object::Array(new_kids));
         crate::util::save_document(&mut doc, &output)?;
 
-        println!("✅ 已按新顺序重排页面: {:?}", reorder);
+        println!("✅ Pages reordered: {:?}", reorder);
         return Ok(());
     }
     Ok(())
@@ -252,7 +252,7 @@ fn get_page_id(doc: &Document, page: u32) -> anyhow::Result<lopdf::ObjectId> {
     doc.get_pages()
         .get(&page)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("页码 {} 超出范围", page))
+        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page))
 }
 /// 合并多个 PDF（安全方式：重新分配对象ID避免冲突）
 pub fn merge(
@@ -262,18 +262,18 @@ pub fn merge(
     password: &Option<String>,
 ) -> anyhow::Result<()> {
     if inputs.is_empty() {
-        anyhow::bail!("merge 至少需要一个输入文件");
+        anyhow::bail!("merge needs at least one input file");
     }
     if inputs.len() == 1 && pages.is_empty() {
         // 只有一个文件，直接复制
         std::fs::copy(&inputs[0], &output)?;
-        println!("✅ 已复制 {:?} -> {:?}", inputs[0], output);
+        println!("✅ Copied {:?} -> {:?}", inputs[0], output);
         return Ok(());
     }
 
     if !pages.is_empty() && pages.len() != 1 && pages.len() != inputs.len() {
         anyhow::bail!(
-            "--pages 参数数量不正确：应为 1 或与输入文件数一致（{}），当前为 {}",
+            "wrong number of --pages values: must be 1 or the number of input files ({}), got {}",
             inputs.len(),
             pages.len()
         );
@@ -300,7 +300,7 @@ pub fn merge(
             let selected = crate::util::parse_pages(spec)?;
             if selected.is_empty() {
                 anyhow::bail!(
-                    "文件 {:?} 的页码范围为空：{}",
+                    "the page range of file {:?} is empty: {}",
                     path.file_name().unwrap_or_default(),
                     spec
                 );
@@ -308,7 +308,7 @@ pub fn merge(
             for p in &selected {
                 if *p < 1 || *p > total_pages {
                     anyhow::bail!(
-                        "文件 {:?} 的页码 {} 超出范围 1~{}",
+                        "file {:?}: page {} is outside 1~{}",
                         path.file_name().unwrap_or_default(),
                         p,
                         total_pages
@@ -327,7 +327,7 @@ pub fn merge(
         for page_num in selected_page_nums {
             let object_id = *pages
                 .get(&page_num)
-                .ok_or_else(|| anyhow::anyhow!("页码 {} 不存在", page_num))?;
+                .ok_or_else(|| anyhow::anyhow!("page {} does not exist", page_num))?;
             let object = doc.get_object(object_id)?.to_owned();
             documents_pages.insert(object_id, object);
         }
@@ -335,7 +335,7 @@ pub fn merge(
         documents_objects.extend(doc.objects);
 
         println!(
-            "  [{}] 已读取 {:?} (选中 {}/{} 页)",
+            "  [{}] read {:?} ({}/{} pages selected)",
             idx + 1,
             path.file_name().unwrap_or_default(),
             selected_count,
@@ -385,9 +385,9 @@ pub fn merge(
     }
 
     let (pages_id, pages_obj) =
-        pages_object.ok_or_else(|| anyhow::anyhow!("合并失败：未找到 Pages 根对象"))?;
+        pages_object.ok_or_else(|| anyhow::anyhow!("merge failed: Pages root object not found"))?;
     let (catalog_id, catalog_obj) =
-        catalog_object.ok_or_else(|| anyhow::anyhow!("合并失败：未找到 Catalog 根对象"))?;
+        catalog_object.ok_or_else(|| anyhow::anyhow!("merge failed: Catalog root object not found"))?;
 
     // 写入所有 Page，并统一 Parent 指向新的 Pages 根
     for (object_id, object) in &documents_pages {
@@ -436,6 +436,6 @@ pub fn merge(
     merged_doc.renumber_objects();
     crate::util::save_document(&mut merged_doc, &output)?;
 
-    println!("✅ 合并完成，输出: {:?}", output);
+    println!("✅ Merge done, output: {:?}", output);
     Ok(())
 }

@@ -6,22 +6,22 @@ use std::path::PathBuf;
 
 pub fn doc_info(input: PathBuf, password: &Option<String>) -> anyhow::Result<()> {
     let doc = crate::util::load_document(&input, password)?;
-    println!("\n--- 文档基本信息 ---");
-    println!("  PDF 版本  : {}", doc.version);
-    println!("  总页数    : {}", doc.get_pages().len());
-    println!("  对象总数  : {}", doc.objects.len());
+    println!("\n--- Document information ---");
+    println!("  PDF version : {}", doc.version);
+    println!("  Pages       : {}", doc.get_pages().len());
+    println!("  Objects     : {}", doc.objects.len());
     println!(
-        "  加密      : {}",
+        "  Encrypted   : {}",
         if doc.trailer.get(b"Encrypt").is_ok() {
-            "✅ 已加密"
+            "✅ yes"
         } else {
-            "❌ 未加密"
+            "❌ no"
         }
     );
 
     if let Ok(info_id) = doc.trailer.get(b"Info").and_then(|i| i.as_reference()) {
         if let Ok(info) = doc.get_object(info_id)?.as_dict() {
-            println!("\n  [Info 字典]");
+            println!("\n  [Info dictionary]");
             for (k, v) in info {
                 let key = String::from_utf8_lossy(k);
                 let val = match v {
@@ -32,13 +32,13 @@ pub fn doc_info(input: PathBuf, password: &Option<String>) -> anyhow::Result<()>
             }
         }
     } else {
-        println!("  Info      : 无");
+        println!("  Info        : none");
     }
 
     if let Ok(root_id) = doc.trailer.get(b"Root").and_then(|r| r.as_reference())
         && let Ok(root) = doc.get_object(root_id)?.as_dict()
     {
-        println!("\n  [Catalog 摘要]");
+        println!("\n  [Catalog summary]");
         for key in &[
             b"PageLayout".as_ref(),
             b"PageMode",
@@ -68,7 +68,7 @@ pub fn outline(
     let outline_id = match root.get(b"Outlines").and_then(|o| o.as_reference()) {
         Ok(id) => id,
         Err(_) => {
-            println!("该文档没有书签大纲。");
+            println!("This document has no bookmark outline.");
             return Ok(());
         }
     };
@@ -77,12 +77,12 @@ pub fn outline(
         .get(b"Count")
         .and_then(|c| c.as_i64())
         .unwrap_or(0);
-    println!("--- 书签大纲 (顶层 {} 项) ---", count);
+    println!("--- Bookmark outline ({} top-level items) ---", count);
 
     if let Ok(first_id) = outline_dict.get(b"First").and_then(|f| f.as_reference()) {
         print_outline_node(&doc, first_id, 0, depth)?;
     } else {
-        println!("（大纲为空）");
+        println!("(the outline is empty)");
     }
     Ok(())
 }
@@ -109,12 +109,12 @@ pub fn auto_outline(
 
     let has_outline = doc.get_object(root_id)?.as_dict()?.get(b"Outlines").is_ok();
     if has_outline && !force {
-        anyhow::bail!("该文档已经有目录；如需覆盖请显式传入 --force");
+        anyhow::bail!("the document already has an outline; pass --force to overwrite it");
     }
 
     let pages = doc.get_pages();
     if pages.is_empty() {
-        anyhow::bail!("文档没有可用页面，无法生成目录");
+        anyhow::bail!("the document has no pages; cannot generate an outline");
     }
 
     let custom_patterns = CustomPatterns::compile(
@@ -141,14 +141,14 @@ pub fn auto_outline(
     };
     if entries.is_empty() {
         if detect_headings && !fallback_to_pages {
-            anyhow::bail!("未检测到可用标题；可调低 --min-font-size 或加 --fallback-to-pages");
+            anyhow::bail!("no usable headings detected; lower --min-font-size or add --fallback-to-pages");
         }
         entries = build_page_outline_entries(&pages, &title_prefix);
     }
 
     if preview_headings {
         if !detect_headings {
-            anyhow::bail!("--preview-headings 需要配合 --detect-headings 使用");
+            anyhow::bail!("--preview-headings requires --detect-headings");
         }
         print_heading_preview(&doc, &entries);
         return Ok(());
@@ -162,7 +162,7 @@ pub fn auto_outline(
     root.set("PageMode", Object::Name(b"UseOutlines".to_vec()));
 
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ 已生成目录，共 {} 个书签。", entries.len());
+    println!("✅ Outline generated: {} bookmark(s).", entries.len());
     Ok(())
 }
 
@@ -192,7 +192,7 @@ fn print_outline_node(
         // 尝试获取目标页
         let dest_page = get_dest_page(doc, node);
         if let Some(pg) = dest_page {
-            println!("{}◆ {} → 第{}页", indent, title_str, pg);
+            println!("{}◆ {} → page {}", indent, title_str, pg);
         } else {
             println!("{}◆ {}", indent, title_str);
         }
@@ -275,7 +275,12 @@ fn build_page_outline_entries(
     page_entries
         .into_iter()
         .map(|(page_num, page_id)| OutlineEntry {
-            title: format!("{} {} 页", title_prefix, page_num),
+            title: if title_prefix == "\u{7B2C}" {
+                // the upstream default prefix keeps its upstream form
+                format!("{} {} \u{9875}", title_prefix, page_num)
+            } else {
+                format!("{} {}", title_prefix, page_num)
+            },
             page_id,
             level: 1,
         })
@@ -297,7 +302,7 @@ fn detect_outline_entries(
     for page_num in page_nums {
         let page_id = *pages_map
             .get(&page_num)
-            .ok_or_else(|| anyhow::anyhow!("页码 {} 不存在", page_num))?;
+            .ok_or_else(|| anyhow::anyhow!("page {} does not exist", page_num))?;
         let runs = crate::cmd::text::extract_page_text_runs(doc, page_num)?;
         let mut lines = merge_text_runs_into_lines(runs);
         lines = merge_multiline_candidates(lines);
@@ -431,17 +436,21 @@ fn merge_text_runs_into_lines(runs: Vec<crate::cmd::text::TextRun>) -> Vec<LineC
         .into_iter()
         .map(|mut line| {
             line.sort_by(|a, b| a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal));
+            // Android-port fix F6: runs are logical lines; a right-to-left line reads right to left
+            let all: String = line.iter().map(|r| r.text.as_str()).collect();
+            let rtl = crate::text_order::is_predominantly_rtl(&all);
+            let sep = if rtl && line.len() > 1 { " " } else { "" };
             let x = line.first().map(|r| r.x).unwrap_or(0.0);
             let y = line.first().map(|r| r.y).unwrap_or(0.0);
             let font_size = line
                 .iter()
                 .map(|r| r.font_size)
                 .fold(0.0f32, |acc, v| acc.max(v));
-            let text = line
-                .iter()
-                .map(|r| r.text.trim())
-                .collect::<Vec<_>>()
-                .join("");
+            let mut parts: Vec<&str> = line.iter().map(|r| r.text.trim()).collect();
+            if rtl {
+                parts.reverse();
+            }
+            let text = parts.join(sep);
             LineCandidate {
                 x,
                 y,
@@ -473,7 +482,11 @@ fn merge_multiline_candidates(lines: Vec<LineCandidate>) -> Vec<LineCandidate> {
                 x: cur.x.min(next.x),
                 y: cur.y.max(next.y),
                 font_size: cur.font_size.max(next.font_size),
-                text: format!("{}{}", cur.text.trim_end(), next.text.trim_start()),
+                text: if crate::text_order::has_rtl(&cur.text) || crate::text_order::has_rtl(&next.text) {
+                    format!("{} {}", cur.text.trim_end(), next.text.trim_start())
+                } else {
+                    format!("{}{}", cur.text.trim_end(), next.text.trim_start())
+                },
             });
             i += 2;
             continue;
@@ -542,7 +555,7 @@ fn normalize_outline_title(s: &str) -> String {
 
 fn is_toc_heading(s: &str) -> bool {
     let t = normalize_outline_title(s);
-    t == "目录" || t.eq_ignore_ascii_case("contents") || t.eq_ignore_ascii_case("table of contents")
+    t == "目录" || t == "فهرست" || t == "فهرست مطالب" || t.eq_ignore_ascii_case("contents") || t.eq_ignore_ascii_case("table of contents")
 }
 
 fn parse_toc_line(s: &str) -> Option<(String, u32)> {
@@ -768,20 +781,20 @@ fn compile_optional_regex(pattern: Option<&str>, flag: &str) -> anyhow::Result<O
     match pattern {
         Some(p) => Regex::new(p)
             .map(Some)
-            .map_err(|e| anyhow::anyhow!("{} 正则无效: {}", flag, e)),
+            .map_err(|e| anyhow::anyhow!("{}: invalid regular expression: {}", flag, e)),
         None => Ok(None),
     }
 }
 
 fn print_heading_preview(doc: &Document, entries: &[OutlineEntry]) {
     if entries.is_empty() {
-        println!("（未识别到任何标题）");
+        println!("(no headings detected)");
         return;
     }
     for entry in entries {
         let page = page_from_ref(doc, entry.page_id).unwrap_or(0);
         let indent = "  ".repeat(entry.level.saturating_sub(1));
-        println!("{}[L{}] 第{}页 {}", indent, entry.level, page, entry.title);
+        println!("{}[L{}] page {} {}", indent, entry.level, page, entry.title);
     }
 }
 
@@ -791,7 +804,7 @@ fn write_outline_tree(
     entries: &[OutlineEntry],
 ) -> anyhow::Result<()> {
     if entries.is_empty() {
-        anyhow::bail!("没有可写入的目录项");
+        anyhow::bail!("no outline entries to write");
     }
 
     let ids: Vec<ObjectId> = (0..entries.len()).map(|_| next_object_id(doc)).collect();
@@ -923,11 +936,11 @@ pub fn sanitize(
     if do_perms {
         let removed = sanitize_permissions(&mut doc);
         report.push(format!(
-            "  权限清理: {}",
+            "  Permissions : {}",
             if removed {
-                "✅ 已移除 Encrypt / Perms"
+                "✅ Encrypt / Perms removed"
             } else {
-                "— 无加密字典"
+                "— not encrypted (no Encrypt dictionary)"
             }
         ));
     }
@@ -935,15 +948,15 @@ pub fn sanitize(
     // ── 3. 展平表单（优先）或直接删除表单 ──────────────────────
     if do_flatten {
         let n = sanitize_flatten_forms(&mut doc)?;
-        report.push(format!("  表单展平: ✅ 处理 {} 个字段，AcroForm 已移除", n));
+        report.push(format!("  Forms flattened: ✅ {} field(s), AcroForm removed", n));
     } else if do_remove_forms
         && let Ok(root_id) = doc.trailer.get(b"Root").and_then(|o| o.as_reference())
         && let Ok(root) = doc.get_object_mut(root_id).and_then(|o| o.as_dict_mut())
     {
         if root.remove(b"AcroForm").is_some() {
-            report.push("  表单删除: ✅ AcroForm 已直接删除".to_string());
+            report.push("  Forms removed: ✅ AcroForm deleted".to_string());
         } else {
-            report.push("  表单删除: — 无 AcroForm".to_string());
+            report.push("  Forms removed: — no AcroForm".to_string());
         }
     }
 
@@ -960,19 +973,19 @@ pub fn sanitize(
                 count += 1;
             }
         }
-        report.push(format!("  注释删除: ✅ 清除 {} 页的 Annots", count));
+        report.push(format!("  Annotations : ✅ Annots removed on {} page(s)", count));
     }
 
     // ── 4. 去除页面 / 目录交互动作 ────────────────────────────
     if do_actions {
         let n = sanitize_remove_actions(&mut doc)?;
-        report.push(format!("  交互动作: ✅ 清理 {} 处动作/触发器", n));
+        report.push(format!("  Actions     : ✅ {} action(s)/trigger(s) removed", n));
     }
 
     // ── 5. 删除数字签名 ───────────────────────────────────────
     if do_sigs {
         let n = sanitize_remove_signatures(&mut doc)?;
-        report.push(format!("  数字签名: ✅ 移除 {} 个签名字段/注释", n));
+        report.push(format!("  Signatures  : ✅ {} signature field(s)/annotation(s) removed", n));
     }
 
     // ── 6. 清理元数据 ─────────────────────────────────────────
@@ -984,11 +997,11 @@ pub fn sanitize(
             root.remove(b"Metadata");
             root.remove(b"Permissions");
         }
-        report.push("  元数据:   ✅ Info / Metadata / Permissions 已清除".to_string());
+        report.push("  Metadata    : ✅ Info / Metadata / Permissions cleared".to_string());
     }
 
     crate::util::save_document(&mut doc, output)?;
-    println!("✨ sanitize 完成：");
+    println!("✨ sanitize done:");
     for line in &report {
         println!("{}", line);
     }

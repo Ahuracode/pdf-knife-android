@@ -20,7 +20,7 @@ pub fn list_res(
     let multi = pages_to_run.len() > 1;
     for cur_page in &pages_to_run {
         if multi {
-            println!("\n====== 第 {} 页 ======", cur_page);
+            println!("\n====== Page {} ======", cur_page);
         }
         let page_id = get_page_id(&doc, *cur_page)?;
         let resources = resolve_resources(&doc, page_id)?;
@@ -37,7 +37,7 @@ pub fn list_res(
                             let id = v.as_reference()?;
                             let stream = doc.get_object(id)?.as_stream()?;
                             let decoded = stream.decompressed_content_or_raw()?;
-                            println!("--- /{} 内容流 (ID: {:?}) ---", target_name, id);
+                            println!("--- /{} content stream (ID: {:?}) ---", target_name, id);
                             println!("{}", String::from_utf8_lossy(&decoded));
                             found = true;
                             break 'outer;
@@ -46,7 +46,7 @@ pub fn list_res(
                 }
             }
             if !found {
-                println!("❌ 未找到资源: /{}", target_name);
+                println!("❌ Resource not found: /{}", target_name);
             }
             continue;
         }
@@ -66,14 +66,14 @@ pub fn list_res(
                     {
                         continue;
                     }
-                    print!("  - /{} (类型: {})", res_name_str, type_name);
+                    print!("  - /{} (type: {})", res_name_str, type_name);
                     if let Ok(id) = res_val.as_reference() {
                         print!(" [ID: {:?}]", id);
                         if let Ok(stream) = doc.get_object(id)?.as_stream() {
                             if let Ok(sub) = stream.dict.get(b"Subtype").and_then(|s| s.as_name()) {
                                 print!(" Subtype=/{}", String::from_utf8_lossy(sub));
                             }
-                            print!(" 流大小={} 字节", stream.content.len());
+                            print!(" stream size={} bytes", stream.content.len());
                         }
                     }
                     println!();
@@ -96,7 +96,7 @@ pub fn list_images(
     let multi = pages_to_run.len() > 1;
     for cur_page in &pages_to_run {
         if multi {
-            println!("\n====== 第 {} 页 ======", cur_page);
+            println!("\n====== Page {} ======", cur_page);
         }
         let page_id = get_page_id(&doc, *cur_page)?;
         let resources = resolve_resources(&doc, page_id)?;
@@ -125,7 +125,7 @@ pub fn list_images(
                         .get(b"Filter")
                         .and_then(|f| f.as_name())
                         .map(|n| String::from_utf8_lossy(n).to_string())
-                        .unwrap_or("无".into());
+                        .unwrap_or("none".into());
                     let cs = stream
                         .dict
                         .get(b"ColorSpace")
@@ -133,7 +133,7 @@ pub fn list_images(
                         .map(|n| String::from_utf8_lossy(n).to_string())
                         .unwrap_or("?".into());
                     println!(
-                        "/{} [ID:{:?}] {}x{} Filter={} ColorSpace={} 大小={}B",
+                        "/{} [ID:{:?}] {}x{} Filter={} ColorSpace={} size={}B",
                         String::from_utf8_lossy(name),
                         id,
                         w,
@@ -145,7 +145,7 @@ pub fn list_images(
                 }
             }
         } else {
-            println!("该页没有 XObject 图片。");
+            println!("This page has no XObject images.");
         }
     }
     Ok(())
@@ -183,8 +183,8 @@ pub fn extract_image(
     };
     std::fs::write(&output, &data)?;
     println!(
-        "✅ 图片已提取 (Filter:{}, ColorSpace:{}, {}B) -> {:?}",
-        if filter.is_empty() { "无" } else { &filter },
+        "✅ Image extracted (Filter:{}, ColorSpace:{}, {}B) -> {:?}",
+        if filter.is_empty() { "none" } else { &filter },
         if cs.is_empty() { "?" } else { &cs },
         data.len(),
         output
@@ -211,7 +211,7 @@ pub fn del_res(
         .as_dict_mut()?
         .remove(res_name.as_bytes());
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ 资源 /{} 已从 {} 中移除。", res_name, res_type);
+    println!("✅ Resource /{} removed from {}.", res_name, res_type);
     Ok(())
 }
 
@@ -227,5 +227,5 @@ fn get_page_id(doc: &Document, page: u32) -> anyhow::Result<lopdf::ObjectId> {
     doc.get_pages()
         .get(&page)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("页码 {} 超出范围", page))
+        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page))
 }

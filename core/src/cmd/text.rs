@@ -405,6 +405,11 @@ pub(crate) fn page_lines(doc: &Document, page: u32) -> anyhow::Result<Vec<Line>>
 pub(crate) fn extract_page_text_runs(doc: &Document, page: u32) -> anyhow::Result<Vec<TextRun>> {
     Ok(page_lines(doc, page)?
         .into_iter()
+        // glyphs without a Unicode mapping are useless in titles
+        .map(|mut l| {
+            l.text = l.text.replace(crate::cmd::fontmap::UNMAPPED, "").trim().to_string();
+            l
+        })
         .filter(|l| !l.text.is_empty())
         .map(|l| TextRun {
             x: l.x,
@@ -505,19 +510,19 @@ pub fn inspect(
         let show_all = !show_annots && !show_resources && !show_raw && !show_text;
 
         println!("\n========================================================");
-        println!("          PDF 页面深度审计报告 (第 {} 页)", cur_page);
+        println!("          PDF page audit report (page {})", cur_page);
         println!("========================================================");
 
         if show_all || show_raw {
             let raw = doc.get_page_content(page_id)?;
-            println!("\n[1. 原始数据摘要]");
-            println!("  - 内容流大小: {} 字节", raw.len());
+            println!("\n[1. Raw data summary]");
+            println!("  - Content stream size: {} bytes", raw.len());
             println!(
-                "  - Contents 引用: {:?}",
+                "  - Contents reference: {:?}",
                 page_dict
                     .get(b"Contents")
                     .map(|c| format!("{:?}", c))
-                    .unwrap_or("直接嵌入".into())
+                    .unwrap_or("embedded directly".into())
             );
         }
 
@@ -525,14 +530,15 @@ pub fn inspect(
             println!("\n[2. Text and positions]");
             for frag in page_fragments(&doc, page_id)? {
                 let txt = crate::text_order::fragment_text(&frag.units);
-                if !txt.trim().is_empty() {
+                let txt = txt.trim();
+                if !txt.is_empty() {
                     println!("  - \"{}\" ----> ({:.2}, {:.2})", txt, frag.x0, frag.y);
                 }
             }
         }
 
         if show_all || show_annots {
-            println!("\n[3. 页面注释文本]");
+            println!("\n[3. Annotation text]");
             if let Ok(arr) = page_dict.get(b"Annots").and_then(|o| o.as_array()) {
                 for (i, obj) in arr.iter().enumerate() {
                     if let Ok(id) = obj.as_reference()
@@ -555,12 +561,12 @@ pub fn inspect(
                     }
                 }
             } else {
-                println!("  无注释。");
+                println!("  No annotations.");
             }
         }
 
         if show_all || show_resources {
-            println!("\n[4. 资源完整性检查]");
+            println!("\n[4. Resource integrity check]");
             if let Ok(res) = resolve_resources(&doc, page_id) {
                 let raw = doc.get_page_content(page_id)?;
                 let content = Content::decode(&raw)?;
@@ -575,9 +581,9 @@ pub fn inspect(
                 let defined = res.get(b"Font").and_then(|f| f.as_dict()).ok();
                 for font in &used {
                     match defined {
-                        Some(d) if d.has(font.as_bytes()) => println!("  ✅ 字体 /{} 正常。", font),
-                        Some(_) => println!("  ❌ 字体 /{} 在资源字典中未定义！", font),
-                        None => println!("  ❌ 无字体资源，但内容流调用了 /{}。", font),
+                        Some(d) if d.has(font.as_bytes()) => println!("  ✅ Font /{} OK.", font),
+                        Some(_) => println!("  ❌ Font /{} is not defined in the resource dictionary!", font),
+                        None => println!("  ❌ No font resources, but the content stream uses /{}.", font),
                     }
                 }
             }
@@ -591,5 +597,5 @@ fn get_page_id(doc: &Document, page: u32) -> anyhow::Result<lopdf::ObjectId> {
     doc.get_pages()
         .get(&page)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("页码 {} 超出范围", page))
+        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page))
 }

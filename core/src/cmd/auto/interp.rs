@@ -296,7 +296,7 @@ impl GState {
     }
 }
 
-pub const WM_WORDS: &[&str] = &["watermark", "draft", "confidential", "sample", "copy", "stamp", "水印", "机密", "草稿", "واترمارک"];
+pub const WM_WORDS: &[&str] = &["watermark", "draft", "confidential", "sample", "copy", "stamp", "水印", "机密", "草稿", "واترمارک", "پیش‌نویس", "محرمانه"];
 
 fn wm_name(s: &str) -> bool {
     let l = s.to_lowercase();

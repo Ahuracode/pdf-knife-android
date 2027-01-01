@@ -28,7 +28,7 @@ pub fn analyze(
     let doc = crate::util::load_document(&input, password)?;
     let pages_to_run = crate::util::select_pages(&doc, page, &pages, all_pages)?;
 
-    println!("📄 PDF 文档结构分析报告");
+    println!("📄 PDF document structure report");
     println!("═══════════════════════════════════════════════\n");
 
     for cur_page in &pages_to_run {
@@ -125,7 +125,7 @@ fn analyze_page(doc: &Document, page_num: u32) -> anyhow::Result<()> {
         .get_pages()
         .get(&page_num)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("页码 {} 超出范围", page_num))?;
+        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page_num))?;
 
     let page_dict = doc.get_object(page_id)?.as_dict()?.clone();
 
@@ -151,7 +151,7 @@ fn analyze_page(doc: &Document, page_num: u32) -> anyhow::Result<()> {
 
     // ── 打印 ──
     println!(
-        "第 {} 页 (对象 ID: {} 0 R)",
+        "Page {} (object ID: {} 0 R)",
         page_info.page_num, page_info.obj_id.0
     );
     print_page_info(&page_info);
@@ -379,9 +379,16 @@ fn parse_content(
                     .filter(|t| !t.is_empty())
                     .collect::<Vec<_>>()
                     .join(" ");
+                let start = cur_frags
+                    .iter()
+                    .map(|f| (f.x0 as f64, f.y as f64))
+                    .fold(None, |acc: Option<(f64, f64)>, p| match acc {
+                        Some(a) if a.0 <= p.0 => Some(a),
+                        _ => Some(p),
+                    });
                 cur_frags.clear();
                 if in_bt && !cur_text.trim().is_empty() {
-                    let (x, y) = gs.page_pos();
+                    let (x, y) = start.unwrap_or_else(|| gs.page_pos());
                     text_segs.push(TextSegment {
                         text: cur_text.clone(),
                         font_res: gs.font_name.clone(),
@@ -844,7 +851,7 @@ fn page_size_name(w: f64, h: f64) -> &'static str {
 }
 
 fn print_page_info(info: &PageInfo) {
-    println!("├─ 📦 页面属性");
+    println!("├─ 📦 Page properties");
     let [x0, y0, x1, y1] = info.media_box;
     let w = x1 - x0;
     let h = y1 - y0;
@@ -877,7 +884,7 @@ fn print_text_section(segs: &[TextSegment]) {
     if segs.is_empty() {
         return;
     }
-    println!("├─ 📝 文字内容 (共 {} 段)", segs.len());
+    println!("├─ 📝 Text content ({} segments)", segs.len());
     for (i, seg) in segs.iter().enumerate() {
         let is_last = i == segs.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
@@ -887,25 +894,25 @@ fn print_text_section(segs: &[TextSegment]) {
         // 过滤掉乱码（非打印字符超过一半则跳过显示）
         let printable: usize = text.chars().filter(|c| !c.is_control()).count();
         let display_text = if printable * 2 < text.chars().count() {
-            format!("<编码文本 {} 字节>", seg.text.len())
+            format!("<encoded text, {} bytes>", seg.text.len())
         } else {
             format!("\"{}\"", text)
         };
-        println!("│  {} 段 {}: {}", branch, i + 1, display_text);
-        println!("│  {}    ├─ 字体: /{}", cont, seg.font_res);
-        println!("│  {}    ├─ 大小: {}pt", cont, seg.font_size);
+        println!("│  {} Segment {}: {}", branch, i + 1, display_text);
+        println!("│  {}    ├─ Font: /{}", cont, seg.font_res);
+        println!("│  {}    ├─ Size: {}pt", cont, seg.font_size);
         let (x, y) = (seg.x.round() as i64, seg.y.round() as i64);
-        print!("│  {}    ├─ 位置: ({}, {})", cont, x, y);
+        print!("│  {}    ├─ Position: ({}, {})", cont, x, y);
         if seg.is_rotated {
-            print!("  [旋转]");
+            print!("  [rotated]");
         }
         println!();
         println!(
-            "│  {}    └─ 透明度: {:.0}%{}",
+            "│  {}    └─ Opacity: {:.0}%{}",
             cont,
             seg.opacity * 100.0,
             if seg.opacity < 0.9 {
-                "  ⚠️ 半透明"
+                "  ⚠️ semi-transparent"
             } else {
                 ""
             }
@@ -918,34 +925,34 @@ fn print_image_section(imgs: &[ImageUsage]) {
     if imgs.is_empty() {
         return;
     }
-    println!("├─ 🖼️  图片资源 (共 {} 个)", imgs.len());
+    println!("├─ 🖼️  Image resources ({})", imgs.len());
     for (i, img) in imgs.iter().enumerate() {
         let is_last = i == imgs.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
         let cont = if is_last { " " } else { "│" };
         println!("│  {} /{} (ID: {} 0 R)", branch, img.res_name, img.obj_id.0);
-        println!("│  {}    ├─ 类型: {}", cont, img.filter);
-        println!("│  {}    ├─ 像素: {}×{}", cont, img.img_w, img.img_h);
+        println!("│  {}    ├─ Type: {}", cont, img.filter);
+        println!("│  {}    ├─ Pixels: {}×{}", cont, img.img_w, img.img_h);
         let kb = img.size_bytes as f64 / 1024.0;
-        println!("│  {}    ├─ 大小: {:.1} KB", cont, kb);
+        println!("│  {}    ├─ Size: {:.1} KB", cont, kb);
         println!(
-            "│  {}    ├─ 位置: ({:.0}, {:.0})  页面尺寸: {:.0}×{:.0}pt",
+            "│  {}    ├─ Position: ({:.0}, {:.0})  size on page: {:.0}×{:.0}pt",
             cont, img.pos_x, img.pos_y, img.page_w, img.page_h
         );
         let cs = &img.colorspace;
         let mut flags = Vec::new();
         if img.has_smask {
-            flags.push("含SMask透明通道");
+            flags.push("SMask alpha channel");
         }
         if img.has_image_mask {
-            flags.push("遮罩图");
+            flags.push("image mask");
         }
         let flag_str = if flags.is_empty() {
             String::new()
         } else {
             format!("  ⚠️ {}", flags.join(", "))
         };
-        println!("│  {}    └─ 颜色空间: {}{}", cont, cs, flag_str);
+        println!("│  {}    └─ Color space: {}{}", cont, cs, flag_str);
     }
     println!("│");
 }
@@ -954,30 +961,30 @@ fn print_form_section(fields: &[FormFieldInfo]) {
     if fields.is_empty() {
         return;
     }
-    println!("├─ 📋 表单字段 (共 {} 个)", fields.len());
+    println!("├─ 📋 Form fields ({})", fields.len());
     for (i, f) in fields.iter().enumerate() {
         let is_last = i == fields.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
         let cont = if is_last { " " } else { "│" };
         let label = if f.name.is_empty() {
-            format!("字段 #{}", f.idx)
+            format!("field #{}", f.idx)
         } else {
             format!("\"{}\"", f.name)
         };
         println!("│  {} {} (ID: {} 0 R)", branch, label, f.obj_id.0);
-        println!("│  {}    ├─ 类型: /{}", cont, f.field_type);
+        println!("│  {}    ├─ Type: /{}", cont, f.field_type);
         let [rx0, ry0, rx1, ry1] = f.rect;
         println!(
-            "│  {}    ├─ 位置: [{:.0} {:.0} {:.0} {:.0}]",
+            "│  {}    ├─ Position: [{:.0} {:.0} {:.0} {:.0}]",
             cont, rx0, ry0, rx1, ry1
         );
         if !f.value.is_empty() {
-            println!("│  {}    ├─ 当前值: \"{}\"", cont, f.value);
+            println!("│  {}    ├─ Value: \"{}\"", cont, f.value);
         }
         if !f.action.is_empty() {
-            println!("│  {}    └─ 动作: /{}", cont, f.action);
+            println!("│  {}    └─ Action: /{}", cont, f.action);
         } else {
-            println!("│  {}    └─ 动作: 无", cont);
+            println!("│  {}    └─ Action: none", cont);
         }
     }
     println!("│");
@@ -987,7 +994,7 @@ fn print_annot_section(annots: &[AnnotInfo]) {
     if annots.is_empty() {
         return;
     }
-    println!("├─ 💬 注释 (共 {} 个)", annots.len());
+    println!("├─ 💬 Annotations ({})", annots.len());
     for (i, ann) in annots.iter().enumerate() {
         let is_last = i == annots.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
@@ -998,20 +1005,20 @@ fn print_annot_section(annots: &[AnnotInfo]) {
         );
         let [rx0, ry0, rx1, ry1] = ann.rect;
         println!(
-            "│  {}    ├─ 位置: [{:.0} {:.0} {:.0} {:.0}]",
+            "│  {}    ├─ Position: [{:.0} {:.0} {:.0} {:.0}]",
             cont, rx0, ry0, rx1, ry1
         );
         if !ann.contents.is_empty() {
             let c = truncate_str(&ann.contents, 37);
-            println!("│  {}    ├─ 内容: \"{}\"", cont, c);
+            println!("│  {}    ├─ Contents: \"{}\"", cont, c);
         }
         if !ann.author.is_empty() {
-            println!("│  {}    ├─ 作者: {}", cont, ann.author);
+            println!("│  {}    ├─ Author: {}", cont, ann.author);
         }
         if !ann.uri.is_empty() {
             println!("│  {}    └─ URI: {}", cont, ann.uri);
         } else {
-            println!("│  {}    └─ (无 URI)", cont);
+            println!("│  {}    └─ (no URI)", cont);
         }
     }
     println!("│");
@@ -1025,12 +1032,12 @@ fn print_gs_section(gs_list: &[GsInfo]) {
     if notable.is_empty() {
         return;
     }
-    println!("├─ 🔧 图形状态 (含透明度设置 {} 个)", notable.len());
+    println!("├─ 🔧 Graphics states ({} with opacity settings)", notable.len());
     for (i, gs) in notable.iter().enumerate() {
         let is_last = i == notable.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
         let wm_hint = if gs.fill_opacity < 0.8 || gs.stroke_opacity < 0.8 {
-            "  ⚠️ 疑似水印透明度"
+            "  ⚠️ opacity typical of a watermark"
         } else {
             ""
         };
@@ -1047,14 +1054,14 @@ fn print_gs_section(gs_list: &[GsInfo]) {
 }
 
 fn print_stats_section(stats: &ContentStats) {
-    println!("└─ 📊 统计信息");
-    println!("   ├─ 总操作符数: {}", stats.total);
-    println!("   ├─ 文字操作:   {}", stats.text);
-    println!("   ├─ 路径操作:   {}", stats.path);
-    println!("   ├─ 颜色操作:   {}", stats.color);
-    println!("   ├─ 状态变更:   {}", stats.state);
-    println!("   ├─ XObject:    {}", stats.xobject);
-    println!("   └─ 标记内容:   {}", stats.marked);
+    println!("└─ 📊 Statistics");
+    println!("   ├─ Operators total: {}", stats.total);
+    println!("   ├─ Text ops:        {}", stats.text);
+    println!("   ├─ Path ops:        {}", stats.path);
+    println!("   ├─ Color ops:       {}", stats.color);
+    println!("   ├─ State changes:   {}", stats.state);
+    println!("   ├─ XObject:         {}", stats.xobject);
+    println!("   └─ Marked content:  {}", stats.marked);
 }
 
 fn print_wm_warnings(
@@ -1069,7 +1076,7 @@ fn print_wm_warnings(
     for gs in gs_list {
         if gs.fill_opacity < 0.8 || gs.stroke_opacity < 0.8 {
             warnings.push(format!(
-                "图形状态 /{} 透明度 {:.0}%，疑似水印层",
+                "graphics state /{} opacity {:.0}%: probably a watermark layer",
                 gs.name,
                 gs.fill_opacity.min(gs.stroke_opacity) * 100.0
             ));
@@ -1081,15 +1088,15 @@ fn print_wm_warnings(
         if seg.opacity < 0.9 {
             let text_preview = truncate_str(&seg.text, 17);
             warnings.push(format!(
-                "文字 \"{}\" 透明度 {:.0}%{}",
+                "text \"{}\" opacity {:.0}%{}",
                 text_preview,
                 seg.opacity * 100.0,
-                if seg.is_rotated { "，带旋转" } else { "" }
+                if seg.is_rotated { ", rotated" } else { "" }
             ));
         } else if seg.is_rotated {
             let text_preview = truncate_str(&seg.text, 17);
             warnings.push(format!(
-                "文字 \"{}\" 带旋转矩阵，疑似文字水印",
+                "text \"{}\" has a rotation matrix: probably a text watermark",
                 text_preview
             ));
         }
@@ -1101,7 +1108,7 @@ fn print_wm_warnings(
     for img in imgs {
         if img.has_smask || img.has_image_mask {
             warnings.push(format!(
-                "图片 /{} 含透明通道 (SMask/ImageMask)，疑似图片水印",
+                "image /{} has an alpha channel (SMask/ImageMask): probably an image watermark",
                 img.res_name
             ));
         } else if pw > 0.0 && ph > 0.0 {
@@ -1109,7 +1116,7 @@ fn print_wm_warnings(
             let cover_h = img.page_h / ph;
             if cover_w > 0.5 && cover_h > 0.5 {
                 warnings.push(format!(
-                    "图片 /{} 覆盖页面 {:.0}%×{:.0}%，疑似全页水印背景",
+                    "image /{} covers {:.0}%×{:.0}% of the page: probably a full-page watermark background",
                     img.res_name,
                     cover_w * 100.0,
                     cover_h * 100.0
@@ -1122,7 +1129,7 @@ fn print_wm_warnings(
         return;
     }
     println!();
-    println!("⚠️  检测到可能的水印:");
+    println!("⚠️  Possible watermarks detected:");
     for w in &warnings {
         println!("   - {}", w);
     }

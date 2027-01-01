@@ -685,6 +685,96 @@ pub fn body_varying() -> Document {
     b.finish(dictionary! {}, None)
 }
 
+// ---------------------------------------------------------------- Persian (RTL) fixture --
+
+/// The Persian sample lines, as a scanned-and-OCR'd PDF stores them: glyphs in *visual*
+/// (left-to-right painting) order, a 1 pt font scaled ×11 by the text matrix, Type0/Identity-H
+/// fonts with a ToUnicode map. Each entry: (font, y, fragments as (x, visual text)); fragments
+/// are listed in the order they are painted (not left to right).
+pub const PERSIAN_LINES: &[(&str, f32, &[(f32, &str)])] = &[
+    // "نقشه مفهومی و نمودار درختی", painted right part first, as two fragments
+    ("C2_0", 643.9, &[(127.2, "و یموهفم هشقن"), (55.2, "یتخرد رادومن ")]),
+    // "زیست یازدهم"
+    ("C2_0", 561.9, &[(152.4, "مهدزای تسیز")]),
+    // "آسه (اکسون)" with the ToUnicode map giving the logical bracket for each glyph
+    ("C2_2", 434.8, &[(372.7, ")نوسکا( هسآ")]),
+    // "ناقل عصبی: دوپامین 50" — the number painted separately, left of the words
+    ("C2_0", 466.1, &[(110.7, "نیماپود :یبصع لقان"), (90.0, "50")]),
+    // Latin text stays as it is
+    ("C2_0", 300.0, &[(72.0, "PDF Knife 0.3.1")]),
+];
+
+/// Codes the ToUnicode map of /C2_3 does not cover (like the sample's "????م ???? ی??? ???").
+pub const PERSIAN_UNMAPPED_LINE: (f32, f32) = (101.0, 485.2);
+
+pub fn persian() -> Document {
+    let mut b = Builder::new();
+    // one code per distinct character (2-byte CIDs)
+    let mut chars: Vec<char> = PERSIAN_LINES.iter().flat_map(|l| l.2.iter().flat_map(|f| f.1.chars())).collect();
+    chars.extend("مهی".chars());
+    chars.sort();
+    chars.dedup();
+    let code = |c: char| -> u16 { 1 + chars.iter().position(|x| *x == c).unwrap() as u16 };
+    let mut bfchar = String::new();
+    for c in &chars {
+        let mut u = [0u16; 2];
+        let hex: String = c.encode_utf16(&mut u).iter().map(|x| format!("{x:04X}")).collect();
+        bfchar.push_str(&format!("<{:04X}> <{}>\n", code(*c), hex));
+    }
+    let cmap = format!(
+        "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n{} beginbfchar\n{}endbfchar\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n",
+        chars.len(),
+        bfchar
+    );
+    let tounicode = b.doc.add_object(Stream::new(dictionary! {}, cmap.into_bytes()));
+    let mut type0 = |name: &str, to_unicode: bool| -> ObjectId {
+        let cid = b.doc.add_object(dictionary! {
+            "Type" => "Font", "Subtype" => "CIDFontType2", "BaseFont" => name,
+            "CIDSystemInfo" => dictionary! {"Registry" => s("Adobe"), "Ordering" => s("Identity"), "Supplement" => 0},
+            "DW" => 500, "CIDToGIDMap" => "Identity",
+        });
+        let mut d = dictionary! {
+            "Type" => "Font", "Subtype" => "Type0", "BaseFont" => name, "Encoding" => "Identity-H",
+            "DescendantFonts" => vec![cid.into()],
+        };
+        if to_unicode {
+            d.set("ToUnicode", tounicode);
+        }
+        b.doc.add_object(d)
+    };
+    let c0 = type0("PersianOCR-Regular", true);
+    let c2 = type0("PersianOCR-Bold", true);
+    let c3 = type0("PersianOCR-Symbols", true);
+    let hex = |t: &str| -> Object {
+        Object::String(t.chars().flat_map(|c| code(c).to_be_bytes()).collect(), StringFormat::Hexadecimal)
+    };
+    let mut ops = vec![];
+    for (font, y, frags) in PERSIAN_LINES {
+        for (x, t) in frags.iter() {
+            ops.push(op("BT", vec![]));
+            ops.push(op("Tf", vec![name(font), i(1)]));
+            ops.push(op("Tm", vec![i(11), i(0), i(0), i(11), n(*x), n(*y)]));
+            ops.push(op("Tj", vec![hex(t)]));
+            ops.push(op("ET", vec![]));
+        }
+    }
+    // a run whose codes are missing from the ToUnicode map (0x0F00+), with one mapped "م"
+    let (ux, uy) = PERSIAN_UNMAPPED_LINE;
+    let mut bytes: Vec<u8> = vec![];
+    for k in 0..4u16 {
+        bytes.extend((0x0F00 + k).to_be_bytes());
+    }
+    bytes.extend(code('م').to_be_bytes());
+    ops.push(op("BT", vec![]));
+    ops.push(op("Tf", vec![name("C2_3"), i(1)]));
+    ops.push(op("Tm", vec![i(11), i(0), i(0), i(11), n(ux), n(uy)]));
+    ops.push(op("Tj", vec![Object::String(bytes, StringFormat::Hexadecimal)]));
+    ops.push(op("ET", vec![]));
+    let res = dictionary! {"Font" => dictionary! {"C2_0" => c0, "C2_2" => c2, "C2_3" => c3}};
+    b.page(ops, res, dictionary! {});
+    b.finish(dictionary! {}, None)
+}
+
 pub const STREAM_TXT: &str = "BT\n/F1 18 Tf\n\n72 700 Td\n(IMPORTED STREAM) Tj\n\nET\n";
 
 /// Write every fixture into `dir`; returns the paths by name.
@@ -712,6 +802,7 @@ pub fn write_all(dir: &Path) -> std::collections::BTreeMap<&'static str, PathBuf
     put("marks", single_marks());
     put("control", control());
     put("varying", body_varying());
+    put("persian", persian());
     let enc = dir.join("encrypted.pdf");
     encrypted(&enc);
     m.insert("encrypted", enc);

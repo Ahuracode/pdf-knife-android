@@ -14,7 +14,7 @@ pub fn obj(
     let doc = crate::util::load_document(&input, password)?;
 
     if show_trailer {
-        println!("--- Trailer 字典 ---");
+        println!("--- Trailer dictionary ---");
         for (k, v) in &doc.trailer {
             println!("  /{:<16}: {:?}", String::from_utf8_lossy(k), v);
         }
@@ -61,13 +61,13 @@ pub fn obj(
             }
         }
         if !found {
-            println!("未找到对象 ID = {}", obj_num);
+            println!("object ID = {} not found", obj_num);
         }
         return Ok(());
     }
 
     // 列出所有对象
-    println!("--- 文档对象列表 (共 {} 个) ---", doc.objects.len());
+    println!("--- Document objects ({}) ---", doc.objects.len());
     let mut sorted: Vec<_> = doc.objects.iter().collect();
     sorted.sort_by_key(|(id, _)| *id);
     for (&(num, g), obj) in sorted.iter().copied() {
@@ -145,12 +145,12 @@ pub fn font_info(
     let multi = pages_to_run.len() > 1;
     for cur_page in &pages_to_run {
         if multi {
-            println!("\n====== 第 {} 页 ======", cur_page);
+            println!("\n====== Page {} ======", cur_page);
         }
         let page_map = doc.get_pages();
         let page_id = *page_map
             .get(cur_page)
-            .ok_or_else(|| anyhow::anyhow!("页码 {} 超出范围", cur_page))?;
+            .ok_or_else(|| anyhow::anyhow!("page {} is out of range", cur_page))?;
 
         let resources = crate::util::resolve_resources(&doc, page_id)?;
 
@@ -163,7 +163,7 @@ pub fn font_info(
                 }
             }
             Err(_) => {
-                println!("该页面没有字体资源。");
+                println!("This page has no font resources.");
                 continue;
             }
         };
@@ -181,7 +181,7 @@ pub fn font_info(
                 Err(_) => continue,
             };
             let font_obj = doc.get_object(fid)?.as_dict()?;
-            println!("\n--- 字体 /{} ({} {} R) ---", fname, fid.0, fid.1);
+            println!("\n--- Font /{} ({} {} R) ---", fname, fid.0, fid.1);
 
             macro_rules! name_key {
                 ($k:expr) => {
@@ -190,7 +190,7 @@ pub fn font_info(
                         .ok()
                         .and_then(|v| v.as_name().ok())
                         .map(|n| format!("/{}", String::from_utf8_lossy(n)))
-                        .unwrap_or_else(|| "(未设置)".to_string())
+                        .unwrap_or_else(|| "(not set)".to_string())
                 };
             }
             println!("  Subtype  : {}", name_key!(b"Subtype"));
@@ -207,7 +207,7 @@ pub fn font_info(
                             .ok()
                             .and_then(|v| v.as_name().ok())
                             .map(|n| format!("/{}", String::from_utf8_lossy(n)))
-                            .unwrap_or_else(|| "(无 BaseEncoding)".to_string());
+                            .unwrap_or_else(|| "(no BaseEncoding)".to_string());
                         println!(
                             "  Encoding : EncodingDict [{} {} R] BaseEncoding={}",
                             r.0, r.1, base
@@ -215,13 +215,13 @@ pub fn font_info(
                         if let Ok(diffs) = enc_dict.get(b"Differences").and_then(|d| d.as_array()) {
                             let s: Vec<String> =
                                 diffs.iter().take(32).map(|v| format!("{:?}", v)).collect();
-                            println!("  Differences (前32): {}", s.join(" "));
+                            println!("  Differences (first 32): {}", s.join(" "));
                         }
                     }
                     _ => println!("  Encoding : {:?}", enc),
                 }
             } else {
-                println!("  Encoding : (未设置)");
+                println!("  Encoding : (not set)");
             }
 
             // Type0 复合字体 — DescendantFonts[0] 包含实际子字体信息
@@ -276,18 +276,18 @@ pub fn font_info(
                     println!("{}", String::from_utf8_lossy(&data));
                 }
             } else {
-                println!("  ToUnicode: ❌ (无 — 可能出现乱码)");
+                println!("  ToUnicode: ❌ (none — extracted text may be garbled)");
             }
 
             // 字符范围（简单字体）
             if let Ok(fc) = font_obj.get(b"FirstChar").and_then(|v| v.as_i64())
                 && let Ok(lc) = font_obj.get(b"LastChar").and_then(|v| v.as_i64())
             {
-                println!("  CharRange: {} ~ {} ({} 个字符)", fc, lc, lc - fc + 1);
+                println!("  CharRange: {} ~ {} ({} characters)", fc, lc, lc - fc + 1);
                 // 宽度表
                 if widths {
                     if let Ok(w_arr) = font_obj.get(b"Widths").and_then(|v| v.as_array()) {
-                        println!("  Widths ({} 项):", w_arr.len());
+                        println!("  Widths ({} entries):", w_arr.len());
                         let cols = 16usize;
                         for (chunk_i, chunk) in w_arr.chunks(cols).enumerate() {
                             let start_char = fc as usize + chunk_i * cols;
@@ -301,7 +301,7 @@ pub fn font_info(
                             println!("    [{}..]: {}", start_char, vals.join(" "));
                         }
                     } else if subtype_is_type0 {
-                        println!("  Widths: Type0 复合字体不使用 Widths（见 DW/W 字段）");
+                        println!("  Widths: Type0 composite fonts use DW/W instead of Widths");
                     }
                 }
             }
@@ -310,7 +310,7 @@ pub fn font_info(
         if printed == 0
             && let Some(ref n) = name
         {
-            println!("未找到字体 /{}", n);
+            println!("font /{} not found", n);
         }
     } // end for cur_page
     Ok(())
@@ -333,27 +333,27 @@ pub fn set_obj(
         .keys()
         .find(|(n, _)| *n == id)
         .copied()
-        .ok_or_else(|| anyhow::anyhow!("未找到对象编号 = {}", id))?;
+        .ok_or_else(|| anyhow::anyhow!("object number = {} not found", id))?;
 
     if value == "delete" {
         let obj = doc.get_object_mut(obj_id)?;
         let dict = match obj {
             Object::Dictionary(d) => d,
             Object::Stream(s) => &mut s.dict,
-            _ => anyhow::bail!("对象 {} {} R 不是字典/流，无法删除键", obj_id.0, obj_id.1),
+            _ => anyhow::bail!("object {} {} R is not a dictionary/stream; cannot delete a key", obj_id.0, obj_id.1),
         };
         dict.remove(key.as_bytes());
-        println!("✅ 已删除 {} {} R /{}", obj_id.0, obj_id.1, key);
+        println!("✅ Deleted {} {} R /{}", obj_id.0, obj_id.1, key);
     } else {
         let new_val = parse_pdf_value(&value)?;
         let obj = doc.get_object_mut(obj_id)?;
         let dict = match obj {
             Object::Dictionary(d) => d,
             Object::Stream(s) => &mut s.dict,
-            _ => anyhow::bail!("对象 {} {} R 不是字典/流，无法设置键", obj_id.0, obj_id.1),
+            _ => anyhow::bail!("object {} {} R is not a dictionary/stream; cannot set a key", obj_id.0, obj_id.1),
         };
         dict.set(key.as_bytes(), new_val);
-        println!("✅ 已设置 {} {} R /{} = {}", obj_id.0, obj_id.1, key, value);
+        println!("✅ Set {} {} R /{} = {}", obj_id.0, obj_id.1, key, value);
     }
 
     crate::util::save_document(&mut doc, &output)?;
@@ -387,7 +387,7 @@ fn parse_pdf_value(s: &str) -> anyhow::Result<Object> {
         return Ok(Object::Real(f as f32));
     }
     anyhow::bail!(
-        "无法解析值 {:?}（支持: 整数/实数/true/false/null//Name/\"string\"/delete）",
+        "cannot parse value {:?} (supported: integer/real/true/false/null//Name/\"string\"/delete)",
         s
     )
 }

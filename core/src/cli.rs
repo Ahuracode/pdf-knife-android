@@ -9,621 +9,621 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "pdf-knife", author = "molin", version = "0.1.0",about = "PDF 内容流和资源分析修改工具", long_about = None)]
+#[command(name = "pdf-knife", author = "molin", version = "0.1.0",about = "PDF content stream and resource analysis / editing tool", long_about = None)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Commands,
 
-    /// 文档打开密码 (针对加密 PDF)
+    /// Password to open the document (for encrypted PDFs)
     #[arg(long, global = true)]
     pub password: Option<String>,
 }
 
 #[derive(Subcommand)]
 pub enum Commands {
-    /// 提取指定页面的内容流 (Contents) 到文件
+    /// Extract the content stream (Contents) of a page to a file
     Extract {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
-        /// 输出文件路径（不传则自动使用默认命名）
+        /// Output file path (default name used when omitted)
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
-    /// 从文本文件导入内容流替换指定页面的原有内容
+    /// Replace a page's content with a content stream imported from a text file
     Import {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input_pdf: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output_pdf: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 内容流文本文件路径
+        /// Content stream text file path
         #[arg(short, long)]
         stream_file: PathBuf,
-        /// 导入前去除多余空白字符
+        /// Strip redundant whitespace before importing
         #[arg(long)]
         strip_whitespace: bool,
     },
-    /// 列出页面的资源对象
+    /// List the resource objects of a page
     ListRes {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
-        /// 按资源名或类型进行关键词过滤
+        /// Keyword filter on resource name or type
         #[arg(long)]
         query: Option<String>,
-        /// 精确匹配资源名（如 Im0、F1）
+        /// Exact resource name (e.g. Im0, F1)
         #[arg(long)]
         name: Option<String>,
-        /// 同时显示资源流内容摘要
+        /// Also show a summary of the resource stream content
         #[arg(long)]
         show_stream: bool,
     },
-    /// 查看页面文本信息及其定位 (X, Y 坐标)
+    /// Show page text with its position (X, Y coordinates), in logical reading order (right-to-left aware)
     TextInfo {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
     },
-    /// 列出/过滤页面操作符
+    /// List / filter page operators
     ListOps {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 按操作符分类过滤（如 textshow/path/color）
+        /// Filter by operator category (e.g. textshow/path/color)
         #[arg(short, long)]
         category: Option<String>,
-        /// 指定操作符过滤（可传多个，如 --op Tj TJ）
+        /// Filter by operator (several allowed, e.g. --op Tj TJ)
         #[arg(long, num_args = 0..)]
         op: Vec<String>,
-        /// 输出各操作符统计信息
+        /// Print per-operator statistics
         #[arg(long)]
         stats: bool,
-        /// 输出操作符在流内字节偏移
+        /// Print each operator's byte offset in the stream
         #[arg(long)]
         offsets: bool,
-        /// 解析指定 Form XObject（资源名，如 Fm0）的内部操作符
+        /// Parse the operators inside a Form XObject (resource name, e.g. Fm0)
         #[arg(long)]
         xobject: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
     },
-    /// 根据序号删除页面操作符
+    /// Delete page operators by index
     DeleteOps {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 删除范围（起止序号），如 --range 10 20
+        /// Range to delete (first and last index), e.g. --range 10 20
         #[arg(long, num_args = 2)]
         range: Vec<usize>,
-        /// 需要跳过的操作符序号（可多个）
+        /// Operator indices to skip (several allowed)
         #[arg(long, num_args = 0..)]
         skip: Vec<usize>,
     },
-    /// 在内容流中搜索并替换字符串
+    /// Search and replace a string in the content stream
     Replace {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 旧字符串（必填）
+        /// Old string (required)
         #[arg(long)]
         old: String,
-        /// 新字符串（默认空串，表示删除）
+        /// New string (default empty = delete)
         #[arg(long, default_value = "")]
         new: String,
-        /// 启用正则替换模式
+        /// Use regular-expression replacement
         #[arg(short, long)]
         regex: bool,
     },
-    /// 查看图片详情
+    /// Show image details
     ListImages {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
     },
 
-    /// 提取资源图片
+    /// Extract an image resource
     ExtractImage {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 资源名（如 Im0）
+        /// Resource name (e.g. Im0)
         #[arg(long)]
         res_name: String,
-        /// 输出图片文件路径
+        /// Output image file path
         #[arg(short, long)]
         output: PathBuf,
     },
-    /// 输出内容流的十六进制字节视图
+    /// Print a hex byte view of the content stream
     HexView {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
     },
-    /// 列出所有注释
+    /// List all annotations
     ListAnnots {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
     },
-    /// 对页面进行深度检查，输出文本、位置、注释和资源问题的综合报告
+    /// Deep inspection of a page: combined report of text, positions, annotations and resource problems
     Inspect {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
-        /// 启用注释检查
+        /// Enable the annotation check
         #[arg(long)]
         annots: bool,
-        /// 启用资源检查
+        /// Enable the resource check
         #[arg(long)]
         resources: bool,
-        /// 输出原始调试信息
+        /// Print raw debug information
         #[arg(long)]
         raw: bool,
-        /// 启用文本检查
+        /// Enable the text check
         #[arg(long)]
         text: bool,
     },
-    /// 移除资源
+    /// Remove a resource
     DelRes {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 资源类型（如 Font / XObject / ExtGState）
+        /// Resource type (e.g. Font / XObject / ExtGState)
         #[arg(long)]
         res_type: String,
-        /// 资源名（如 F1 / Im0）
+        /// Resource name (e.g. F1 / Im0)
         #[arg(long)]
         res_name: String,
     },
-    /// 查看任意对象的原始内容 (对象树浏览)
+    /// Show the raw content of any object (object tree browser)
     Obj {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 指定对象 ID
+        /// Object ID
         #[arg(long)]
         id: Option<u32>,
-        /// 输出 Trailer 字典
+        /// Print the trailer dictionary
         #[arg(long)]
         trailer: bool,
-        /// 输出 Catalog 对象
+        /// Print the catalog object
         #[arg(long)]
         catalog: bool,
-        /// 同时显示对象流内容
+        /// Also show the object's stream content
         #[arg(long)]
         stream: bool,
     },
-    /// 查看字体编码/ToUnicode 信息
+    /// Show font encoding / ToUnicode information
     FontInfo {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
-        /// 指定字体资源名（如 F1）
+        /// Font resource name (e.g. F1)
         #[arg(long)]
         name: Option<String>,
-        /// 显示 ToUnicode CMap 摘要
+        /// Show a summary of the ToUnicode CMap
         #[arg(long)]
         cmap: bool,
-        /// 显示 Widths 宽度表
+        /// Show the Widths table
         #[arg(long)]
         widths: bool,
     },
-    /// 查看页面所有裁剪框尺寸及旋转
+    /// Show all page boxes and the rotation
     PageInfo {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 设置某个页面盒（MediaBox/CropBox/BleedBox/TrimBox/ArtBox）
+        /// Set a page box (MediaBox/CropBox/BleedBox/TrimBox/ArtBox)
         #[arg(long)]
         set_box: Option<String>,
-        /// 盒子坐标：llx lly urx ury（共 4 个数字）
+        /// Box coordinates: llx lly urx ury (4 numbers)
         #[arg(long, num_args = 4, allow_hyphen_values = true)]
         rect: Vec<f32>,
-        /// 输出 PDF 文件路径（当执行修改时必填）
+        /// Output PDF file path (required when modifying)
         #[arg(short, long)]
         output: Option<PathBuf>,
-        /// 显示旋转角信息
+        /// Show rotation information
         #[arg(long)]
         rotate: bool,
-        /// 设置旋转角度（0/90/180/270）
+        /// Set the rotation angle (0/90/180/270)
         #[arg(long)]
         set_rotate: Option<i64>,
     },
-    /// 查看/导航书签大纲
+    /// Show / navigate the bookmark outline
     Outline {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 最大展开层级（不传为全部）
+        /// Maximum depth to expand (all when omitted)
         #[arg(long)]
         depth: Option<usize>,
     },
-    /// 为没有目录的 PDF 自动生成书签目录（默认每页一个书签）
+    /// Generate bookmarks for a PDF without an outline (default: one bookmark per page)
     AutoOutline {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output: PathBuf,
-        /// 书签标题前缀（默认“第”→ 生成“第 1 页”）
-        #[arg(long, default_value = "第")]
+        /// Bookmark title prefix (default "Page" → "Page 1")
+        #[arg(long, default_value = "Page")]
         title_prefix: String,
-        /// 自动检测页面大标题并用作书签标题
+        /// Detect the large headings on each page and use them as bookmark titles
         #[arg(long)]
         detect_headings: bool,
-        /// 尝试按章/节编号生成分层目录
+        /// Try to build a hierarchical outline from chapter/section numbers
         #[arg(long)]
         hierarchical: bool,
-        /// 仅预览识别到的标题和层级，不写入输出 PDF
+        /// Only preview the detected headings and levels; do not write the output PDF
         #[arg(long)]
         preview_headings: bool,
-        /// 标题检测的最小字号阈值
+        /// Minimum font size for heading detection
         #[arg(long, default_value_t = 16.0)]
         min_font_size: f32,
-        /// 每页最多采用多少个标题候选
+        /// Maximum heading candidates used per page
         #[arg(long, default_value_t = 1)]
         max_per_page: usize,
-        /// 自定义一级标题匹配正则
+        /// Custom regex for level-1 headings
         #[arg(long)]
         chapter_pattern: Option<String>,
-        /// 自定义二级标题匹配正则
+        /// Custom regex for level-2 headings
         #[arg(long)]
         section_pattern: Option<String>,
-        /// 自定义三级标题匹配正则
+        /// Custom regex for level-3 headings
         #[arg(long)]
         subsection_pattern: Option<String>,
-        /// 标题检测失败时回退为每页一个书签
+        /// Fall back to one bookmark per page when heading detection fails
         #[arg(long)]
         fallback_to_pages: bool,
-        /// 即使已有目录也强制覆盖 Catalog/Outlines 引用
+        /// Overwrite the Catalog/Outlines reference even if an outline exists
         #[arg(long)]
         force: bool,
     },
-    /// 页面操作 (删除/旋转/保留子集/重排页序)
+    /// Page operations (delete / rotate / keep a subset / reorder)
     PageOp {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output: PathBuf,
-        /// 删除页码列表（可多个）
+        /// Page numbers to delete (several allowed)
         #[arg(long, num_args = 0..)]
         delete: Vec<u32>,
-        /// 旋转规则（格式：页码:角度，如 1:90）
+        /// Rotation rule (format: page:angle, e.g. 1:90)
         #[arg(long, num_args = 0..)]
         rotate: Vec<String>,
-        /// 仅保留这些页码（可多个）
+        /// Keep only these pages (several allowed)
         #[arg(long, num_args = 0..)]
         keep: Vec<u32>,
-        /// 重排页序，逐一列出新顺序页码（如 --reorder 3 1 2）
+        /// Reorder pages: list the page numbers in the new order (e.g. --reorder 3 1 2)
         #[arg(long, num_args = 0..)]
         reorder: Vec<u32>,
     },
-    /// 查看文档基本信息 (版本/加密/元数据/权限)
+    /// Show basic document information (version / encryption / metadata / permissions)
     DocInfo {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
     },
-    /// 输出页面结构树形分析报告（文字/图片/注释/表单/水印提示）
+    /// Print a tree-style structure report of pages (text / images / annotations / forms / watermark hints)
     Analyze {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 页码（从 1 开始，默认第 1 页）
+        /// Page number (from 1, default page 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"
+        /// Page range, e.g. "1,3,5-8"
         #[arg(long)]
         pages: Option<String>,
-        /// 分析所有页面
+        /// Analyze all pages
         #[arg(long)]
         all_pages: bool,
     },
-    /// 合并多个 PDF 为一个
+    /// Merge several PDFs into one
     #[command(
-        after_long_help = "示例:\n  1) 合并全部页面\n     pdf-knife merge a.pdf b.pdf -o out.pdf\n\n  2) 所有输入文件都只取同一页范围\n     pdf-knife merge a.pdf b.pdf --pages 1,3,5-8 -o out.pdf\n\n  3) 每个输入文件使用各自页范围（数量需与输入文件一致）\n     pdf-knife merge a.pdf b.pdf c.pdf --pages 1-2 3 5-7 -o out.pdf"
+        after_long_help = "Examples:\n  1) Merge all pages\n     pdf-knife merge a.pdf b.pdf -o out.pdf\n\n  2) The same page range from every input file\n     pdf-knife merge a.pdf b.pdf --pages 1,3,5-8 -o out.pdf\n\n  3) A page range per input file (count must match the input files)\n     pdf-knife merge a.pdf b.pdf c.pdf --pages 1-2 3 5-7 -o out.pdf"
     )]
     Merge {
-        /// 输入文件列表 (按顺序合并)
+        /// Input files (merged in this order)
         #[arg(num_args = 1..)]
         inputs: Vec<PathBuf>,
-        /// 指定要合并的页码范围（如: "1,3,5-8"）
+        /// Page ranges to merge (e.g. "1,3,5-8")
         ///
-        /// 规则：
-        /// 1) 不传：每个输入文件合并全部页面
-        /// 2) 传 1 个：对所有输入文件使用同一范围
-        /// 3) 传 N 个：N 必须等于输入文件数，按顺序一一对应
+        /// Rules:
+        /// 1) omitted: all pages of every input file
+        /// 2) one value: the same range for every input file
+        /// 3) N values: N must equal the number of input files, matched in order
         #[arg(long, num_args = 1.., verbatim_doc_comment)]
         pages: Vec<String>,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         #[arg(short, long)]
         output: PathBuf,
     },
-    /// 直接修改任意对象的字典键值
+    /// Set a dictionary key of any object directly
     SetObj {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         output: PathBuf,
-        /// 对象 ID 编号
+        /// Object ID number
         #[arg(long)]
         id: u32,
-        /// 要设置的键名 (不含 /)
+        /// Key name to set (without /)
         #[arg(long)]
         key: String,
-        /// 新值内容 (支持: 整数 / 实数 / 布尔 true|false / 名字 /Name / 字符串 "..." / null / 删除 delete)
+        /// New value (integer / real / boolean true|false / name /Name / string "..." / null / delete to remove)
         #[arg(long)]
         value: String,
     },
-    /// 修改内容流中指定序号操作符的操作数（改文本/颜色/位置等）
+    /// Change the operands of the operator with the given index in a content stream (text / color / position …)
     ///
-    /// 操作数格式：数字直接写 0.5 / 名字加斜杠 /F1 / 文本直接写 Hello
-    /// 示例（改颜色）: patch-op -p 1 --index 42 --operator rg --operands 1.0 0 0 -i a.pdf -o b.pdf
-    /// 示例（改位置）: patch-op -p 1 --index 10 --operator Td --operands 100 200 -i a.pdf -o b.pdf
+    /// Operand format: numbers as 0.5 / names with a slash /F1 / text as Hello
+    /// Example (color): patch-op -p 1 --index 42 --operator rg --operands 1.0 0 0 -i a.pdf -o b.pdf
+    /// Example (position): patch-op -p 1 --index 10 --operator Td --operands 100 200 -i a.pdf -o b.pdf
     #[command(
-        after_long_help = "操作数规则:\n  数字   → 直接写 1  0.5  -10\n  名字   → /F1  /DeviceRGB\n  文本   → Hello（省略括号）\n  布尔   → true / false\n  空值   → null"
+        after_long_help = "Operand rules:\n  number  → write it as is: 1  0.5  -10\n  name    → /F1  /DeviceRGB\n  text    → Hello (without parentheses)\n  boolean → true / false\n  null    → null"
     )]
     PatchOp {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         #[arg(short, long)]
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         #[arg(short, long)]
         output: PathBuf,
-        /// 页码（从 1 开始）；与 --obj-id 互斥时优先
+        /// Page number (from 1); --obj-id takes precedence
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 直接指定对象 ID（用于资源流/Form XObject 等），优先于 --page
+        /// Object ID to edit directly (resource stream / Form XObject …); takes precedence over --page
         #[arg(long)]
         obj_id: Option<u32>,
-        /// 操作符序号（来自 list-ops 输出的第一列，从 0 开始）
+        /// Operator index (first column of list-ops, from 0)
         #[arg(long)]
         index: usize,
-        /// 校验操作符名称（不符时报错，防误操作，如 rg / Td / Tj）
+        /// Expected operator name (error if it does not match, a safety check, e.g. rg / Td / Tj)
         #[arg(long)]
         operator: Option<String>,
-        /// 新操作数列表（按顺序传入）
+        /// New operands (in order)
         #[arg(long, num_args = 0..)]
         operands: Vec<String>,
-        /// 针对 Form XObject 资源名（如 Fm0），而非页面内容流
+        /// Form XObject resource name (e.g. Fm0) instead of the page content stream
         #[arg(long)]
         xobject: Option<String>,
     },
-    /// 在内容流指定位置插入新操作符
+    /// Insert a new operator at a position in a content stream
     InsertOp {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         #[arg(short, long)]
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         #[arg(short, long)]
         output: PathBuf,
-        /// 页码（从 1 开始）
+        /// Page number (from 1)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 直接指定对象 ID（用于资源流等），优先于 --page
+        /// Object ID to edit directly (resource stream …); takes precedence over --page
         #[arg(long)]
         obj_id: Option<u32>,
-        /// 插入位置（在该序号之前插入，0 = 最开头，超出范围则追加到末尾）
+        /// Insert position (inserted before this index; 0 = at the start; out of range = appended)
         #[arg(long)]
         index: usize,
-        /// 操作符名称（如 rg / Td / Tj / cm）
+        /// Operator name (e.g. rg / Td / Tj / cm)
         #[arg(long)]
         operator: String,
-        /// 操作数列表
+        /// Operands
         #[arg(long, num_args = 0..)]
         operands: Vec<String>,
-        /// 针对 Form XObject 资源名（如 Fm0）
+        /// Form XObject resource name (e.g. Fm0)
         #[arg(long)]
         xobject: Option<String>,
     },
-    /// PDF 清理及安全净化：去权限/展平表单/删除交互/删签名/去注释/清元数据
+    /// Clean up and sanitize a PDF: remove permissions / flatten forms / remove actions / remove signatures / remove annotations / clean metadata
     ///
-    /// 不传任何 --xxx 开关时默认全部执行
+    /// Without any --xxx switch everything is done
     #[command(
-        after_long_help = "示例:\n  全部清理:\n    pdf-knife sanitize -i a.pdf -o b.pdf\n\n  仅去除权限 + 删除签名:\n    pdf-knife sanitize -i a.pdf -o b.pdf --remove-perms --remove-sigs\n\n  删除注释并清除元数据:\n    pdf-knife sanitize -i a.pdf -o b.pdf --remove-annots --clean-meta"
+        after_long_help = "Examples:\n  Clean everything:\n    pdf-knife sanitize -i a.pdf -o b.pdf\n\n  Only remove permissions + signatures:\n    pdf-knife sanitize -i a.pdf -o b.pdf --remove-perms --remove-sigs\n\n  Remove annotations and clean metadata:\n    pdf-knife sanitize -i a.pdf -o b.pdf --remove-annots --clean-meta"
     )]
     Sanitize {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         #[arg(short, long)]
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         #[arg(short, long)]
         output: PathBuf,
-        /// 去除加密权限限制（删除 Encrypt 字典及 Perms 标志）
+        /// Remove encryption permission restrictions (deletes the Encrypt dictionary and Perms flags)
         #[arg(long)]
         remove_perms: bool,
-        /// 展平 AcroForm 表单（将表单字段外观合入页面内容，然后删除 AcroForm）
+        /// Flatten AcroForm forms (merge field appearances into the page content, then delete AcroForm)
         #[arg(long)]
         flatten_forms: bool,
-        /// 直接删除 AcroForm 表单（不展平，与 --flatten-forms 互斜时优先 flatten）
+        /// Delete AcroForm forms directly (no flattening; --flatten-forms wins when both are given)
         #[arg(long)]
         remove_forms: bool,
-        /// 去除所有页面及文档级交互动作（AA / OpenAction / URI / Launch 等）
+        /// Remove all page- and document-level actions (AA / OpenAction / URI / Launch …)
         #[arg(long)]
         remove_actions: bool,
-        /// 删除数字签名（/Sig 字段 + SigFlags）
+        /// Delete digital signatures (/Sig fields + SigFlags)
         #[arg(long)]
         remove_sigs: bool,
-        /// 删除所有页面注释（Annots）
+        /// Delete all page annotations (Annots)
         #[arg(long)]
         remove_annots: bool,
-        /// 清除文档元数据（Info 字典 / Metadata 流 / Permissions）
+        /// Clean document metadata (Info dictionary / Metadata stream / Permissions)
         #[arg(long)]
         clean_meta: bool,
     },
-    /// 去除 PDF 水印（支持八类：注释/文本/曲线/路径/痕迹/表单/图片/图案）
+    /// Remove PDF watermarks (eight types: annotation / text / curve / path / trace / form / image / pattern)
     ///
-    /// 不传任何 --xxx 类型开关时，默认同时检测并去除所有八类水印。
+    /// Without any --xxx type switch, all eight types are detected and removed.
     #[command(
-        after_long_help = "示例:\n  去除所有类型水印:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf\n\n  仅去除注释水印和图片水印:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --annot --image\n\n  用关键词精准匹配（只删含[机密]字样的水印）:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --keyword 机密\n\n  预览将要删除哪些内容（不写入文件）:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --dry-run\n\n  调低透明度阈值（默认 0.8，越小越保守）:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --opacity-threshold 0.5"
+        after_long_help = "Examples:\n  Remove all watermark types:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf\n\n  Only annotation and image watermarks:\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --annot --image\n\n  Precise keyword match (only watermarks containing [CONFIDENTIAL]):\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --keyword CONFIDENTIAL\n\n  Preview what would be removed (no file written):\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --dry-run\n\n  Lower opacity threshold (default 0.8; smaller = more conservative):\n    pdf-knife remove-watermark -i a.pdf -o b.pdf --opacity-threshold 0.5"
     )]
     RemoveWatermark {
-        /// 输入 PDF 文件路径
+        /// Input PDF file path
         #[arg(short, long)]
         input: PathBuf,
-        /// 输出 PDF 文件路径
+        /// Output PDF file path
         #[arg(short, long)]
         output: PathBuf,
-        /// 页码（从 1 开始，默认处理第 1 页；与 --pages/--all-pages 互斥）
+        /// Page number (from 1, default page 1; mutually exclusive with --pages/--all-pages)
         #[arg(short, long, default_value_t = 1)]
         page: u32,
-        /// 页码范围，如 "1,3,5-8"（与 --all-pages 互斥）
+        /// Page range, e.g. "1,3,5-8" (mutually exclusive with --all-pages)
         #[arg(long)]
         pages: Option<String>,
-        /// 处理所有页面
+        /// Process all pages
         #[arg(long)]
         all_pages: bool,
-        /// 去除【注释水印】：/Subtype Watermark、Stamp、FreeText 等注释
+        /// Remove [annotation watermarks]: /Subtype Watermark, Stamp, FreeText … annotations
         #[arg(long)]
         annot: bool,
-        /// 去除【文本水印】：BT…ET 块中透明/半透明文字（含 Tr 7 不可见文字）
+        /// Remove [text watermarks]: transparent / semi-transparent text in BT…ET blocks (incl. Tr 7 invisible text)
         #[arg(long)]
         text: bool,
-        /// 去除【曲线水印】：由贝塞尔曲线 (c/v/y) 组成的装饰花纹路径
+        /// Remove [curve watermarks]: decorative paths made of Bézier curves (c/v/y)
         #[arg(long)]
         curve: bool,
-        /// 去除【路径水印】：低透明度矩形/多边形填充路径（re/m/l + f/S）
+        /// Remove [path watermarks]: low-opacity rectangle/polygon fill paths (re/m/l + f/S)
         #[arg(long)]
         path: bool,
-        /// 去除【痕迹水印】：单独 gs 引用极低透明度 ExtGState 的涂抹/印迹层
+        /// Remove [trace watermarks]: smear/imprint layers that reference a very low-opacity ExtGState via gs
         #[arg(long)]
         trace: bool,
-        /// 去除【表单水印】：AcroForm 中字段名含水印关键词的 Widget 字段
+        /// Remove [form watermarks]: AcroForm widget fields whose name contains a watermark keyword
         #[arg(long)]
         form: bool,
-        /// 去除【图片水印】：带 SMask（Alpha 通道）或名称含关键词的 XObject Image
+        /// Remove [image watermarks]: XObject images with an SMask (alpha channel) or a keyword in the name
         #[arg(long)]
         image: bool,
-        /// 去除【图案水印】：内容含水印特征的 Form XObject（Do 调用）
+        /// Remove [pattern watermarks]: Form XObjects (Do) whose content looks like a watermark
         #[arg(long)]
         pattern: bool,
-        /// 透明度判断阈值（0.0–1.0，低于此值视为水印层，默认 0.8）
+        /// Opacity threshold (0.0–1.0; layers below it count as watermark layers; default 0.8)
         ///
-        /// 例如设为 0.5 时，只有透明度 < 50% 的层才被识别为水印（更保守）；
-        /// 设为 1.0 时，任何非完全不透明的层都会被识别（更激进）。
+        /// e.g. 0.5: only layers with opacity < 50% are treated as watermarks (more conservative);
+        /// 1.0: every layer that is not fully opaque is treated as a watermark (more aggressive).
         #[arg(long, default_value_t = 0.8)]
         opacity_threshold: f32,
-        /// 水印关键词（可多次传入），用于精准匹配文字/字段名/资源名中的水印标识
+        /// Watermark keyword (repeatable), matched against text / field names / resource names
         ///
-        /// 示例: --keyword 水印 --keyword CONFIDENTIAL
-        /// 不传时使用内置默认关键词列表（watermark/水印/draft/草稿/confidential/机密等）
+        /// Example: --keyword watermark --keyword CONFIDENTIAL
+        /// Without it a built-in list is used (watermark / draft / confidential and their Chinese equivalents …)
         #[arg(long, num_args = 1..)]
         keyword: Vec<String>,
-        /// 预览模式：仅输出将被删除的内容，不写入文件
+        /// Preview mode: only print what would be removed; do not write the file
         #[arg(long)]
         dry_run: bool,
 
-        /// 内容流搜索模式（多模式用 | 分隔），匹配到则删除包含该操作的 q…Q / BT…ET 块
+        /// Content-stream search patterns (separate several with |); the q…Q / BT…ET block containing a match is removed
         ///
-        /// 支持三种格式：
-        ///   ① 十六进制字节串  "226409A018411C5F"（匹配 Tj/TJ 字符串内容的十六进制表示）
-        ///   ② 0x 前缀十六进制 "0x40BAFAD0A1C8BABDB2CA"（同上，以 0x 开头的字面量匹配）
-        ///   ③ 操作符模式      "/Image5 Do" 或 "/KSPX* Do"（支持 * ? 通配符）
+        /// Three formats:
+        ///   1. hex byte string  "226409A018411C5F" (matches the hex of Tj/TJ string bytes)
+        ///   2. 0x-prefixed hex  "0x40BAFAD0A1C8BABDB2CA" (same, literal starting with 0x)
+        ///   3. operator pattern "/Image5 Do" or "/KSPX* Do" (wildcards * ?)
         ///
-        /// 示例: --stream-search "226409A018411C5F|6211662F6C345370"
+        /// Example: --stream-search "226409A018411C5F|6211662F6C345370"
         #[arg(long)]
         stream_search: Option<String>,
 
-        /// 同时搜索 XObject 资源内容流（配合 --stream-search 使用）
+        /// Also search XObject resource content streams (with --stream-search)
         ///
-        /// 在 Form XObject 的内容流中找到匹配时，从页面内容流中删除对应的 Do 调用块
+        /// When a match is found in a Form XObject's content stream, the Do block that paints it is removed from the page
         #[arg(long)]
         search_resource_streams: bool,
 
-        /// 按序号删除图像资源（XObject/Image），支持正序与倒序
+        /// Delete image resources (XObject/Image) by index, counting from the start or from the end
         ///
-        /// 格式：
-        ///   "1,3-4"  → 删除第 1、3、4 个图像资源（1-based 正序）
-        ///   "-1-3"   → 删除倒数第 1 至第 3 个图像资源（倒序范围）
-        ///   "-1"     → 删除最后 1 个图像资源
+        /// Format:
+        ///   "1,3-4"  → delete image resources 1, 3 and 4 (1-based, from the start)
+        ///   "-1-3"   → delete the last through the third-to-last image resource (range from the end)
+        ///   "-1"     → delete the last image resource
         ///
-        /// 示例: --res-del "-1-3"（删除倒数三个）
+        /// Example: --res-del "-1-3" (delete the last three)
         #[arg(long)]
         res_del: Option<String>,
 
-        /// 按序号跳过（保留）图像资源，配合 --res-del 或图片水印自动检测使用
+        /// Skip (keep) image resources by index, with --res-del or automatic image-watermark detection
         ///
-        /// 格式与 --res-del 相同："-1" 表示保留最后一个，"1,3" 表示保留第 1、3 个
+        /// Same format as --res-del: "-1" keeps the last one, "1,3" keeps the 1st and 3rd
         ///
-        /// 示例: --res-skip "-1"（删除所有图像资源，但保留最后一个）
+        /// Example: --res-skip "-1" (delete every image resource except the last one)
         #[arg(long)]
         res_skip: Option<String>,
     },
