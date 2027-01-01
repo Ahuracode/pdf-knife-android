@@ -2,6 +2,7 @@ pub mod auto;
 pub mod analyze;
 pub mod annots;
 pub mod content;
+pub(crate) mod fontmap;
 pub mod document;
 pub mod obj_view;
 pub mod page;

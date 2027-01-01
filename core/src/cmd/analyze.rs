@@ -133,7 +133,7 @@ fn analyze_page(doc: &Document, page_num: u32) -> anyhow::Result<()> {
     let resources = crate::util::resolve_resources(doc, page_id).ok();
 
     // 构建 ToUnicode CMap 表（用于正确解码字体文字）
-    let cmap_table = crate::cmd::text::build_cmap_table(doc, page_id);
+    let cmap_table = crate::cmd::text::build_font_table(doc, page_id);
 
     // 解析内容流
     let (text_segs, img_usages, stats) = if let Ok(raw) = doc.get_page_content(page_id) {
@@ -286,7 +286,7 @@ fn parse_content(
     doc: &Document,
     raw: &[u8],
     resources: &Option<lopdf::Dictionary>,
-    cmap_table: &HashMap<String, HashMap<u16, String>>,
+    cmap_table: &HashMap<String, crate::cmd::fontmap::FontDecoder>,
 ) -> (Vec<TextSegment>, Vec<ImageUsage>, ContentStats) {
     let ops = match lopdf::content::Content::decode(raw) {
         Ok(c) => c.operations,
@@ -328,6 +328,7 @@ fn parse_content(
     let mut gs = GState::identity();
     let mut in_bt = false;
     let mut cur_text = String::new();
+    let mut cur_frags: Vec<crate::text_order::Fragment> = Vec::new();
     let mut text_segs: Vec<TextSegment> = Vec::new();
     let mut img_usages: Vec<ImageUsage> = Vec::new();
     let mut stats = ContentStats::default();
@@ -366,10 +367,19 @@ fn parse_content(
             "BT" => {
                 in_bt = true;
                 cur_text.clear();
+                cur_frags.clear();
                 gs.tm = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
                 stats.text += 1;
             }
             "ET" => {
+                // Android-port fix F6: fragments → lines in logical (RTL-aware) reading order
+                cur_text = crate::text_order::assemble_lines(&cur_frags)
+                    .into_iter()
+                    .map(|l| l.text)
+                    .filter(|t| !t.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                cur_frags.clear();
                 if in_bt && !cur_text.trim().is_empty() {
                     let (x, y) = gs.page_pos();
                     text_segs.push(TextSegment {
@@ -397,9 +407,9 @@ fn parse_content(
             "Td" | "TD" if op.operands.len() >= 2 => {
                 let tx = obj_to_f64(&op.operands[0]);
                 let ty = obj_to_f64(&op.operands[1]);
-                // Td: Tm = [[1 0 0 1 tx ty]] × Tlm
-                let [_a, _b, _c, _d, te, tf] = gs.tm;
-                gs.tm = [1.0, 0.0, 0.0, 1.0, te + tx, tf + ty];
+                // Td: Tm = [[1 0 0 1 tx ty]] × Tlm (keeps the text matrix scale, Android-port fix F6)
+                let [a, b, c, d, te, tf] = gs.tm;
+                gs.tm = [a, b, c, d, te + tx * a + ty * c, tf + tx * b + ty * d];
                 stats.text += 1;
             }
             "Tm" if op.operands.len() >= 6 => {
@@ -408,34 +418,69 @@ fn parse_content(
                 stats.text += 1;
             }
             "T*" => {
-                let [_a, _b, _c, _d, te, tf] = gs.tm;
-                gs.tm = [1.0, 0.0, 0.0, 1.0, te, tf - gs.font_size];
+                let [a, b, c, d, te, tf] = gs.tm;
+                gs.tm = [a, b, c, d, te - gs.font_size * c, tf - gs.font_size * d];
                 stats.text += 1;
             }
-            "Tj" if in_bt => {
-                if let Some(s) = decode_text_op(&op.operands, cmap_table.get(&gs.font_name)) {
-                    if !cur_text.is_empty() {
-                        cur_text.push(' ');
-                    }
-                    cur_text.push_str(&s);
+            "Tj" | "TJ" | "'" | "\"" if in_bt => {
+                if op.operator == "'" || op.operator == "\"" {
+                    let [a, b, c, d, te, tf] = gs.tm;
+                    gs.tm = [a, b, c, d, te - gs.font_size * c, tf - gs.font_size * d];
                 }
-                stats.text += 1;
-            }
-            "TJ" if in_bt => {
-                if let Some(s) = decode_tj_op(&op.operands, cmap_table.get(&gs.font_name)) {
-                    if !cur_text.is_empty() {
-                        cur_text.push(' ');
+                let fallback = crate::cmd::fontmap::FontDecoder::from_cmap(None);
+                let dec = cmap_table.get(&gs.font_name).unwrap_or(&fallback);
+                let mut units: Vec<String> = Vec::new();
+                let mut adv = 0f64;
+                let mut unmapped = 0;
+                let mut add = |bytes: &[u8], units: &mut Vec<String>, adv: &mut f64| {
+                    let d = dec.decode(bytes);
+                    *adv += d.width as f64 * gs.font_size;
+                    unmapped += d.unmapped;
+                    units.extend(d.units);
+                };
+                match op.operator.as_str() {
+                    "TJ" => {
+                        if let Some(arr) = op.operands.first().and_then(|o| o.as_array().ok()) {
+                            for item in arr {
+                                if let Ok(bytes) = item.as_str() {
+                                    add(bytes, &mut units, &mut adv);
+                                } else if let Ok(n) = item.as_float() {
+                                    if n < -250.0 && units.last().map(|u| !u.trim().is_empty()).unwrap_or(false) {
+                                        units.push(" ".into());
+                                    }
+                                    adv -= n as f64 / 1000.0 * gs.font_size;
+                                }
+                            }
+                        }
                     }
-                    cur_text.push_str(&s);
+                    _ => {
+                        let o = if op.operator == "\"" { op.operands.get(2) } else { op.operands.first() };
+                        if let Some(bytes) = o.and_then(|o| o.as_str().ok()) {
+                            add(bytes, &mut units, &mut adv);
+                        } else if let Some(s) = o.and_then(|o| lopdf::decode_text_string(o).ok()) {
+                            units.extend(s.chars().map(|c| c.to_string()));
+                        }
+                    }
                 }
-                stats.text += 1;
-            }
-            "'" | "\"" if in_bt => {
-                if let Some(s) = decode_text_op(&op.operands, cmap_table.get(&gs.font_name)) {
-                    if !cur_text.is_empty() {
-                        cur_text.push('\n');
+                let (x0, y0) = gs.page_pos();
+                let [a, b, c, d, te, tf] = gs.tm;
+                gs.tm = [a, b, c, d, te + adv * a, tf + adv * b];
+                let (x1, _) = gs.page_pos();
+                let sy = ((c * gs.ctm[0] + d * gs.ctm[2]).powi(2) + (c * gs.ctm[1] + d * gs.ctm[3]).powi(2)).sqrt();
+                if !units.iter().all(|u| u.trim().is_empty()) {
+                    if x1 < x0 {
+                        units.reverse();
                     }
-                    cur_text.push_str(&s);
+                    cur_frags.push(crate::text_order::Fragment {
+                        x0: x0.min(x1) as f32,
+                        x1: x0.max(x1) as f32,
+                        y: y0 as f32,
+                        size: (gs.font_size * sy).abs() as f32,
+                        font: gs.font_name.clone(),
+                        font_size: gs.font_size as f32,
+                        units,
+                        unmapped,
+                    });
                 }
                 stats.text += 1;
             }
@@ -515,30 +560,6 @@ fn parse_content(
     }
 
     (text_segs, img_usages, stats)
-}
-
-fn decode_text_op(operands: &[Object], cmap: Option<&HashMap<u16, String>>) -> Option<String> {
-    let o = operands.first()?;
-    if let Ok(bytes) = o.as_str() {
-        let s = crate::cmd::text::decode_bytes_with_cmap(bytes, cmap);
-        if !s.is_empty() {
-            return Some(s);
-        }
-    }
-    // 兜底：尝试 lopdf 内置的 UTF-16BE 解码
-    lopdf::decode_text_string(o).ok()
-}
-
-fn decode_tj_op(operands: &[Object], cmap: Option<&HashMap<u16, String>>) -> Option<String> {
-    let arr = operands.first()?.as_array().ok()?;
-    let mut s = String::new();
-    for item in arr {
-        if let Ok(bytes) = item.as_str() {
-            s.push_str(&crate::cmd::text::decode_bytes_with_cmap(bytes, cmap));
-        }
-        // 数字元素为字距调整值，直接跳过
-    }
-    if s.is_empty() { None } else { Some(s) }
 }
 
 fn filter_to_label(name: &[u8]) -> String {

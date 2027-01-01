@@ -3,6 +3,7 @@
 
 pub mod cli;
 mod cmd;
+pub mod text_order;
 mod util;
 
 pub use cli::{Cli, Commands, execute, run_from_args};
