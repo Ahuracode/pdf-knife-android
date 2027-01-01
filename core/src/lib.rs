@@ -6,3 +6,6 @@ mod cmd;
 mod util;
 
 pub use cli::{Cli, Commands, execute, run_from_args};
+
+/// Smart Auto Remove engine (`auto-clean`), exposed for tests.
+pub use cmd::auto;

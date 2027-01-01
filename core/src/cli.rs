@@ -627,6 +627,57 @@ pub enum Commands {
         #[arg(long)]
         res_skip: Option<String>,
     },
+    /// [Android port] Smart Auto Remove: analyze all pages, find repeated headers/footers/logos/brand bars
+    /// and watermarks with a scoring engine, remove the selected ones in verified passes
+    AutoClean {
+        /// Input PDF file
+        input: PathBuf,
+        /// Output PDF file (default: <input>_clean.pdf)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+        /// Only analyze and list candidates; write no PDF
+        #[arg(long)]
+        dry_run: bool,
+        /// Share of pages an element must repeat on to count as repeated (0-1, min 2 pages)
+        #[arg(long, default_value_t = 0.6)]
+        threshold: f64,
+        /// Header/footer band height as a fraction of the page height (0-0.5)
+        #[arg(long, default_value_t = 0.12)]
+        band: f64,
+        /// Position tolerance in points for grouping repeats (DBSCAN epsilon)
+        #[arg(long, default_value_t = 12.0)]
+        tolerance: f64,
+        /// Maximum number of remove → re-analyze passes
+        #[arg(long, default_value_t = 5)]
+        max_passes: u32,
+        /// Beam width of the removal-strategy search
+        #[arg(long, default_value_t = 3)]
+        beam_width: usize,
+        /// Also treat page numbers as removable
+        #[arg(long)]
+        include_page_numbers: bool,
+        /// Candidates to remove: ids like "C01,C03", "recommended" (default) or "all" (auto + ask)
+        #[arg(long)]
+        select: Option<String>,
+        /// Candidate ids never to remove, e.g. "C02"
+        #[arg(long)]
+        exclude: Option<String>,
+        /// Extra keywords (brand names, words) that mark an element as a watermark
+        #[arg(long, num_args = 0..)]
+        keyword: Vec<String>,
+        /// Confidence at or above which a candidate is removed automatically
+        #[arg(long, default_value_t = 0.70)]
+        auto_threshold: f64,
+        /// Confidence at or above which a candidate is shown as "ask"
+        #[arg(long, default_value_t = 0.45)]
+        ask_threshold: f64,
+        /// Write a Markdown report to this file
+        #[arg(long)]
+        report: Option<PathBuf>,
+        /// Write a JSON report (candidates, features, reasons, verification) to this file
+        #[arg(long)]
+        json: Option<PathBuf>,
+    },
 }
 
 /// Execute an already-parsed command line (logic identical to the original `run`).
@@ -906,6 +957,46 @@ pub fn execute(cli: Cli) -> anyhow::Result<()> {
             &password,
         )?,
 
+        Commands::AutoClean {
+            input,
+            output,
+            dry_run,
+            threshold,
+            band,
+            tolerance,
+            max_passes,
+            beam_width,
+            include_page_numbers,
+            select,
+            exclude,
+            keyword,
+            auto_threshold,
+            ask_threshold,
+            report,
+            json,
+        } => cmd::auto::auto_clean(
+            cmd::auto::Options {
+                input,
+                output,
+                dry_run,
+                params: cmd::auto::engine::Params {
+                    threshold,
+                    band,
+                    tol: tolerance,
+                    include_page_numbers,
+                    keywords: keyword,
+                    auto_t: auto_threshold,
+                    ask_t: ask_threshold,
+                },
+                max_passes,
+                beam_width,
+                select,
+                exclude,
+                report,
+                json,
+            },
+            &password,
+        )?,
         Commands::RemoveWatermark {
             input,
             output,

@@ -166,6 +166,20 @@ fun HomeScreen(vm: AppViewModel) {
                 }
             }
             item {
+                ElevatedCard(
+                    colors = androidx.compose.material3.CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    modifier = Modifier.fillMaxWidth().testTag("home-auto-card"),
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("✨ " + stringResource(R.string.auto_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(stringResource(R.string.auto_home_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Button(onClick = { vm.openAuto() }, modifier = Modifier.fillMaxWidth().testTag("home-auto")) {
+                            Text(stringResource(R.string.auto_start))
+                        }
+                    }
+                }
+            }
+            item {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
                     leadingIcon = { Icon(Icons.Filled.Search, null) },

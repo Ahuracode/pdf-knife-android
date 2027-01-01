@@ -1,6 +1,123 @@
 {
  "tools": [
   {
+   "cmd": "auto-clean",
+   "args": [
+    {
+     "id": "input",
+     "kind": "in_file",
+     "flag": null,
+     "positional": true,
+     "n": 0
+    },
+    {
+     "id": "output",
+     "kind": "out_file_opt",
+     "flag": "--output",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "dry_run",
+     "kind": "switch",
+     "flag": "--dry-run",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "threshold",
+     "kind": "float",
+     "flag": "--threshold",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "band",
+     "kind": "float",
+     "flag": "--band",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "tolerance",
+     "kind": "float",
+     "flag": "--tolerance",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "max_passes",
+     "kind": "int",
+     "flag": "--max-passes",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "beam_width",
+     "kind": "int",
+     "flag": "--beam-width",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "include_page_numbers",
+     "kind": "switch",
+     "flag": "--include-page-numbers",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "select",
+     "kind": "text",
+     "flag": "--select",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "exclude",
+     "kind": "text",
+     "flag": "--exclude",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "keyword",
+     "kind": "list",
+     "flag": "--keyword",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "auto_threshold",
+     "kind": "float",
+     "flag": "--auto-threshold",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "ask_threshold",
+     "kind": "float",
+     "flag": "--ask-threshold",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "report",
+     "kind": "out_file_opt",
+     "flag": "--report",
+     "positional": false,
+     "n": 0
+    },
+    {
+     "id": "json",
+     "kind": "out_file_opt",
+     "flag": "--json",
+     "positional": false,
+     "n": 0
+    }
+   ]
+  },
+  {
    "cmd": "remove-watermark",
    "args": [
     {

@@ -180,8 +180,8 @@ def write_features():
     n_args = sum(len(t["args"]) for t in spec.TOOLS)
     w("# FEATURES — CLI → Android mapping\n")
     w("Complete inventory of the original [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife) CLI "
-      "(`core/src/cli.rs`, identical to upstream `src/main.rs`) and the Android control that exposes each option.\n")
-    w(f"**{len(spec.TOOLS)} subcommands, {n_args} subcommand arguments + 1 global option — all ported (✅).**\n")
+      "(`core/src/cli.rs`, identical to upstream `src/main.rs` plus the Android-port subcommand `auto-clean`) and the Android control that exposes each option.\n")
+    w(f"**{len(spec.TOOLS)} subcommands (27 upstream + `auto-clean`), {n_args} subcommand arguments + 1 global option — all in the app (✅).**\n")
     w("This file is generated from `spec/spec.py` (the same file that generates the app's forms), and the Rust test "
       "`android-bridge/tests/spec_coverage.rs` fails CI if any clap argument of the original is missing from the spec "
       "(or the spec contains one that does not exist).\n")
@@ -192,8 +192,14 @@ def write_features():
     w("Every command and option is also explained in the in-app **Guide** (Persian + English) — "
       "[docs/GUIDE_FA.md](docs/GUIDE_FA.md) · [docs/GUIDE_EN.md](docs/GUIDE_EN.md) — and verified to work by the "
       "functional audit in [AUDIT.md](AUDIT.md).\n")
-    w("## App features beyond the CLI (0.2.0)\n")
+    w("## App features beyond the CLI (0.3.0)\n")
     w("| Feature | Details | Status |\n|---|---|---|")
+    w("| Smart Auto Remove / حذف خودکار هوشمند | Prominent home-screen mode: pick a PDF (password supported) → full analysis of all pages with every core "
+      "analysis tool (analyze, doc-info, list-res, list-ops, text-info, page-info, outline, list-annots, list-images, font-info) + the `auto-clean` decision "
+      "engine (content interpreter, DBSCAN clustering of repeats, 20 features, logistic model, AHP-TOPSIS, auto/ask/keep bands) → Persian results "
+      "screen (groups, coverage, confidence, top reasons, thumbnails, before/after preview, select) → iterative removal with beam search over strategies, "
+      "re-analysis each pass, rollback on body damage → report screen (per-page removals, passes, verification of page count / integrity / body text / "
+      "pixels outside removed regions), save/share, everything logged (Markdown export contains the report). See [docs/AUTO_ALGORITHM.md](docs/AUTO_ALGORITHM.md). | ✅ |")
     w("| Guide / راهنما | Complete searchable RTL Persian guide (+ English): intro, files, page ranges, passwords, watermark workflow, "
       "the 8 watermark types, opacity/keywords/dry-run, stream-search and res-del/res-skip syntax, every command and **every option** "
       "with examples, surgical-tool warnings, raw command, logs, FAQ. Opened from Home and from each tool (jumps to that tool). "
@@ -251,12 +257,12 @@ def write_features():
 # ------------------------------------------------------------------ guide ---
 
 L = {
-    "fa": dict(top="PDF Knife — راهنمای کامل", sub="راهنمای فارسی همه ۲۷ دستور و همه گزینه‌ها، با مثال و سناریو.",
+    "fa": dict(top="PDF Knife — راهنمای کامل", sub="راهنمای فارسی همه ۲۷ دستور، حذف خودکار هوشمند و همه گزینه‌ها، با مثال و سناریو.",
                toc="فهرست", guide="راهنما", ref="مرجع دستورها", more="بیشتر", options="گزینه‌ها", examples="مثال‌ها",
                req="الزامی", default="پیش‌فرض", positional="ورودی بدون نام", flag="گزینه", global_note="این گزینه سراسری در همه ابزارها (بخش «گزینه‌ها») موجود است.",
                see_above="کادرها و چرخش صفحه (`page-info`) — بالاتر در بخش ابزارهای تشخیص توضیح داده شده است.",
                cmd_line="خط فرمان معادل", warn="هشدار"),
-    "en": dict(top="PDF Knife — complete guide", sub="Every one of the 27 commands and every option, with examples and workflows.",
+    "en": dict(top="PDF Knife — complete guide", sub="All 27 commands plus Smart Auto Remove and every option, with examples and workflows.",
                toc="Contents", guide="Guide", ref="Command reference", more="More", options="Options", examples="Examples",
                req="required", default="default", positional="positional", flag="option", global_note="This global option is available on every tool (Options section).",
                see_above="Page boxes & rotation (`page-info`) — described above under Diagnostics.",

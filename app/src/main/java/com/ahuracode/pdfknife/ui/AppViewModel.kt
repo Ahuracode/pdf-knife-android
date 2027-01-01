@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.ahuracode.pdfknife.auto.AutoController
+import com.ahuracode.pdfknife.auto.AutoPhase
 import com.ahuracode.pdfknife.core.FileStore
 import com.ahuracode.pdfknife.core.PdfKnife
 import com.ahuracode.pdfknife.core.PickedFile
@@ -39,6 +41,7 @@ sealed class Screen {
     data object Logs : Screen()
     data class LogDetail(val id: String) : Screen()
     data object Settings : Screen()
+    data object Auto : Screen()
 }
 
 /** Result of a run plus the files it was expected to produce. */
@@ -58,6 +61,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val rawFiles = mutableStateListOf<File>()
 
     private val forms = HashMap<String, FormState>()
+
+    /** Smart Auto Remove flow state. */
+    val auto = AutoController(app, viewModelScope)
+
+    /** Open Smart Auto Remove, starting from the current PDF. */
+    fun openAuto() {
+        if (auto.input == null || auto.phase == AutoPhase.SETUP) auto.input = currentPdf ?: auto.input
+        navigate(Screen.Auto)
+    }
 
     /** Filters of the Logs screen (kept while navigating). */
     var logFilter by mutableStateOf(LogFilter())

@@ -81,4 +81,16 @@ class LogTest {
     fun shellJoinQuotes() {
         assertEquals("a '--x=a b' 'it'\\''s'", LogMarkdown.shellJoin(listOf("a", "--x=a b", "it's")))
     }
+
+    @Test
+    fun autoReportIsEmbeddedInTheMarkdownExport() {
+        val md = "# Smart Auto Remove report / گزارش حذف خودکار هوشمند\n\n## Result / نتیجه\n\n- **Passed / قبول: true**\n"
+        val e = run("9", "auto-clean", 0).copy(report = md)
+        val doc = LogMarkdown.document(listOf(e), "none", env, now)
+        assertTrue(doc, doc.contains("### Smart Auto Remove report"))
+        assertTrue(doc, doc.contains("#### Smart Auto Remove report / گزارش حذف خودکار هوشمند"))
+        assertTrue(doc, doc.contains("##### Result / نتیجه"))
+        assertTrue(doc, doc.contains("Passed / قبول: true"))
+        assertTrue(LogFilter(query = "گزارش حذف").matches(e, now))
+    }
 }

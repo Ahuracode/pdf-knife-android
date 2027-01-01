@@ -6,6 +6,29 @@ import com.ahuracode.pdfknife.R
 object ToolSpecs {
     val tools: List<ToolSpec> = listOf(
         ToolSpec(
+            cmd = "auto-clean",
+            title = R.string.tool_auto_clean_title,
+            desc = R.string.tool_auto_clean_desc,
+            args = listOf(
+                ArgSpec(id = "input", kind = ArgKind.IN_FILE, label = R.string.arg_auto_clean_input, help = null, positional = true, required = true, mime = "application/pdf"),
+                ArgSpec(id = "output", kind = ArgKind.OUT_FILE_OPT, label = R.string.arg_auto_clean_output, help = null, flag = "--output", default = "auto-clean.pdf", ext = "pdf"),
+                ArgSpec(id = "dry_run", kind = ArgKind.SWITCH, label = R.string.arg_auto_clean_dry_run, help = null, flag = "--dry-run"),
+                ArgSpec(id = "threshold", kind = ArgKind.FLOAT, label = R.string.arg_auto_clean_threshold, help = R.string.arg_auto_clean_threshold_help, flag = "--threshold", default = "0.6"),
+                ArgSpec(id = "band", kind = ArgKind.FLOAT, label = R.string.arg_auto_clean_band, help = R.string.arg_auto_clean_band_help, flag = "--band", default = "0.12"),
+                ArgSpec(id = "tolerance", kind = ArgKind.FLOAT, label = R.string.arg_auto_clean_tolerance, help = null, flag = "--tolerance", default = "12"),
+                ArgSpec(id = "max_passes", kind = ArgKind.INT, label = R.string.arg_auto_clean_max_passes, help = null, flag = "--max-passes", default = "5"),
+                ArgSpec(id = "beam_width", kind = ArgKind.INT, label = R.string.arg_auto_clean_beam_width, help = null, flag = "--beam-width", default = "3"),
+                ArgSpec(id = "include_page_numbers", kind = ArgKind.SWITCH, label = R.string.arg_auto_clean_include_page_numbers, help = null, flag = "--include-page-numbers"),
+                ArgSpec(id = "select", kind = ArgKind.TEXT, label = R.string.arg_auto_clean_select, help = R.string.arg_auto_clean_select_help, flag = "--select"),
+                ArgSpec(id = "exclude", kind = ArgKind.TEXT, label = R.string.arg_auto_clean_exclude, help = R.string.arg_auto_clean_exclude_help, flag = "--exclude"),
+                ArgSpec(id = "keyword", kind = ArgKind.LIST, label = R.string.arg_auto_clean_keyword, help = null, flag = "--keyword"),
+                ArgSpec(id = "auto_threshold", kind = ArgKind.FLOAT, label = R.string.arg_auto_clean_auto_threshold, help = null, flag = "--auto-threshold", default = "0.7"),
+                ArgSpec(id = "ask_threshold", kind = ArgKind.FLOAT, label = R.string.arg_auto_clean_ask_threshold, help = null, flag = "--ask-threshold", default = "0.45"),
+                ArgSpec(id = "report", kind = ArgKind.OUT_FILE_OPT, label = R.string.arg_auto_clean_report, help = null, flag = "--report", default = "auto-clean-report.md", ext = "md"),
+                ArgSpec(id = "json", kind = ArgKind.OUT_FILE_OPT, label = R.string.arg_auto_clean_json, help = null, flag = "--json", default = "auto-clean.json", ext = "json")
+            ),
+        ),
+        ToolSpec(
             cmd = "remove-watermark",
             title = R.string.tool_remove_watermark_title,
             desc = R.string.tool_remove_watermark_desc,
@@ -363,7 +386,7 @@ object ToolSpecs {
     )
 
     val groups: List<ToolGroup> = listOf(
-        ToolGroup("smart", R.string.group_smart, listOf("remove-watermark", "sanitize", "analyze")),
+        ToolGroup("smart", R.string.group_smart, listOf("auto-clean", "remove-watermark", "sanitize", "analyze")),
         ToolGroup("diag", R.string.group_diag, listOf("list-res", "list-images", "list-annots", "font-info", "doc-info", "outline", "obj", "hex-view", "text-info", "inspect", "page-info")),
         ToolGroup("surgical", R.string.group_surgical, listOf("extract", "import", "list-ops", "delete-ops", "replace", "patch-op", "insert-op", "del-res", "extract-image", "set-obj")),
         ToolGroup("organize", R.string.group_organize, listOf("merge", "page-op", "page-info", "auto-outline")),

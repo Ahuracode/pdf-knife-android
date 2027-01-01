@@ -24,7 +24,7 @@ Argument kinds (how they are rendered and turned into argv):
 
 GROUPS = [
     ("smart", "Smart one-click", "پردازش هوشمند یک‌کلیکی",
-     ["remove-watermark", "sanitize", "analyze"]),
+     ["auto-clean", "remove-watermark", "sanitize", "analyze"]),
     ("diag", "Diagnostics", "ابزارهای تشخیص و تحلیل",
      ["list-res", "list-images", "list-annots", "font-info", "doc-info", "outline", "obj",
       "hex-view", "text-info", "inspect", "page-info"]),
@@ -74,6 +74,32 @@ def T(cmd, en, fa, den, dfa, args):
 
 
 # ---------------------------------------------------------------- smart ------
+T("auto-clean", "Smart Auto Remove", "حذف خودکار هوشمند",
+  "Analyze every page, find repeated headers/footers/logos/brand bars and watermarks with a scoring engine "
+  "(clustering + probabilistic model + AHP-TOPSIS) and remove the selected ones in verified passes.",
+  "تحلیل همه صفحات، یافتن سرصفحه/پاصفحه/لوگو/نوار برند تکراری و واترمارک‌ها با موتور امتیازدهی "
+  "(خوشه‌بندی + مدل احتمالاتی + AHP-TOPSIS) و حذف موارد انتخاب‌شده در چند دور با راستی‌آزمایی.",
+  [IN(),
+   A("output", "out_file_opt", "Output PDF", "PDF خروجی", flag="--output", short="-o", ext="pdf", default="auto-clean.pdf"),
+   A("dry_run", "switch", "Dry run (only list candidates)", "پیش‌نمایش (فقط فهرست موارد)"),
+   A("threshold", "float", "Repeat threshold (share of pages, 0–1)", "آستانه تکرار (سهم صفحات، ۰ تا ۱)", default="0.6",
+     help_en="Default 0.6 (and at least 2 pages)", help_fa="پیش‌فرض ۰٫۶ (و حداقل ۲ صفحه)"),
+   A("band", "float", "Header/footer band (share of page height)", "نوار سرصفحه/پاصفحه (سهم ارتفاع صفحه)", default="0.12",
+     help_en="Default 0.12 = top and bottom 12%", help_fa="پیش‌فرض ۰٫۱۲ = ۱۲٪ بالا و پایین"),
+   A("tolerance", "float", "Position tolerance (pt)", "تلرانس موقعیت (پوینت)", default="12"),
+   A("max_passes", "int", "Maximum passes", "حداکثر تعداد دور", default="5"),
+   A("beam_width", "int", "Beam width", "پهنای پرتو جستجو", default="3"),
+   A("include_page_numbers", "switch", "Also remove page numbers", "حذف شماره صفحه‌ها هم"),
+   A("select", "text", "Candidates to remove", "مواردی که حذف شوند",
+     help_en="IDs like C01,C03 · recommended (default) · all", help_fa="شناسه‌ها مثل C01,C03 · recommended (پیش‌فرض) · all"),
+   A("exclude", "text", "Candidates never to remove", "مواردی که هرگز حذف نشوند", help_en="e.g. C02", help_fa="مثلاً C02"),
+   A("keyword", "list", "Brand / watermark keywords", "کلیدواژه‌های برند/واترمارک"),
+   A("auto_threshold", "float", "Auto-remove confidence", "اطمینان لازم برای حذف خودکار", default="0.7"),
+   A("ask_threshold", "float", "“Ask” confidence", "اطمینان لازم برای «پرسیدن»", default="0.45"),
+   A("report", "out_file_opt", "Markdown report", "گزارش Markdown", flag="--report", ext="md", default="auto-clean-report.md"),
+   A("json", "out_file_opt", "JSON report", "گزارش JSON", flag="--json", ext="json", default="auto-clean.json"),
+   ])
+
 T("remove-watermark", "Remove watermark", "حذف واترمارک",
   "Detect and remove 8 kinds of watermarks (annotation, text, curve, path, trace, form, image, pattern). "
   "With no type switch on, all eight are detected.",

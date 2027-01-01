@@ -79,6 +79,7 @@ object AppLog {
         durationMs: Long,
         files: List<FileInfo>,
         error: String? = null,
+        report: String? = null,
     ) {
         val verbose = Settings.verbose(appCtx)
         val max = if (verbose) MAX_OUTPUT_VERBOSE else MAX_OUTPUT
@@ -100,6 +101,7 @@ object AppLog {
                 output = cleanOut.take(max), outputTruncated = outputTruncated || cleanOut.length > max,
                 error = error ?: if (exitCode != 0) cleanOut.lineSequence().filter { it.startsWith("Error") || it.startsWith("PANIC") }.joinToString("\n").ifEmpty { null } else null,
                 env = env,
+                report = report?.let { Masking.maskText(it, args) },
             ),
         )
     }
@@ -180,7 +182,7 @@ object AppLog {
         put("files", JSONArray(e.files.map { f -> JSONObject().put("role", f.role).put("name", f.name).put("size", f.size ?: -1L).put("path", f.path) }))
         e.durationMs?.let { put("duration", it) }
         e.exitCode?.let { put("exit", it) }
-        put("output", e.output); put("truncated", e.outputTruncated); put("error", e.error)
+        put("output", e.output); put("truncated", e.outputTruncated); put("error", e.error); put("report", e.report)
         put("env", JSONObject().put("app", e.env.appVersion).put("core", e.env.coreVersion).put("device", e.env.device)
             .put("android", e.env.android).put("abi", e.env.abi).put("locale", e.env.locale))
     }
@@ -206,6 +208,7 @@ object AppLog {
                 env?.optString("android").orEmpty(), env?.optString("abi").orEmpty(), env?.optString("locale").orEmpty(),
             ),
             timeZone = o.optString("tz", java.util.TimeZone.getDefault().id),
+            report = o.optStringOrNull("report"),
         )
     }
 

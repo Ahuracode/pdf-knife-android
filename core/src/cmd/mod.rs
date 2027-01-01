@@ -1,3 +1,4 @@
+pub mod auto;
 pub mod analyze;
 pub mod annots;
 pub mod content;

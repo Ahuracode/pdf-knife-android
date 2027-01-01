@@ -258,6 +258,10 @@ fun LogDetailScreen(vm: AppViewModel, id: String) {
                 Text(stringResource(R.string.meta_files), style = MaterialTheme.typography.titleSmall)
                 e.files.forEach { fi -> Text("• ${fi.role}: ${fi.name}  (${LogMarkdown.size(fi.size)})", fontFamily = FontFamily.Monospace, fontSize = 13.sp) }
             }
+            if (!e.report.isNullOrEmpty()) {
+                Text(stringResource(R.string.auto_report_section), style = MaterialTheme.typography.titleSmall)
+                CodeBox(e.report.take(60_000))
+            }
             if (!e.output.isNullOrEmpty()) {
                 Text(stringResource(R.string.output) + if (e.outputTruncated) " (…)" else "", style = MaterialTheme.typography.titleSmall)
                 CodeBox(e.output.take(60_000) + if (e.output.length > 60_000) "\n…" else "")

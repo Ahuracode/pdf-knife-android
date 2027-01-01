@@ -5,6 +5,28 @@
     <string name="group_diag" formatted="false">ابزارهای تشخیص و تحلیل</string>
     <string name="group_surgical" formatted="false">ابزارهای جراحی دقیق</string>
     <string name="group_organize" formatted="false">سازمان‌دهی سند</string>
+    <string name="tool_auto_clean_title" formatted="false">حذف خودکار هوشمند</string>
+    <string name="tool_auto_clean_desc" formatted="false">تحلیل همه صفحات، یافتن سرصفحه/پاصفحه/لوگو/نوار برند تکراری و واترمارک‌ها با موتور امتیازدهی (خوشه‌بندی + مدل احتمالاتی + AHP-TOPSIS) و حذف موارد انتخاب‌شده در چند دور با راستی‌آزمایی.</string>
+    <string name="arg_auto_clean_input" formatted="false">PDF ورودی</string>
+    <string name="arg_auto_clean_output" formatted="false">PDF خروجی</string>
+    <string name="arg_auto_clean_dry_run" formatted="false">پیش‌نمایش (فقط فهرست موارد)</string>
+    <string name="arg_auto_clean_threshold" formatted="false">آستانه تکرار (سهم صفحات، ۰ تا ۱)</string>
+    <string name="arg_auto_clean_threshold_help" formatted="false">پیش‌فرض ۰٫۶ (و حداقل ۲ صفحه)</string>
+    <string name="arg_auto_clean_band" formatted="false">نوار سرصفحه/پاصفحه (سهم ارتفاع صفحه)</string>
+    <string name="arg_auto_clean_band_help" formatted="false">پیش‌فرض ۰٫۱۲ = ۱۲٪ بالا و پایین</string>
+    <string name="arg_auto_clean_tolerance" formatted="false">تلرانس موقعیت (پوینت)</string>
+    <string name="arg_auto_clean_max_passes" formatted="false">حداکثر تعداد دور</string>
+    <string name="arg_auto_clean_beam_width" formatted="false">پهنای پرتو جستجو</string>
+    <string name="arg_auto_clean_include_page_numbers" formatted="false">حذف شماره صفحه‌ها هم</string>
+    <string name="arg_auto_clean_select" formatted="false">مواردی که حذف شوند</string>
+    <string name="arg_auto_clean_select_help" formatted="false">شناسه‌ها مثل C01,C03 · recommended (پیش‌فرض) · all</string>
+    <string name="arg_auto_clean_exclude" formatted="false">مواردی که هرگز حذف نشوند</string>
+    <string name="arg_auto_clean_exclude_help" formatted="false">مثلاً C02</string>
+    <string name="arg_auto_clean_keyword" formatted="false">کلیدواژه‌های برند/واترمارک</string>
+    <string name="arg_auto_clean_auto_threshold" formatted="false">اطمینان لازم برای حذف خودکار</string>
+    <string name="arg_auto_clean_ask_threshold" formatted="false">اطمینان لازم برای «پرسیدن»</string>
+    <string name="arg_auto_clean_report" formatted="false">گزارش Markdown</string>
+    <string name="arg_auto_clean_json" formatted="false">گزارش JSON</string>
     <string name="tool_remove_watermark_title" formatted="false">حذف واترمارک</string>
     <string name="tool_remove_watermark_desc" formatted="false">تشخیص و حذف ۸ نوع واترمارک (حاشیه‌نویسی، متن، منحنی، مسیر، رد، فرم، تصویر، الگو). اگر هیچ نوعی انتخاب نشود، هر هشت نوع بررسی می‌شوند.</string>
     <string name="arg_remove_watermark_input" formatted="false">PDF ورودی</string>

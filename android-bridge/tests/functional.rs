@@ -1,4 +1,4 @@
-//! Functional audit: runs EVERY pdf-knife subcommand (27) through the JNI bridge entry
+//! Functional audit: runs EVERY pdf-knife subcommand (27 upstream + auto-clean) through the JNI bridge entry
 //! (`pdfknife::run_captured`, the same function the Android app calls) with representative
 //! option combinations, on generated test PDFs, and verifies the effect on the output file.
 //!
@@ -584,8 +584,37 @@ fn cases() -> Vec<Case> {
         case!("auto-outline", "--force", ["auto-outline", "@outline", "@out:o.pdf", "--force"], true, |o| {
             assert_eq!(outline_titles(&o.doc("o.pdf")).len(), 5);
         }),
+        // ---- auto-clean (Smart Auto Remove, Android-port addition: no upstream equivalent)
+        case!("auto-clean", "brand footer: recommended candidates, json + md report", ["auto-clean", "@brandbar", "-o", "@out:o.pdf", "--json=@out:r.json", "--report=@out:r.md"], true, |o| {
+            let d = o.doc("o.pdf");
+            for p in 2..=8 {
+                let c = content(&d, p);
+                assert!(!c.contains("/Fm0 Do") && !c.contains("/Fm1 Do") && !c.contains("EXAMPLE-BRAND"), "page {p}");
+                assert!(c.contains("Body ") && c.contains("Chapter "), "body must stay on page {p}");
+            }
+            let j: serde_json::Value = serde_json::from_slice(&std::fs::read(o.path("r.json")).unwrap()).unwrap();
+            assert_eq!(j["result"]["verification"]["passed"], true);
+            assert!(std::fs::read_to_string(o.path("r.md")).unwrap().contains("Smart Auto Remove"));
+        }),
+        case!("auto-clean", "--dry-run writes no PDF", ["auto-clean", "@brandbar", "-o", "@out:o.pdf", "--dry-run", "--json=@out:r.json"], true, |o| {
+            assert!(!o.path("o.pdf").exists() && o.path("r.json").exists());
+        }),
+        case!("auto-clean", "all options", ["auto-clean", "@varying", "--output=@out:o.pdf", "--threshold=0.5", "--band=0.1", "--tolerance=10", "--max-passes=3", "--beam-width=2", "--include-page-numbers", "--select=all", "--exclude=C99", "--keyword", "brand", "--auto-threshold=0.7", "--ask-threshold=0.45", "--report=@out:r.md", "--json=@out:r.json"], true, |o| {
+            let d = o.doc("o.pdf");
+            assert!(!content(&d, 3).contains("(3) Tj") && content(&d, 3).contains("Body "));
+        }),
+        case!("auto-clean", "control file: nothing removed, nothing written", ["auto-clean", "@control", "-o", "@out:o.pdf"], true, |o| {
+            assert!(!o.path("o.pdf").exists());
+        }),
+        case!("auto-clean", "encrypted input with --password", ["auto-clean", "@encrypted", "-o", "@out:o.pdf", "--password=secret", "--select=all", "--json=@out:r.json"], true, |o| {
+            assert!(o.path("r.json").exists());
+        }),
+        case!("auto-clean", "--band out of range fails", ["auto-clean", "@control", "--band=0.9"], false, |_| {}),
     ]
 }
+
+/// Commands added by the Android port (no upstream equivalent → no parity comparison).
+const PORT_ONLY_COMMANDS: &[&str] = &["auto-clean"];
 
 /// Cases whose result intentionally differs from the pristine upstream binary because of a
 /// bug fix made in the Android port (see core/UPSTREAM.md, "Port fixes"). Every other case must
@@ -703,7 +732,7 @@ fn every_command_works_through_the_bridge() {
         }
 
         let mut parity = serde_json::Value::Null;
-        if let Some(bin) = &upstream {
+        if let Some(bin) = upstream.as_ref().filter(|_| !PORT_ONLY_COMMANDS.contains(&c.cmd)) {
             let udir = root.join(format!("up{n:03}"));
             prepare(&udir, &fixtures);
             let uargs = resolve(&udir, &fixtures, &c.args);
@@ -742,6 +771,8 @@ fn every_command_works_through_the_bridge() {
                 parity_identical += 1;
             }
             let _ = std::fs::remove_dir_all(&udir);
+        } else if upstream.is_some() {
+            parity = serde_json::json!("n/a: Android-port command");
         }
 
         let status = if problem.is_none() { "pass" } else { "FAIL" };
@@ -763,7 +794,7 @@ fn every_command_works_through_the_bridge() {
             failures.push(format!("subcommand {c} has no functional test case"));
         }
     }
-    assert_eq!(all.len(), 27);
+    assert_eq!(all.len(), 28);
 
     let audit_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/audit");
     std::fs::create_dir_all(&audit_dir).unwrap();

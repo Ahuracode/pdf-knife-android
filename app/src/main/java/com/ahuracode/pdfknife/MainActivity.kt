@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.ahuracode.pdfknife.core.Settings
 import com.ahuracode.pdfknife.ui.AboutScreen
+import com.ahuracode.pdfknife.ui.AutoScreen
 import com.ahuracode.pdfknife.ui.HelpScreen
 import com.ahuracode.pdfknife.ui.LogDetailScreen
 import com.ahuracode.pdfknife.ui.LogsScreen
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
                     Screen.Logs -> LogsScreen(vm)
                     is Screen.LogDetail -> LogDetailScreen(vm, s.id)
                     Screen.Settings -> SettingsScreen(vm)
+                    Screen.Auto -> AutoScreen(vm)
                 }
             }
         }

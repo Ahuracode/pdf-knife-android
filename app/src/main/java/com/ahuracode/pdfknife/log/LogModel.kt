@@ -42,6 +42,8 @@ data class LogEntry(
     val error: String? = null,
     val env: EnvInfo = EnvInfo(),
     val timeZone: String = java.util.TimeZone.getDefault().id,
+    /** Markdown report attached to the run (Smart Auto Remove), exported as its own section. */
+    val report: String? = null,
 ) {
     /** null for entries that are not runs. */
     val success: Boolean? get() = exitCode?.let { it == 0 }
@@ -75,7 +77,7 @@ data class LogFilter(
         }
         val q = query.trim()
         if (q.isNotEmpty()) {
-            val hay = sequenceOf(e.title, e.tool, e.argv.joinToString(" "), e.output, e.error, e.files.joinToString(" ") { it.name })
+            val hay = sequenceOf(e.title, e.tool, e.argv.joinToString(" "), e.output, e.error, e.report, e.files.joinToString(" ") { it.name })
             if (hay.none { it != null && it.contains(q, ignoreCase = true) }) return false
         }
         return true

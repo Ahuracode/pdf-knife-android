@@ -43,6 +43,11 @@ object LogMarkdown {
         else "'" + a.replace("'", "'\\''") + "'"
     }
 
+    /** Shift every Markdown heading of an embedded document [by] levels so it nests under the entry. */
+    fun demote(md: String, by: Int): String = md.trimEnd().lineSequence().joinToString("\n") { l ->
+        if (l.startsWith("#")) "#".repeat(by) + l else l
+    }
+
     fun status(e: LogEntry): String = when {
         e.kind == LogKind.CRASH -> "💥 crash"
         e.exitCode == null -> e.level.name.lowercase()
@@ -85,6 +90,11 @@ object LogMarkdown {
             append("\n\n")
             append(fence(e.output, "text"))
             append("\n")
+        }
+        if (!e.report.isNullOrEmpty()) {
+            append("$heading# Smart Auto Remove report\n\n")
+            append(demote(e.report, heading.length + 1))
+            append("\n\n")
         }
         if (!e.error.isNullOrEmpty()) {
             append("$heading# Error / stack trace\n\n")

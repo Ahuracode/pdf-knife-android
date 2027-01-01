@@ -65,6 +65,57 @@ SURGICAL_WARN_EN = ("Advanced tool: it edits the PDF's internal structure direct
                     "output in a PDF viewer.")
 
 # ---------------------------------------------------------------- smart ------
+tool("auto-clean",
+     fa_intro=("نسخه خط فرمانِ حالت **حذف خودکار هوشمند** (دکمه بزرگ صفحه اصلی). همه صفحات تحلیل می‌شوند، عناصر تکراری و "
+               "واترمارک‌مانند با یک موتور تصمیم‌گیری امتیاز می‌گیرند (بخش «الگوریتم حذف خودکار» را ببینید)، موارد «پیشنهادی» "
+               "حذف می‌شوند، خروجی دوباره تحلیل می‌شود و اگر چیزی ماند با راهبرد دیگری تکرار می‌شود. در پایان تعداد صفحات، "
+               "سالم بودن فایل و دست‌نخوردن متن اصلی بررسی می‌شود.\n\n"
+               "> این دستور در نسخه اصلی pdf-knife نیست و به نسخه اندروید اضافه شده است."),
+     en_intro=("Command-line form of the **Smart Auto Remove** mode (the big button on the home screen). Every page is analyzed, "
+               "repeated and watermark-like elements are scored by a decision engine (see “Smart Auto Remove algorithm”), the "
+               "recommended ones are removed, the output is re-analyzed and anything left is retried with another strategy. "
+               "Finally page count, file integrity and body text are verified.\n\n"
+               "> This command is an Android-port addition; it does not exist in upstream pdf-knife."),
+     opts={
+         "input": o("PDF موردنظر (همه صفحات تحلیل می‌شوند).", "The PDF (all pages are analyzed)."),
+         "output": o("نام PDF تمیز. اگر داده نشود `<نام>_clean.pdf` کنار ورودی. در پیش‌نمایش یا وقتی چیزی انتخاب نشده، فایلی ساخته نمی‌شود.",
+                     "Name of the cleaned PDF; default `<name>_clean.pdf` next to the input. Nothing is written in dry-run mode or when nothing is selected."),
+         "dry_run": o("فقط تحلیل و فهرست موارد (با شناسه C01، C02 …، اطمینان و دلایل)؛ فایلی نوشته نمی‌شود.",
+                      "Only analyze and list candidates (ids C01, C02 …, confidence and reasons); writes nothing."),
+         "threshold": o("عنصری «تکراری» است که دست‌کم روی این سهم از صفحات (و حداقل ۲ صفحه) دیده شود. پیش‌فرض ۰٫۶. کمترش کنید اگر برند فقط روی نیمی از صفحات است.",
+                        "An element is “repeated” when it appears on at least this share of pages (and at least 2). Default 0.6. Lower it if the branding is only on half the pages."),
+         "band": o("ارتفاع نوار بالا و پایین صفحه که سرصفحه/پاصفحه حساب می‌شود، به‌صورت سهم از ارتفاع صفحه. پیش‌فرض ۰٫۱۲ (۱۲٪).",
+                   "Height of the top and bottom band treated as header/footer, as a share of page height. Default 0.12 (12%)."),
+         "tolerance": o("حداکثر جابه‌جایی (پوینت) بین تکرارهای یک عنصر تا هنوز یک گروه حساب شوند (ε در خوشه‌بندی DBSCAN). پیش‌فرض ۱۲.",
+                        "Maximum drift in points between repeats of one element (DBSCAN ε). Default 12."),
+         "max_passes": o("حداکثر دورهای «حذف ← تحلیل دوباره». پیش‌فرض ۵.", "Maximum remove → re-analyze passes. Default 5."),
+         "beam_width": o("تعداد حالت‌هایی که جستجوی پرتویی (beam search) روی راهبردهای حذف نگه می‌دارد. پیش‌فرض ۳.",
+                         "Number of states the beam search over removal strategies keeps. Default 3."),
+         "include_page_numbers": o("شماره صفحه‌ها (که از صفحه‌ای به صفحه دیگر فرق دارند) به‌طور پیش‌فرض نگه داشته می‌شوند؛ با این کلید آن‌ها هم پیشنهاد حذف می‌شوند.",
+                                   "Page numbers (which change per page) are kept by default; with this switch they are recommended for removal too."),
+         "select": o("کدام موارد حذف شوند: شناسه‌ها مثل `C01,C03`، یا `recommended` (پیش‌فرض: فقط «حذف خودکار»)، یا `all` (حذف خودکار + «بپرس»). شناسه‌ها را از پیش‌نمایش بگیرید؛ با تغییر تنظیمات ممکن است عوض شوند.",
+                     "Which candidates to remove: ids like `C01,C03`, `recommended` (default: the auto band) or `all` (auto + ask). Take ids from a dry run; they can change when settings change."),
+         "exclude": o("شناسه‌هایی که هرگز حذف نشوند، حتی اگر پیشنهادی باشند.", "Ids never to remove, even when recommended."),
+         "keyword": o("نام برند یا کلمه‌هایی که اگر در متن یک عنصر باشند، شاهدی برای واترمارک بودن آن است (هر ردیف یکی). خالی = فهرست داخلی (watermark، draft، confidential …).",
+                      "Brand names or words whose presence in an element's text is evidence for a watermark (one per row). Empty = built-in list (watermark, draft, confidential …)."),
+         "auto_threshold": o("حداقل اطمینان برای گروه «حذف خودکار». پیش‌فرض ۰٫۷۰.", "Minimum confidence for the auto-remove band. Default 0.70."),
+         "ask_threshold": o("حداقل اطمینان برای گروه «بپرس» (پایین‌تر = «نگه‌دار»). پیش‌فرض ۰٫۴۵.", "Minimum confidence for the ask band (below = keep). Default 0.45."),
+         "report": o("گزارش Markdown فارسی/انگلیسی: موارد، اطمینان و دلایل، حذف‌شده‌ها در هر صفحه، دورها و نتیجه راستی‌آزمایی.",
+                     "Persian/English Markdown report: candidates, confidence and reasons, removals per page, passes and verification."),
+         "json": o("گزارش ماشینی JSON (همه ویژگی‌ها، سهم هر ویژگی، کادرها، نتیجه) — برنامه برای نمایش نتایج از آن استفاده می‌کند.",
+                   "Machine-readable JSON report (all features, contributions, boxes, result) — used by the app's result screens."),
+     },
+     fa_examples=[
+         ("فقط دیدن موارد", "```\npdf-knife auto-clean book.pdf --dry-run\n```"),
+         ("حذف موارد پیشنهادی با گزارش", "```\npdf-knife auto-clean book.pdf -o clean.pdf --report report.md\n```"),
+         ("حذف C01 و C03 به‌علاوه شماره صفحه‌ها", "```\npdf-knife auto-clean book.pdf -o clean.pdf --select C01,C03 --include-page-numbers\n```"),
+     ],
+     en_examples=[
+         ("Only list candidates", "```\npdf-knife auto-clean book.pdf --dry-run\n```"),
+         ("Remove the recommended ones with a report", "```\npdf-knife auto-clean book.pdf -o clean.pdf --report report.md\n```"),
+         ("Remove C01 and C03 plus page numbers", "```\npdf-knife auto-clean book.pdf -o clean.pdf --select C01,C03 --include-page-numbers\n```"),
+     ])
+
 tool("remove-watermark",
      fa_intro=("مهم‌ترین ابزار برنامه. هشت نوع آشکارساز دارد (بخش «انواع هشت‌گانه واترمارک» را ببینید). "
                "اگر هیچ‌کدام از کلیدهای نوع روشن نباشد **و** از «جستجو در جریان محتوا» یا «حذف/نگه‌داشتن منابع تصویری» "
@@ -346,9 +397,10 @@ tool("auto-outline",
 # per-command reference is inserted.
 CHAPTERS = [
     ("intro", "معرفی", "Introduction",
-     """**PDF Knife** («چاقوی PDF») نسخه کامل اندرویدی ابزار خط فرمان [pdf-knife](https://github.com/zeromoul/pdf-knife) اثر molin است. همان کد Rust اصلی داخل برنامه اجرا می‌شود؛ بنابراین هر ۲۷ دستور و هر ۱۶۶ گزینه دقیقاً مثل نسخه دسکتاپ کار می‌کنند — بدون اینترنت و بدون ارسال فایل به جایی.
+     """**PDF Knife** («چاقوی PDF») نسخه کامل اندرویدی ابزار خط فرمان [pdf-knife](https://github.com/zeromoul/pdf-knife) اثر molin است. همان کد Rust اصلی داخل برنامه اجرا می‌شود؛ بنابراین هر ۲۷ دستور و هر ۱۶۶ گزینه دقیقاً مثل نسخه دسکتاپ کار می‌کنند — بدون اینترنت و بدون ارسال فایل به جایی. نسخه اندروید یک دستور بیشتر هم دارد: **حذف خودکار هوشمند** (`auto-clean`).
 
 کاربردهای اصلی:
+- **حذف خودکار هوشمند**: یافتن و حذف سرصفحه/پاصفحه/لوگو/نوار برند تکراری و واترمارک‌ها با چند لمس، با گزارش و راستی‌آزمایی.
 - **حذف واترمارک** (هشت نوع مختلف) با گزارش دقیق از آنچه حذف شده.
 - **پاک‌سازی و ایمن‌سازی**: برداشتن محدودیت‌ها، صاف‌کردن فرم‌ها، حذف اکشن‌ها، امضاها، حاشیه‌نویسی‌ها و فراداده.
 - **عیب‌یابی**: دیدن ساختار داخلی صفحه، منابع، فونت‌ها، متن، اشیا و بایت‌ها.
@@ -356,9 +408,10 @@ CHAPTERS = [
 - **سازمان‌دهی**: ادغام، حذف/چرخش/بازچینی صفحات، کادرهای صفحه و ساخت خودکار نشانک.
 
 > گزارش‌هایی که هسته تولید می‌کند همان متن نسخه اصلی است (چینی). این راهنما معنای هر گزینه را به فارسی توضیح می‌دهد؛ اصطلاحات پرتکرار گزارش در بخش «پرسش‌های متداول» ترجمه شده‌اند.""",
-     """**PDF Knife** is a complete Android port of the [pdf-knife](https://github.com/zeromoul/pdf-knife) command-line tool by molin. The original Rust code runs inside the app, so all 27 commands and all 166 options behave exactly like the desktop tool — offline, nothing is uploaded.
+     """**PDF Knife** is a complete Android port of the [pdf-knife](https://github.com/zeromoul/pdf-knife) command-line tool by molin. The original Rust code runs inside the app, so all 27 commands and all 166 options behave exactly like the desktop tool (the Android port adds one more: **Smart Auto Remove**, `auto-clean`) — offline, nothing is uploaded.
 
 Main uses:
+- **Smart Auto Remove**: find and remove repeated headers/footers/logos/brand bars and watermarks in a few taps, with a report and verification.
 - **Watermark removal** (eight kinds) with a precise report.
 - **Sanitizing**: remove restrictions, flatten forms, remove actions, signatures, annotations and metadata.
 - **Diagnostics**: page structure, resources, fonts, text, objects and bytes.
@@ -381,6 +434,46 @@ Main uses:
 5. If a file was produced, tap **Save** and choose where to store it, or **Share** / **Use as current PDF** to chain tools.
 
 The **help** button (?) in every tool opens that tool's section of this guide; the **--help** button runs the original command-line help."""),
+    ("smart-auto", "حذف خودکار هوشمند", "Smart Auto Remove",
+     """دکمه بزرگ **حذف خودکار هوشمند** در صفحه اصلی، همه کار را با چند لمس انجام می‌دهد:
+
+1. **انتخاب PDF** (اگر رمز دارد، گذرواژه را وارد کنید).
+2. **تحلیل کامل**: همه ابزارهای تحلیل هسته روی همه صفحات اجرا می‌شوند (تحلیل ساختار، اطلاعات سند، منابع، عملگرها، متن، کادرها، فهرست، حاشیه‌نویسی‌ها، تصاویر، فونت‌ها) و نتیجه در گزارش‌ها ثبت می‌شود؛ سپس موتور حذف خودکار عناصر تکراری (سرصفحه، پاصفحه، لوگو، نوار برند، مهر) و واترمارک‌ها را پیدا می‌کند — چه شفاف باشند چه مات.
+3. **صفحه نتایج**: موارد بر اساس نوع گروه‌بندی شده‌اند، با پوشش صفحات، **درصد اطمینان**، **دلایل اصلی** (سهم هر ویژگی)، پیش‌نمایش متن، تصویر کوچک عنصر و **پیش‌نمایش قبل/بعد** صفحه. موارد «پیشنهادی» (حذف خودکار) از قبل تیک خورده‌اند؛ موارد «بپرس» را خودتان انتخاب کنید؛ موارد «نگه‌دار» پنهان‌اند (با «نمایش موارد نگه‌داشته‌شده» دیده می‌شوند).
+4. **حذف مرحله‌ای**: موارد انتخاب‌شده حذف می‌شوند، خروجی دوباره تحلیل می‌شود و اگر چیزی ماند، با راهبرد دیگری تکرار می‌شود (حداکثر ۵ دور). هر دوری که متن اصلی را تغییر دهد برگشت داده می‌شود.
+5. **گزارش نهایی**: آنچه در هر صفحه حذف شد، دورها و راهبردها، راستی‌آزمایی (تعداد صفحات، سالم بودن فایل، متن اصلی، مقایسه پیکسلی بیرون از نواحی حذف‌شده)؛ ذخیره یا اشتراک‌گذاری خروجی. همه‌چیز در گزارش‌ها ثبت می‌شود و خروجی Markdown گزارش، گزارش کامل اجرای خودکار را هم دارد.
+
+> شماره صفحه‌ها به‌طور پیش‌فرض حذف نمی‌شوند؛ کلید «حذف شماره صفحه‌ها هم» را روشن کنید. متن‌هایی که در هر صفحه فرق دارند (مثل عنوان فصل) هرگز پیشنهاد حذف نمی‌شوند.""",
+     """The big **Smart Auto Remove** button on the home screen does everything in a few taps:
+
+1. **Pick a PDF** (enter the password if it has one).
+2. **Full analysis**: every analysis tool of the core runs on all pages (analyze, document info, resources, operators, text, page boxes, outline, annotations, images, fonts) and is logged; then the auto-remove engine finds repeated elements (headers, footers, logos, brand bars, stamps) and watermarks — transparent or opaque.
+3. **Results screen**: candidates grouped by type with page coverage, **confidence**, **top reasons** (feature contributions), text preview, a thumbnail of the element and a **before/after** page preview. Recommended (auto) items are pre-selected; choose “ask” items yourself; “keep” items are hidden (show them with “Show kept items”).
+4. **Iterative removal**: the selection is removed, the output is re-analyzed and anything left is retried with another strategy (up to 5 passes). Any pass that changes body text is rolled back.
+5. **Final report**: what was removed on each page, passes and strategies, verification (page count, file integrity, body text, pixel comparison outside the removed regions); save or share the output. Everything is logged and the Markdown log export contains the full auto-run report.
+
+> Page numbers are kept by default; turn on “Also remove page numbers”. Text that differs per page (such as chapter titles) is never recommended."""),
+    ("auto-algorithm", "الگوریتم حذف خودکار", "Smart Auto Remove algorithm",
+     """تصمیم‌گیری با قاعده‌های ثابت ساده انجام نمی‌شود؛ یک موتور چندمرحله‌ای است (جزئیات کامل در `docs/AUTO_ALGORITHM.md`):
+
+1. **تفسیر محتوا و بلوک‌بندی**: جریان محتوای هر صفحه با پشته وضعیت گرافیکی اجرا می‌شود؛ برای هر عملگر کادر واقعی روی صفحه (حتی داخل Form XObjectها)، شفافیت، رنگ، زاویه، متن و فونت محاسبه می‌شود. صفحه به «بلوک» تقسیم می‌شود: گروه q…Q، متن BT…ET، مسیر، Do، تصویر درون‌خطی، بخش Artifact. گروه‌هایی که ناحیه برش بزرگ دارند (مثل `/PlacedPDF` در InDesign) ظرف متن اصلی‌اند و بلوک‌های داخلشان «درون ناحیه برش متن اصلی» علامت می‌خورند.
+2. **خوشه‌بندی بدون نظارت**: بلوک‌ها با هش ساختاری (عملگرها + منابع حل‌شده + رشته‌ها، بدون مختصات) گروه و سپس با **DBSCAN** روی موقعیت/اندازه (ε = تلرانس) تفکیک می‌شوند تا تکرارهایی با جابه‌جایی کم یک خوشه شوند. متن‌های متغیر درون نوار بالا/پایین بر اساس «جایگاه» خوشه می‌شوند (شماره صفحه، عنوان جاری).
+3. **بردار ویژگی (۲۰ ویژگی)**: پوشش صفحات، تکرار، ثبات موقعیت، قرار گرفتن در نوار سرصفحه/پاصفحه، سهم مساحت، شفافیت، زاویه چرخش، برچسب Artifact/Watermark، لایه OCG با نام واترمارک، یکسانی هش جریان، الگوی متن (URL، ایمیل، ‎@شناسه، تلفن، کلیدواژه)، تضاد اشباع رنگ با متن اصلی، فونت متفاوت با متن اصلی، ترتیب رسم (اول/آخر)، عضویت در ناحیه برش متن اصلی، تغییر محتوا بین صفحات، مهر/حاشیه‌نویسی، شماره صفحه، ناحیه بزرگ مات، SMask.
+4. **مدل احتمالاتی**: امتیاز لجستیک P = σ(b + Σ wᵢ·fᵢ) با وزن‌های لگاریتم نسبت درست‌نمایی (سبک بیز ساده). سهم هر ویژگی wᵢ·fᵢ همان «دلایل» نمایش‌داده‌شده است.
+5. **تصمیم چندمعیاره**: TOPSIS روی ۶ معیار (تکرار، مکان، الگوی محتوا، ناهنجاری ظاهری، متمایز بودن، ایمنی متن اصلی) با وزن‌هایی از ماتریس مقایسه زوجی **AHP** (بردار ویژه اصلی، نسبت سازگاری زیر ۰٫۱).
+6. **اطمینان و سه گروه**: اطمینان = ۰٫۷۵·P + ۰٫۲۵·TOPSIS؛ با «وتوی ایمنی» برای محتوای متغیر، درون ناحیه برش یا ناحیه بزرگ مات. ≥۰٫۷۰ حذف خودکار، ≥۰٫۴۵ بپرس، کمتر نگه‌دار.
+7. **جستجوی راهبرد حذف**: برای هر مورد راهبردها (حذف بلوک، حذف فقط عملگرهای رسم، خالی کردن XObject، حذف حاشیه‌نویسی، جستجوی جریان هسته، آشکارسازهای هسته با سه آستانه شفافیت) با **جستجوی پرتویی** امتحان می‌شوند و با تابع هدف J = شواهد حذف‌شده − ۱۰·آسیب به متن اصلی − هزینه امتیاز می‌گیرند. هر حالتی که آسیب داشته باشد برگشت داده می‌شود.
+8. **چند دور و راستی‌آزمایی**: پس از هر دور، خروجی دوباره تحلیل می‌شود؛ موارد باقی‌مانده با راهبردهای امتحان‌نشده تکرار می‌شوند. در پایان: تعداد صفحات، بازخوانی فایل، مقایسه چندمجموعه‌ای متن و بلوک‌های متن اصلی، و در برنامه مقایسه پیکسلی بیرون از نواحی حذف‌شده.""",
+     """Decisions are not simple fixed rules; a multi-stage engine makes them (full details in `docs/AUTO_ALGORITHM.md`):
+
+1. **Content interpretation and blocks**: each page's content stream is executed with a graphics-state stack; for every operator the real page-space box (also inside Form XObjects), opacity, colour, angle, text and font are computed. The page is split into blocks: q…Q group, BT…ET text, path, Do, inline image, Artifact section. Groups with a large clip (e.g. InDesign `/PlacedPDF`) are body containers; their children are marked “inside the body clip”.
+2. **Unsupervised clustering**: blocks are grouped by a structure hash (operators + resolved resources + strings, no coordinates), then split with **DBSCAN** over position/size (ε = tolerance) so repeats with small drift form one cluster. Varying text in the top/bottom band is clustered by slot (page numbers, running titles).
+3. **Feature vector (20 features)**: page coverage, repeated, position consistency, header/footer band, area share, transparency, rotation, Artifact/Watermark tag, OCG watermark layer, identical stream hash, text pattern (URL, e-mail, @handle, phone, keyword), colour-saturation contrast with the body, font differing from body fonts, draw order (first/last), membership in the body clip, per-page variability, stamp annotation, page number, large opaque area, soft mask.
+4. **Probabilistic model**: logistic score P = σ(b + Σ wᵢ·fᵢ) with log-likelihood-ratio (naive-Bayes-style) weights. The contributions wᵢ·fᵢ are the “reasons” shown.
+5. **Multi-criteria decision**: TOPSIS over 6 criteria (repetition, location, content pattern, style anomaly, distinctness, body safety) with weights from an **AHP** pairwise-comparison matrix (principal eigenvector, consistency ratio < 0.1).
+6. **Confidence and three bands**: confidence = 0.75·P + 0.25·TOPSIS, with a safety veto for varying content, content inside the body clip or large opaque areas. ≥ 0.70 auto-remove, ≥ 0.45 ask, otherwise keep.
+7. **Removal-strategy search**: per candidate the strategies (drop block, strip painting operators, empty the XObject, remove annotation, core stream search, core detectors at three opacity thresholds) are tried by **beam search** and scored by J = evidence removed − 10·body damage − cost. Any state with damage is rolled back.
+8. **Passes and verification**: after each pass the output is re-analyzed; leftovers are retried with untried strategies. Finally: page count, re-reading the file, multiset comparison of body text and body blocks, and in the app a pixel comparison outside the removed regions."""),
     ("files", "باز کردن و ذخیره فایل‌ها", "Opening and saving files",
      """- برنامه با «چارچوب دسترسی به فضای ذخیره‌سازی» اندروید (SAF) کار می‌کند و به هیچ مجوز دسترسی به حافظه نیاز ندارد. فایل انتخاب‌شده در حافظه موقت برنامه کپی می‌شود؛ **فایل اصلی هرگز تغییر نمی‌کند**.
 - **PDF فعلی**: یک بار انتخاب کنید؛ ورودی پیش‌فرض همه ابزارها می‌شود. هر ابزار می‌تواند فایل جداگانه خودش را هم داشته باشد.

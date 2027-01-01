@@ -17,7 +17,7 @@ fn ui_argv_samples_parse_with_the_original_clap_definition() {
     };
     let json: Value = serde_json::from_str(&std::fs::read_to_string(&path).expect("samples file")).unwrap();
     let samples = json["samples"].as_array().unwrap();
-    assert_eq!(samples.len(), 27, "one sample per subcommand");
+    assert_eq!(samples.len(), 28, "one sample per subcommand");
     let mut problems = vec![];
     let mut checked = 0;
     for s in samples {
@@ -67,5 +67,5 @@ fn ui_argv_samples_parse_with_the_original_clap_definition() {
     }
     println!("{checked} UI option values verified against clap");
     assert!(problems.is_empty(), "{}", problems.join("\n"));
-    assert_eq!(checked, 166 + 27);
+    assert_eq!(checked, 182 + 28);
 }

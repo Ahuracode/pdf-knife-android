@@ -118,13 +118,13 @@ class AppUiTest {
     @Test
     fun nativeLibraryLoadsAndCoreVersion() {
         assertNull(NativeBridge.loadError)
-        assertEquals("0.2.0", PdfKnife.coreVersion())
+        assertEquals("0.3.0", PdfKnife.coreVersion())
         rule.onNodeWithTag("home-subtitle").assertExists()
     }
 
     @Test
     fun everyToolScreenAndEveryOtherScreenOpens() {
-        assertEquals(27, ToolSpecs.tools.size)
+        assertEquals(28, ToolSpecs.tools.size)
         for (tool in ToolSpecs.tools) {
             openTool(tool.cmd)
             rule.onNodeWithTag("tool-help").assertExists()

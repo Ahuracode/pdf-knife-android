@@ -684,6 +684,7 @@ dependencies = [
  "encoding_rs",
  "lopdf",
  "regex",
+ "serde_json",
 ]
 
 [[package]]

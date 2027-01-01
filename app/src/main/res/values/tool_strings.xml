@@ -5,6 +5,28 @@
     <string name="group_diag" formatted="false">Diagnostics</string>
     <string name="group_surgical" formatted="false">Surgical tools</string>
     <string name="group_organize" formatted="false">Document organization</string>
+    <string name="tool_auto_clean_title" formatted="false">Smart Auto Remove</string>
+    <string name="tool_auto_clean_desc" formatted="false">Analyze every page, find repeated headers/footers/logos/brand bars and watermarks with a scoring engine (clustering + probabilistic model + AHP-TOPSIS) and remove the selected ones in verified passes.</string>
+    <string name="arg_auto_clean_input" formatted="false">Input PDF</string>
+    <string name="arg_auto_clean_output" formatted="false">Output PDF</string>
+    <string name="arg_auto_clean_dry_run" formatted="false">Dry run (only list candidates)</string>
+    <string name="arg_auto_clean_threshold" formatted="false">Repeat threshold (share of pages, 0–1)</string>
+    <string name="arg_auto_clean_threshold_help" formatted="false">Default 0.6 (and at least 2 pages)</string>
+    <string name="arg_auto_clean_band" formatted="false">Header/footer band (share of page height)</string>
+    <string name="arg_auto_clean_band_help" formatted="false">Default 0.12 = top and bottom 12%</string>
+    <string name="arg_auto_clean_tolerance" formatted="false">Position tolerance (pt)</string>
+    <string name="arg_auto_clean_max_passes" formatted="false">Maximum passes</string>
+    <string name="arg_auto_clean_beam_width" formatted="false">Beam width</string>
+    <string name="arg_auto_clean_include_page_numbers" formatted="false">Also remove page numbers</string>
+    <string name="arg_auto_clean_select" formatted="false">Candidates to remove</string>
+    <string name="arg_auto_clean_select_help" formatted="false">IDs like C01,C03 · recommended (default) · all</string>
+    <string name="arg_auto_clean_exclude" formatted="false">Candidates never to remove</string>
+    <string name="arg_auto_clean_exclude_help" formatted="false">e.g. C02</string>
+    <string name="arg_auto_clean_keyword" formatted="false">Brand / watermark keywords</string>
+    <string name="arg_auto_clean_auto_threshold" formatted="false">Auto-remove confidence</string>
+    <string name="arg_auto_clean_ask_threshold" formatted="false">“Ask” confidence</string>
+    <string name="arg_auto_clean_report" formatted="false">Markdown report</string>
+    <string name="arg_auto_clean_json" formatted="false">JSON report</string>
     <string name="tool_remove_watermark_title" formatted="false">Remove watermark</string>
     <string name="tool_remove_watermark_desc" formatted="false">Detect and remove 8 kinds of watermarks (annotation, text, curve, path, trace, form, image, pattern). With no type switch on, all eight are detected.</string>
     <string name="arg_remove_watermark_input" formatted="false">Input PDF</string>

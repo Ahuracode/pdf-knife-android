@@ -443,6 +443,248 @@ pub fn encrypted(path: &Path) {
     doc.save(path).unwrap();
 }
 
+// ---------------------------------------------------------------- auto-clean fixtures --
+
+fn rgb(ops: &mut Vec<Operation>, r: f32, g: f32, b: f32) {
+    ops.push(op("rg", vec![n(r), n(g), n(b)]));
+}
+
+fn rect_fill(ops: &mut Vec<Operation>, x: f32, y: f32, w: f32, h: f32) {
+    ops.push(op("re", vec![n(x), n(y), n(w), n(h)]));
+    ops.push(op("f", vec![]));
+}
+
+/// Body text lines that differ on every page (so a body can never look "repeated").
+pub fn body_lines(p: usize) -> Vec<String> {
+    let words = ["cell", "neuron", "membrane", "protein", "enzyme", "tissue", "receptor", "signal", "organ", "nerve", "muscle", "hormone"];
+    (0..8).map(|l| format!("Body {p}.{l}: the {} and the {} work together ({})", words[(p * 3 + l) % 12], words[(p * 5 + l * 7) % 12], p * 100 + l)).collect()
+}
+
+/// Reproduces the structure of a real InDesign export with an opaque brand footer on pages 2..N:
+///   `q /GS0 gs /Fm0 Do Q`  (Form: purple + yellow bars at the bottom, logo image, brand text)
+///   `BT … (WWW.EXAMPLE-BRAND.COM) Tj ET`  (white URL text on the bar)
+///   `q 0 g /Fm1 Do Q`      (Form: brand name text + two small images)
+///   a per-page title at the top, a `/PlacedPDF` marked-content container holding a clipped
+///   `q re W n … Q` body region with text and rules, a decorative tab rectangle whose position
+///   drifts between pages, and a page number at the bottom right.
+/// Page 1 is a cover (full-page image + title) without the footer.
+pub fn brand_footer() -> Document {
+    let mut b = Builder::new();
+    let font = b.font();
+    let font2 = b.doc.add_object(dictionary! {"Type" => "Font", "Subtype" => "TrueType", "BaseFont" => "ABCDEF+BrandSans", "Encoding" => "WinAnsiEncoding"});
+    let gs0 = b.doc.add_object(dictionary! {"Type" => "ExtGState", "ca" => 1, "CA" => 1, "SMask" => "None"});
+    let logo = b.image(false);
+    let logo2 = b.image(false);
+    let cover = b.image(false);
+    let props = b.doc.add_object(dictionary! {"Metadata" => Object::string_literal("placed")});
+    let full_bbox = vec![i(0), n(841.89), n(595.276), i(0)];
+    let mut f0 = vec![];
+    f0.push(op("rg", vec![n(0.474), n(0.197), n(0.534)]));
+    rect_fill(&mut f0, 0.0, 5.1, 110.5, 13.5);
+    f0.push(op("rg", vec![n(0.986), n(0.824), n(0.048)]));
+    rect_fill(&mut f0, 120.0, 5.1, 475.2, 13.5);
+    f0.push(op("q", vec![]));
+    f0.push(op("cm", vec![n(37.5), n(0.0), n(0.0), n(37.5), n(543.5), n(8.3)]));
+    f0.push(op("Do", vec![name("Im0")]));
+    f0.push(op("Q", vec![]));
+    f0.push(op("BT", vec![]));
+    f0.push(op("rg", vec![n(0.539), n(0.316), n(0.628)]));
+    f0.push(op("Tf", vec![name("F2"), n(1.0)]));
+    f0.push(op("Tm", vec![n(15.0), n(0.0), n(0.0), n(15.0), n(491.8), n(24.7)]));
+    f0.push(op("Tj", vec![s("BrandLogo")]));
+    f0.push(op("ET", vec![]));
+    let fm0 = b.doc.add_object(Stream::new(
+        dictionary! {"Type" => "XObject", "Subtype" => "Form", "BBox" => full_bbox.clone(), "Matrix" => vec![i(1), i(0), i(0), i(1), i(0), i(0)],
+            "Resources" => dictionary! {"Font" => dictionary! {"F2" => font2}, "ExtGState" => dictionary! {"GS0" => gs0}, "XObject" => dictionary! {"Im0" => logo}}},
+        Content { operations: f0 }.encode().unwrap(),
+    ));
+    let mut f1 = vec![];
+    f1.push(op("BT", vec![]));
+    f1.push(op("rg", vec![n(1.0), n(1.0), n(1.0)]));
+    f1.push(op("Tf", vec![name("F2"), n(1.0)]));
+    f1.push(op("Tm", vec![n(12.0), n(0.0), n(0.0), n(12.0), n(338.0), n(7.6)]));
+    f1.push(op("Tj", vec![s("EXAMPLEBRAND")]));
+    f1.push(op("ET", vec![]));
+    for (k, (x, y)) in [(311.8, 6.6), (324.4, 6.9)].iter().enumerate() {
+        f1.push(op("q", vec![]));
+        f1.push(op("cm", vec![n(10.5), n(0.0), n(0.0), n(10.5), n(*x), n(*y)]));
+        f1.push(op("Do", vec![name(if k == 0 { "Im0" } else { "Im1" })]));
+        f1.push(op("Q", vec![]));
+    }
+    let fm1 = b.doc.add_object(Stream::new(
+        dictionary! {"Type" => "XObject", "Subtype" => "Form", "BBox" => full_bbox, "Matrix" => vec![i(1), i(0), i(0), i(1), i(0), i(0)],
+            "Resources" => dictionary! {"Font" => dictionary! {"F2" => font2}, "XObject" => dictionary! {"Im0" => logo, "Im1" => logo2}}},
+        Content { operations: f1 }.encode().unwrap(),
+    ));
+    let res = dictionary! {
+        "Font" => dictionary! {"F1" => font, "TT0" => font2},
+        "ExtGState" => dictionary! {"GS0" => gs0},
+        "XObject" => dictionary! {"Fm0" => fm0, "Fm1" => fm1, "ImC" => cover},
+        "Properties" => dictionary! {"MC0" => props},
+    };
+    // cover
+    let mut ops = vec![];
+    ops.push(op("q", vec![]));
+    ops.push(op("cm", vec![n(595.0), n(0.0), n(0.0), n(842.0), n(0.0), n(0.0)]));
+    ops.push(op("Do", vec![name("ImC")]));
+    ops.push(op("Q", vec![]));
+    text(&mut ops, "F1", 39.0, 55.0, 640.0, "Concept maps - Biology 11");
+    b.page(ops, res.clone(), dictionary! {});
+    let titles = ["Chapter 1: Nervous system", "Chapter 2: Senses", "Chapter 3: Movement", "Chapter 4: Hormones", "Chapter 5: Immunity", "Chapter 6: Cell division", "Chapter 7: Reproduction"];
+    for p in 2..=8usize {
+        let mut ops = vec![];
+        ops.push(op("q", vec![]));
+        ops.push(op("gs", vec![name("GS0")]));
+        ops.push(op("Do", vec![name("Fm0")]));
+        ops.push(op("Q", vec![]));
+        ops.push(op("BT", vec![]));
+        ops.push(op("rg", vec![n(1.0), n(1.0), n(1.0)]));
+        ops.push(op("gs", vec![name("GS0")]));
+        ops.push(op("Tf", vec![name("TT0"), n(1.0)]));
+        ops.push(op("Tm", vec![n(12.0), n(0.0), n(0.0), n(12.0), n(123.3), n(7.8)]));
+        ops.push(op("Tj", vec![s("WWW.EXAMPLE-BRAND.COM")]));
+        ops.push(op("ET", vec![]));
+        ops.push(op("q", vec![]));
+        ops.push(op("g", vec![n(0.0)]));
+        ops.push(op("Do", vec![name("Fm1")]));
+        ops.push(op("Q", vec![]));
+        // per-page title (top band, varies per page → must stay)
+        ops.push(op("BT", vec![]));
+        ops.push(op("rg", vec![n(0.474), n(0.197), n(0.534)]));
+        ops.push(op("Tf", vec![name("F1"), n(1.0)]));
+        ops.push(op("Tm", vec![n(24.0), n(0.0), n(0.0), n(24.0), n(150.0 + p as f32 * 7.0), n(766.8)]));
+        ops.push(op("Tj", vec![s(titles[p - 2])]));
+        ops.push(op("ET", vec![]));
+        // body: PlacedPDF container with a clipped region
+        ops.push(op("BDC", vec![name("PlacedPDF"), name("MC0")]));
+        ops.push(op("q", vec![]));
+        ops.push(op("re", vec![i(0), n(43.1), n(595.3), n(693.9)]));
+        ops.push(op("W", vec![]));
+        ops.push(op("n", vec![]));
+        for (l, line) in body_lines(p).iter().enumerate() {
+            text(&mut ops, "F1", 11.0, 72.0, 680.0 - l as f32 * 22.0, line);
+        }
+        ops.push(op("RG", vec![n(0.58), n(0.59), n(0.6)]));
+        for l in 0..6 {
+            ops.push(op("q", vec![]));
+            ops.push(op("cm", vec![n(1.0), n(0.0), n(0.0), n(1.0), n(460.0), n(500.0 - l as f32 * 30.0)]));
+            ops.push(op("m", vec![i(0), i(0)]));
+            ops.push(op("l", vec![i(0), n(20.0)]));
+            ops.push(op("S", vec![]));
+            ops.push(op("Q", vec![]));
+        }
+        ops.push(op("Q", vec![]));
+        ops.push(op("EMC", vec![]));
+        // page number (bottom right) — only removed with --include-page-numbers
+        text(&mut ops, "F1", 10.0, 560.0, 30.0, &format!("{}", p + 40));
+        // decorative tab whose position drifts from page to page (body decoration → must stay)
+        rgb(&mut ops, 0.474, 0.197, 0.534);
+        rect_fill(&mut ops, 470.5, 640.0 + (p as f32 * 9.0) % 60.0, 124.8, 22.2);
+        b.page(ops, res.clone(), dictionary! {});
+    }
+    b.finish(dictionary! {}, Some(dictionary! {"Producer" => Object::string_literal("Adobe PDF Library (fixture)")}))
+}
+
+/// Four pages: a company logo image at the top left of every page and a semi-transparent
+/// diagonal "CONFIDENTIAL" text watermark on every page; body text differs per page.
+pub fn repeated_logo() -> Document {
+    let mut b = Builder::new();
+    let font = b.font();
+    let gs = b.gs(0.25);
+    let logo = b.image(false);
+    let res = dictionary! {"Font" => dictionary! {"F1" => font}, "ExtGState" => dictionary! {"GSw" => gs}, "XObject" => dictionary! {"Logo" => logo}};
+    for p in 1..=4usize {
+        let mut ops = vec![];
+        ops.push(op("q", vec![]));
+        ops.push(op("cm", vec![n(60.0), n(0.0), n(0.0), n(24.0), n(36.0), n(800.0)]));
+        ops.push(op("Do", vec![name("Logo")]));
+        ops.push(op("Q", vec![]));
+        for (l, line) in body_lines(p).iter().enumerate() {
+            text(&mut ops, "F1", 12.0, 72.0, 720.0 - l as f32 * 20.0, line);
+        }
+        ops.push(op("q", vec![]));
+        ops.push(op("gs", vec![name("GSw")]));
+        ops.push(op("BT", vec![]));
+        ops.push(op("Tf", vec![name("F1"), n(64.0)]));
+        ops.push(op("Tm", vec![n(0.7071), n(0.7071), n(-0.7071), n(0.7071), n(140.0), n(230.0)]));
+        ops.push(op("Tj", vec![s("CONFIDENTIAL")]));
+        ops.push(op("ET", vec![]));
+        ops.push(op("Q", vec![]));
+        b.page(ops, res.clone(), dictionary! {});
+    }
+    b.finish(dictionary! {}, None)
+}
+
+/// One page of body text with single-page marks: an `/Artifact /Watermark` section, a Stamp
+/// annotation, a semi-transparent diagonal "SAMPLE" text, and a normal note annotation (kept).
+pub fn single_marks() -> Document {
+    let mut b = Builder::new();
+    let font = b.font();
+    let gs = b.gs(0.3);
+    let res = dictionary! {"Font" => dictionary! {"F1" => font}, "ExtGState" => dictionary! {"GSw" => gs}};
+    let mut ops = vec![];
+    for (l, line) in body_lines(1).iter().enumerate() {
+        text(&mut ops, "F1", 12.0, 72.0, 720.0 - l as f32 * 20.0, line);
+    }
+    let mut ad = Dictionary::new();
+    ad.set("Type", "Pagination");
+    ad.set("Subtype", "Watermark");
+    ops.push(op("BDC", vec![name("Artifact"), Object::Dictionary(ad)]));
+    text(&mut ops, "F1", 30.0, 200.0, 400.0, "DRAFT-ARTIFACT");
+    ops.push(op("EMC", vec![]));
+    ops.push(op("q", vec![]));
+    ops.push(op("gs", vec![name("GSw")]));
+    ops.push(op("BT", vec![]));
+    ops.push(op("Tf", vec![name("F1"), n(72.0)]));
+    ops.push(op("Tm", vec![n(0.7071), n(0.7071), n(-0.7071), n(0.7071), n(160.0), n(200.0)]));
+    ops.push(op("Tj", vec![s("SAMPLE")]));
+    ops.push(op("ET", vec![]));
+    ops.push(op("Q", vec![]));
+    let stamp = b.doc.add_object(dictionary! {"Type" => "Annot", "Subtype" => "Stamp", "Rect" => vec![i(400), i(700), i(560), i(760)], "Name" => "Approved", "Contents" => Object::string_literal("APPROVED STAMP")});
+    let note = b.doc.add_object(dictionary! {"Type" => "Annot", "Subtype" => "Text", "Rect" => vec![i(20), i(20), i(40), i(40)], "Contents" => Object::string_literal("Reviewer note")});
+    b.page(ops, res, dictionary! {"Annots" => vec![Object::Reference(stamp), Object::Reference(note)]});
+    b.finish(dictionary! {}, None)
+}
+
+/// Control: three pages of ordinary text (different on each page), no watermark of any kind.
+pub fn control() -> Document {
+    let mut b = Builder::new();
+    let font = b.font();
+    let res = dictionary! {"Font" => dictionary! {"F1" => font}};
+    for p in 1..=3usize {
+        let mut ops = vec![];
+        text(&mut ops, "F1", 20.0, 72.0, 700.0, &format!("Section {p}: {}", ["Introduction", "Methods", "Results"][p - 1]));
+        for (l, line) in body_lines(p).iter().enumerate() {
+            text(&mut ops, "F1", 12.0, 72.0, 660.0 - l as f32 * 20.0, line);
+        }
+        ops.push(op("RG", vec![n(0.0), n(0.0), n(0.0)]));
+        ops.push(op("m", vec![n(72.0), n(640.0 - p as f32 * 5.0)]));
+        ops.push(op("l", vec![n(500.0), n(640.0 - p as f32 * 5.0)]));
+        ops.push(op("S", vec![]));
+        b.page(ops, res.clone(), dictionary! {});
+    }
+    b.finish(dictionary! {}, None)
+}
+
+/// Six pages whose body differs per page, with a running title in the top band that changes per
+/// chapter and a page number at the bottom centre. Nothing here may be removed by default;
+/// with --include-page-numbers only the page numbers go.
+pub fn body_varying() -> Document {
+    let mut b = Builder::new();
+    let font = b.font();
+    let res = dictionary! {"Font" => dictionary! {"F1" => font}};
+    for p in 1..=6usize {
+        let mut ops = vec![];
+        text(&mut ops, "F1", 14.0, 200.0, 800.0, &format!("Part {} - {}", (p + 1) / 2, ["Origins", "Growth", "Decline"][(p - 1) / 2]));
+        for (l, line) in body_lines(p + 10).iter().enumerate() {
+            text(&mut ops, "F1", 12.0, 72.0, 700.0 - l as f32 * 20.0, line);
+        }
+        text(&mut ops, "F1", 10.0, 290.0, 30.0, &format!("{p}"));
+        b.page(ops, res.clone(), dictionary! {});
+    }
+    b.finish(dictionary! {}, None)
+}
+
 pub const STREAM_TXT: &str = "BT\n/F1 18 Tf\n\n72 700 Td\n(IMPORTED STREAM) Tj\n\nET\n";
 
 /// Write every fixture into `dir`; returns the paths by name.
@@ -465,6 +707,11 @@ pub fn write_all(dir: &Path) -> std::collections::BTreeMap<&'static str, PathBuf
     put("watermarks", watermarks());
     put("secure", secure());
     put("outline", with_outline());
+    put("brandbar", brand_footer());
+    put("logos", repeated_logo());
+    put("marks", single_marks());
+    put("control", control());
+    put("varying", body_varying());
     let enc = dir.join("encrypted.pdf");
     encrypted(&enc);
     m.insert("encrypted", enc);

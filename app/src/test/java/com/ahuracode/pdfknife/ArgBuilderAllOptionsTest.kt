@@ -87,8 +87,8 @@ class ArgBuilderAllOptionsTest {
             }
         }
         samples.append("]}\n")
-        assertEquals(27, ToolSpecs.tools.size)
-        assertEquals(166 + 27, options) // 166 subcommand options + the global --password on each form
+        assertEquals(28, ToolSpecs.tools.size) // 27 upstream commands + auto-clean
+        assertEquals(182 + 28, options) // 166 upstream + 16 auto-clean options + the global --password on each form
         val out = File("build/ui-argv/samples.json")
         out.parentFile.mkdirs()
         out.writeText(samples.toString())

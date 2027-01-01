@@ -1,8 +1,8 @@
 # FEATURES — CLI → Android mapping
 
-Complete inventory of the original [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife) CLI (`core/src/cli.rs`, identical to upstream `src/main.rs`) and the Android control that exposes each option.
+Complete inventory of the original [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife) CLI (`core/src/cli.rs`, identical to upstream `src/main.rs` plus the Android-port subcommand `auto-clean`) and the Android control that exposes each option.
 
-**27 subcommands, 166 subcommand arguments + 1 global option — all ported (✅).**
+**28 subcommands (27 upstream + `auto-clean`), 182 subcommand arguments + 1 global option — all in the app (✅).**
 
 This file is generated from `spec/spec.py` (the same file that generates the app's forms), and the Rust test `android-bridge/tests/spec_coverage.rs` fails CI if any clap argument of the original is missing from the spec (or the spec contains one that does not exist).
 
@@ -10,10 +10,11 @@ How a form becomes a command: the app builds the exact argument vector (`pdf-kni
 
 Every command and option is also explained in the in-app **Guide** (Persian + English) — [docs/GUIDE_FA.md](docs/GUIDE_FA.md) · [docs/GUIDE_EN.md](docs/GUIDE_EN.md) — and verified to work by the functional audit in [AUDIT.md](AUDIT.md).
 
-## App features beyond the CLI (0.2.0)
+## App features beyond the CLI (0.3.0)
 
 | Feature | Details | Status |
 |---|---|---|
+| Smart Auto Remove / حذف خودکار هوشمند | Prominent home-screen mode: pick a PDF (password supported) → full analysis of all pages with every core analysis tool (analyze, doc-info, list-res, list-ops, text-info, page-info, outline, list-annots, list-images, font-info) + the `auto-clean` decision engine (content interpreter, DBSCAN clustering of repeats, 20 features, logistic model, AHP-TOPSIS, auto/ask/keep bands) → Persian results screen (groups, coverage, confidence, top reasons, thumbnails, before/after preview, select) → iterative removal with beam search over strategies, re-analysis each pass, rollback on body damage → report screen (per-page removals, passes, verification of page count / integrity / body text / pixels outside removed regions), save/share, everything logged (Markdown export contains the report). See [docs/AUTO_ALGORITHM.md](docs/AUTO_ALGORITHM.md). | ✅ |
 | Guide / راهنما | Complete searchable RTL Persian guide (+ English): intro, files, page ranges, passwords, watermark workflow, the 8 watermark types, opacity/keywords/dry-run, stream-search and res-del/res-skip syntax, every command and **every option** with examples, surgical-tool warnings, raw command, logs, FAQ. Opened from Home and from each tool (jumps to that tool). Generated from `spec/guide.py`; a test fails if any option is undocumented. | ✅ |
 | Logs | Persistent log of every run: time, tool, full argv (password masked), input/output files + sizes, duration, exit code, captured output, errors/stack traces, app/core version, device/Android. Levels DEBUG/INFO/WARN/ERROR incl. app events, crashes and caught native panics (backtrace in verbose mode). Filters (level, tool, success/fail, date), search, detail view, delete/clear, retention setting. | ✅ |
 | Markdown export | One entry, the filtered set or all entries → `.md` with metadata tables and fenced code blocks; Save (SAF) or Share. | ✅ |
@@ -33,6 +34,29 @@ Every command and option is also explained in the in-app **Guide** (Persian + En
 | `--help`, `--version` | **Help** button on every tool; Raw command (`--help`, `--version`) | ✅ |
 
 ## Smart one-click
+
+### `auto-clean` — Smart Auto Remove
+
+Analyze every page, find repeated headers/footers/logos/brand bars and watermarks with a scoring engine (clustering + probabilistic model + AHP-TOPSIS) and remove the selected ones in verified passes.
+
+| CLI argument | Type / default | Android control | Status |
+|---|---|---|---|
+| `<INPUT>` (positional) | in_file, required | File picker (Storage Access Framework) — “Input PDF” | ✅ |
+| `--output` / `-o` | out_file_opt, default `auto-clean.pdf` | Switch “write to file” + file-name field → Save / Share — “Output PDF” | ✅ |
+| `--dry-run` | switch | Switch — “Dry run (only list candidates)” | ✅ |
+| `--threshold` | float, default `0.6` | Number field (decimal) — “Repeat threshold (share of pages, 0–1)” | ✅ |
+| `--band` | float, default `0.12` | Number field (decimal) — “Header/footer band (share of page height)” | ✅ |
+| `--tolerance` | float, default `12` | Number field (decimal) — “Position tolerance (pt)” | ✅ |
+| `--max-passes` | int, default `5` | Number field (integer) — “Maximum passes” | ✅ |
+| `--beam-width` | int, default `3` | Number field (integer) — “Beam width” | ✅ |
+| `--include-page-numbers` | switch | Switch — “Also remove page numbers” | ✅ |
+| `--select` | text | Text field — “Candidates to remove” | ✅ |
+| `--exclude` | text | Text field — “Candidates never to remove” | ✅ |
+| `--keyword` | list | Repeatable value list (add / remove rows) — “Brand / watermark keywords” | ✅ |
+| `--auto-threshold` | float, default `0.7` | Number field (decimal) — “Auto-remove confidence” | ✅ |
+| `--ask-threshold` | float, default `0.45` | Number field (decimal) — ““Ask” confidence” | ✅ |
+| `--report` | out_file_opt, default `auto-clean-report.md` | Switch “write to file” + file-name field → Save / Share — “Markdown report” | ✅ |
+| `--json` | out_file_opt, default `auto-clean.json` | Switch “write to file” + file-name field → Save / Share — “JSON report” | ✅ |
 
 ### `remove-watermark` — Remove watermark
 

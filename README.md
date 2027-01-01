@@ -26,15 +26,30 @@ and exercised on an Android emulator in CI.
 * Android port: **Ahura ([@Ahuracode](https://github.com/Ahuracode))**.
 * PDF engine: [lopdf](https://github.com/J-F-Liu/lopdf).
 
+### New in 0.3.0: Smart Auto Remove (حذف خودکار هوشمند)
+
+One big button on the home screen removes repeated headers, footers, logos, brand bars, stamps and watermarks —
+opaque or transparent — from **all pages**, and proves that the body was not touched:
+
+1. pick a PDF (password supported) → 2. full analysis of every page with every analysis tool of the core plus a
+decision engine (content interpreter, DBSCAN clustering of repeats, 20-feature logistic model, AHP-weighted TOPSIS,
+auto / ask / keep bands) → 3. Persian results screen with page coverage, confidence, the top reasons, thumbnails
+and before/after previews → 4. iterative removal (beam search over removal strategies, re-analysis after each pass,
+rollback of anything that changes the body) → 5. report: what was removed on each page, passes, verification of page
+count, file integrity, body text and pixels outside the removed regions; save / share; everything logged.
+
+Also on the command line: `pdf-knife auto-clean in.pdf -o out.pdf [--dry-run] [--report r.md] [--json r.json] …`.
+Algorithm: **[docs/AUTO_ALGORITHM.md](docs/AUTO_ALGORITHM.md)**.
+
 ### Nothing left out
 
-All **27 commands**, all **166 command options** and the global `--password` option are available —
+All **27 commands**, all **166 command options** and the global `--password` option are available (plus the port's own `auto-clean` with 16 options) —
 see **[FEATURES.md](FEATURES.md)** for the full CLI-option → Android-control checklist.
 Completeness is enforced by a test: CI fails if any clap argument of the original is missing from the app.
 
 | Group | Commands |
 |---|---|
-| Smart one-click | `remove-watermark` (all 8 detectors `--annot --text --curve --path --trace --form --image --pattern`, `--opacity-threshold`, `--keyword`, `--dry-run`, `--stream-search`, `--search-resource-streams`, `--res-del`, `--res-skip`, page selection), `sanitize` (all 7 switches), `analyze` |
+| Smart one-click | `auto-clean` (Smart Auto Remove), `remove-watermark` (all 8 detectors `--annot --text --curve --path --trace --form --image --pattern`, `--opacity-threshold`, `--keyword`, `--dry-run`, `--stream-search`, `--search-resource-streams`, `--res-del`, `--res-skip`, page selection), `sanitize` (all 7 switches), `analyze` |
 | Diagnostics | `list-res`, `list-images`, `list-annots`, `font-info`, `doc-info`, `outline`, `obj`, `hex-view`, `text-info`, `inspect`, `page-info` |
 | Surgical tools | `extract`, `import`, `list-ops`, `delete-ops`, `replace` (regex), `patch-op`, `insert-op`, `del-res`, `extract-image`, `set-obj` |
 | Document organization | `merge` (with per-file `--pages`), `page-op` (delete / rotate / keep / reorder), `page-info --set-box/--set-rotate`, `auto-outline` |
@@ -71,9 +86,10 @@ App features:
 ### How it works
 
 ```
-core/            original pdf-knife (vendored, MIT © molin) + lib refactor + 4 bug fixes, see core/UPSTREAM.md
+core/            original pdf-knife (vendored, MIT © molin) + lib refactor + 4 bug fixes (core/UPSTREAM.md)
+                 + src/cmd/auto/: Smart Auto Remove engine (auto-clean)
 android-bridge/  Rust cdylib (JNI): run(args[], logPath) → original clap parser, stdout/stderr captured,
-                 panics caught; tests/: spec coverage, functional audit (151 cases), UI-argv check
+                 panics caught; tests/: spec coverage, functional audit (157 cases), auto-clean engine tests, UI-argv check
 spec/            single source of truth → ToolSpecs.kt, strings (en/fa), FEATURES.md, guide (assets + docs/)
 app/             Kotlin + Jetpack Compose + Material 3; src/test (JVM) + src/androidTest (emulator)
 ```

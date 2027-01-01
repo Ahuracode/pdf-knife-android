@@ -1,12 +1,13 @@
 # PDF Knife — complete guide {#top}
 
-Every one of the 27 commands and every option, with examples and workflows.
+All 27 commands plus Smart Auto Remove and every option, with examples and workflows.
 
 ## Introduction {#intro}
 
-**PDF Knife** is a complete Android port of the [pdf-knife](https://github.com/zeromoul/pdf-knife) command-line tool by molin. The original Rust code runs inside the app, so all 27 commands and all 166 options behave exactly like the desktop tool — offline, nothing is uploaded.
+**PDF Knife** is a complete Android port of the [pdf-knife](https://github.com/zeromoul/pdf-knife) command-line tool by molin. The original Rust code runs inside the app, so all 27 commands and all 166 options behave exactly like the desktop tool (the Android port adds one more: **Smart Auto Remove**, `auto-clean`) — offline, nothing is uploaded.
 
 Main uses:
+- **Smart Auto Remove**: find and remove repeated headers/footers/logos/brand bars and watermarks in a few taps, with a report and verification.
 - **Watermark removal** (eight kinds) with a precise report.
 - **Sanitizing**: remove restrictions, flatten forms, remove actions, signatures, annotations and metadata.
 - **Diagnostics**: page structure, resources, fonts, text, objects and bytes.
@@ -24,6 +25,31 @@ Main uses:
 5. If a file was produced, tap **Save** and choose where to store it, or **Share** / **Use as current PDF** to chain tools.
 
 The **help** button (?) in every tool opens that tool's section of this guide; the **--help** button runs the original command-line help.
+
+## Smart Auto Remove {#smart-auto}
+
+The big **Smart Auto Remove** button on the home screen does everything in a few taps:
+
+1. **Pick a PDF** (enter the password if it has one).
+2. **Full analysis**: every analysis tool of the core runs on all pages (analyze, document info, resources, operators, text, page boxes, outline, annotations, images, fonts) and is logged; then the auto-remove engine finds repeated elements (headers, footers, logos, brand bars, stamps) and watermarks — transparent or opaque.
+3. **Results screen**: candidates grouped by type with page coverage, **confidence**, **top reasons** (feature contributions), text preview, a thumbnail of the element and a **before/after** page preview. Recommended (auto) items are pre-selected; choose “ask” items yourself; “keep” items are hidden (show them with “Show kept items”).
+4. **Iterative removal**: the selection is removed, the output is re-analyzed and anything left is retried with another strategy (up to 5 passes). Any pass that changes body text is rolled back.
+5. **Final report**: what was removed on each page, passes and strategies, verification (page count, file integrity, body text, pixel comparison outside the removed regions); save or share the output. Everything is logged and the Markdown log export contains the full auto-run report.
+
+> Page numbers are kept by default; turn on “Also remove page numbers”. Text that differs per page (such as chapter titles) is never recommended.
+
+## Smart Auto Remove algorithm {#auto-algorithm}
+
+Decisions are not simple fixed rules; a multi-stage engine makes them (full details in `docs/AUTO_ALGORITHM.md`):
+
+1. **Content interpretation and blocks**: each page's content stream is executed with a graphics-state stack; for every operator the real page-space box (also inside Form XObjects), opacity, colour, angle, text and font are computed. The page is split into blocks: q…Q group, BT…ET text, path, Do, inline image, Artifact section. Groups with a large clip (e.g. InDesign `/PlacedPDF`) are body containers; their children are marked “inside the body clip”.
+2. **Unsupervised clustering**: blocks are grouped by a structure hash (operators + resolved resources + strings, no coordinates), then split with **DBSCAN** over position/size (ε = tolerance) so repeats with small drift form one cluster. Varying text in the top/bottom band is clustered by slot (page numbers, running titles).
+3. **Feature vector (20 features)**: page coverage, repeated, position consistency, header/footer band, area share, transparency, rotation, Artifact/Watermark tag, OCG watermark layer, identical stream hash, text pattern (URL, e-mail, @handle, phone, keyword), colour-saturation contrast with the body, font differing from body fonts, draw order (first/last), membership in the body clip, per-page variability, stamp annotation, page number, large opaque area, soft mask.
+4. **Probabilistic model**: logistic score P = σ(b + Σ wᵢ·fᵢ) with log-likelihood-ratio (naive-Bayes-style) weights. The contributions wᵢ·fᵢ are the “reasons” shown.
+5. **Multi-criteria decision**: TOPSIS over 6 criteria (repetition, location, content pattern, style anomaly, distinctness, body safety) with weights from an **AHP** pairwise-comparison matrix (principal eigenvector, consistency ratio < 0.1).
+6. **Confidence and three bands**: confidence = 0.75·P + 0.25·TOPSIS, with a safety veto for varying content, content inside the body clip or large opaque areas. ≥ 0.70 auto-remove, ≥ 0.45 ask, otherwise keep.
+7. **Removal-strategy search**: per candidate the strategies (drop block, strip painting operators, empty the XObject, remove annotation, core stream search, core detectors at three opacity thresholds) are tried by **beam search** and scored by J = evidence removed − 10·body damage − cost. Any state with damage is rolled back.
+8. **Passes and verification**: after each pass the output is re-analyzed; leftovers are retried with untried strategies. Finally: page count, re-reading the file, multiset comparison of body text and body blocks, and in the app a pixel comparison outside the removed regions.
 
 ## Opening and saving files {#files}
 
@@ -113,6 +139,56 @@ Suggested workflow:
 # Command and option reference {#tools}
 
 # Smart one-click {#group-smart}
+
+## Smart Auto Remove — `auto-clean` {#auto-clean}
+
+Analyze every page, find repeated headers/footers/logos/brand bars and watermarks with a scoring engine (clustering + probabilistic model + AHP-TOPSIS) and remove the selected ones in verified passes.
+
+Command-line form of the **Smart Auto Remove** mode (the big button on the home screen). Every page is analyzed, repeated and watermark-like elements are scored by a decision engine (see “Smart Auto Remove algorithm”), the recommended ones are removed, the output is re-analyzed and anything left is retried with another strategy. Finally page count, file integrity and body text are verified.
+
+> This command is an Android-port addition; it does not exist in upstream pdf-knife.
+
+### Options
+
+- **Input PDF** (positional, required): The PDF (all pages are analyzed).
+- **Output PDF** (`--output` / `-o`, default `auto-clean.pdf`): Name of the cleaned PDF; default `<name>_clean.pdf` next to the input. Nothing is written in dry-run mode or when nothing is selected.
+- **Dry run (only list candidates)** (`--dry-run`): Only analyze and list candidates (ids C01, C02 …, confidence and reasons); writes nothing.
+- **Repeat threshold (share of pages, 0–1)** (`--threshold`, default `0.6`): An element is “repeated” when it appears on at least this share of pages (and at least 2). Default 0.6. Lower it if the branding is only on half the pages.
+- **Header/footer band (share of page height)** (`--band`, default `0.12`): Height of the top and bottom band treated as header/footer, as a share of page height. Default 0.12 (12%).
+- **Position tolerance (pt)** (`--tolerance`, default `12`): Maximum drift in points between repeats of one element (DBSCAN ε). Default 12.
+- **Maximum passes** (`--max-passes`, default `5`): Maximum remove → re-analyze passes. Default 5.
+- **Beam width** (`--beam-width`, default `3`): Number of states the beam search over removal strategies keeps. Default 3.
+- **Also remove page numbers** (`--include-page-numbers`): Page numbers (which change per page) are kept by default; with this switch they are recommended for removal too.
+- **Candidates to remove** (`--select`): Which candidates to remove: ids like `C01,C03`, `recommended` (default: the auto band) or `all` (auto + ask). Take ids from a dry run; they can change when settings change.
+- **Candidates never to remove** (`--exclude`): Ids never to remove, even when recommended.
+- **Brand / watermark keywords** (`--keyword`): Brand names or words whose presence in an element's text is evidence for a watermark (one per row). Empty = built-in list (watermark, draft, confidential …).
+- **Auto-remove confidence** (`--auto-threshold`, default `0.7`): Minimum confidence for the auto-remove band. Default 0.70.
+- **“Ask” confidence** (`--ask-threshold`, default `0.45`): Minimum confidence for the ask band (below = keep). Default 0.45.
+- **Markdown report** (`--report`, default `auto-clean-report.md`): Persian/English Markdown report: candidates, confidence and reasons, removals per page, passes and verification.
+- **JSON report** (`--json`, default `auto-clean.json`): Machine-readable JSON report (all features, contributions, boxes, result) — used by the app's result screens.
+- **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+
+### Examples
+
+**Only list candidates**
+
+```
+pdf-knife auto-clean book.pdf --dry-run
+```
+
+**Remove the recommended ones with a report**
+
+```
+pdf-knife auto-clean book.pdf -o clean.pdf --report report.md
+```
+
+**Remove C01 and C03 plus page numbers**
+
+```
+pdf-knife auto-clean book.pdf -o clean.pdf --select C01,C03 --include-page-numbers
+```
+
+Equivalent command line: `pdf-knife auto-clean --help`
 
 ## Remove watermark — `remove-watermark` {#remove-watermark}
 
