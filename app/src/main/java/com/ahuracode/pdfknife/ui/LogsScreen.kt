@@ -74,6 +74,9 @@ import com.ahuracode.pdfknife.log.LogMarkdown
 import com.ahuracode.pdfknife.log.StatusFilter
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material3.LocalTextStyle
+import com.ahuracode.pdfknife.core.BidiText
 
 @Composable
 fun levelColor(l: LogLevel): Color = when (l) {
@@ -297,7 +300,8 @@ fun CodeBox(text: String) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), modifier = Modifier.fillMaxWidth()) {
             SelectionContainer {
-                Text(text, fontFamily = FontFamily.Monospace, fontSize = 12.sp, softWrap = false,
+                Text(BidiText.forDisplay(text), fontFamily = FontFamily.Monospace, fontSize = 12.sp, softWrap = false,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.horizontalScroll(rememberScrollState()).padding(10.dp))
             }
         }

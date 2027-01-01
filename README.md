@@ -13,7 +13,7 @@
 
 PDF Knife is a precise PDF surgery tool: smart watermark removal, sanitizing, structure analysis,
 content-stream editing, page operations and more. This app runs the **original Rust code of
-pdf-knife** on your phone (plus four small, documented bug fixes) and gives every command a native Material 3 form.
+pdf-knife** on your phone (plus small, documented bug fixes) and gives every command a native Material 3 form.
 
 **New in 0.2.0:** a complete built-in **guide** (Persian + English), **advanced logs** with Markdown export,
 and an extensive **[functional audit](AUDIT.md)** — every command run on test PDFs, compared with the upstream binary,
@@ -25,6 +25,21 @@ and exercised on an Android emulator in CI.
   Ported with the author's permission.
 * Android port: **Ahura ([@Ahuracode](https://github.com/Ahuracode))**.
 * PDF engine: [lopdf](https://github.com/J-F-Liu/lopdf).
+
+### New in 0.3.1: Persian text and English reports
+
+* **Persian / Arabic text in the right order.** PDFs (e.g. scanned pages with an OCR text layer) store
+  right-to-left text in visual order, so it used to come out reversed ("یتخرد رادومن" instead of
+  "نمودار درختی"). The core now rebuilds logical order: fragments on the same baseline are merged into one
+  line (right to left), right-to-left runs are reversed while numbers and Latin stay left-to-right, brackets
+  are fixed, Arabic presentation forms are normalized. Applies to `text-info`, `inspect`, `analyze`,
+  `auto-outline` and the text used by Smart Auto Remove.
+* **Unmapped glyphs are reported** (`[unmapped: N glyph(s)]`, shown as U+FFFD) instead of `?`; missing
+  ToUnicode entries are filled from embedded TrueType fonts (cmap/post) and glyph names where possible.
+* **No more Chinese output:** every message and `--help` of the core is English; the app UI stays Persian/English.
+  `auto-outline` now names bookmarks "Page 1" by default.
+* Report views lay out Persian page text right to left inside the left-to-right reports.
+  Details: [CHANGELOG.md](CHANGELOG.md).
 
 ### New in 0.3.0: Smart Auto Remove (حذف خودکار هوشمند)
 
@@ -135,6 +150,12 @@ Android port © 2026 Ahura (Ahuracode).
 **PDF Knife** نسخه کامل اندروید ابزار [pdf-knife](https://github.com/zeromoul/pdf-knife) است؛ یک چاقوی سوئیسی برای جراحی دقیق فایل‌های PDF:
 حذف هوشمند واترمارک، پاک‌سازی و ایمن‌سازی، تحلیل ساختار، ویرایش جریان محتوا، عملیات صفحه و بسیاری قابلیت دیگر.
 این برنامه **کد اصلی Rust ابزار pdf-knife** را (با چهار اصلاح کوچک و مستند) روی گوشی اجرا می‌کند و برای هر فرمان یک فرم بومی Material 3 دارد.
+
+**تازه‌های نسخه 0.3.1:** متن فارسی/عربی PDF دیگر **برعکس** نمایش داده نمی‌شود — قطعه‌های یک سطر به ترتیب درست
+(راست‌به‌چپ) کنار هم قرار می‌گیرند، اعداد و کلمات لاتین چپ‌به‌راست می‌مانند، پرانتزها درست می‌شوند و
+شکل‌های نمایشی عربی به حروف پایه تبدیل می‌شوند (مثلاً «نقشه مفهومی و نمودار درختی» به‌جای «یتخرد رادومن و یموهفم هشقن»).
+نویسه‌هایی که فونت برایشان نگاشت یونیکد ندارد به‌جای «?» با شمارش `[unmapped: N]` گزارش می‌شوند.
+همه پیام‌های هسته (که قبلاً **چینی** بود) اکنون انگلیسی است و رابط برنامه فارسی/انگلیسی می‌ماند. جزئیات: [CHANGELOG.md](CHANGELOG.md).
 
 **تازه‌های نسخه 0.2.0:** **راهنمای کامل فارسی** درون برنامه، **سیستم گزارش (لاگ) پیشرفته** با خروجی Markdown،
 و **[بازبینی کامل](AUDIT.md)** که هر ۲۷ فرمان را روی PDFهای آزمایشی اجرا، با نسخه اصلی مقایسه و روی شبیه‌ساز اندروید آزمایش می‌کند.

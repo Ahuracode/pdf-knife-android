@@ -79,6 +79,12 @@ import com.ahuracode.pdfknife.core.NativeBridge
 import com.ahuracode.pdfknife.core.PdfKnife
 import com.ahuracode.pdfknife.tools.ArgBuilder
 import com.ahuracode.pdfknife.tools.ToolSpecs
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material3.LocalTextStyle
+import com.ahuracode.pdfknife.core.BidiText
 
 /** ACTION_CREATE_DOCUMENT with a per-call MIME type. Input: (suggested name, mime). */
 class CreateDocumentWithMime : ActivityResultContract<Pair<String, String>, Uri?>() {
@@ -304,16 +310,21 @@ fun OutputScreen(vm: AppViewModel, key: String) {
             )
             if (r.truncated) Text(stringResource(R.string.output_truncated), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 12.dp))
             HorizontalDivider()
-            val lines = remember(r) { r.output.lines() }
+            val shown = remember(r) { BidiText.forDisplay(r.output) }
+            val lines = remember(shown) { shown.lines() }
             val hScroll = rememberScrollState()
-            SelectionContainer(Modifier.weight(1f)) {
-                if (wrap) {
-                    LazyColumn(Modifier.fillMaxSize().padding(8.dp)) {
-                        items(lines) { line -> Text(line, fontFamily = FontFamily.Monospace, fontSize = size.sp, lineHeight = (size + 4).sp) }
-                    }
-                } else {
-                    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(hScroll).padding(8.dp)) {
-                        Text(r.output, fontFamily = FontFamily.Monospace, fontSize = size.sp, lineHeight = (size + 4).sp, softWrap = false)
+            val style = LocalTextStyle.current.copy(textDirection = TextDirection.Content)
+            // a left-to-right report; Persian page text in it is isolated and shown right to left
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SelectionContainer(Modifier.weight(1f)) {
+                    if (wrap) {
+                        LazyColumn(Modifier.fillMaxSize().padding(8.dp)) {
+                            items(lines) { line -> Text(line, fontFamily = FontFamily.Monospace, fontSize = size.sp, lineHeight = (size + 4).sp, style = style) }
+                        }
+                    } else {
+                        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(hScroll).padding(8.dp)) {
+                            Text(shown, fontFamily = FontFamily.Monospace, fontSize = size.sp, lineHeight = (size + 4).sp, softWrap = false, style = style)
+                        }
                     }
                 }
             }

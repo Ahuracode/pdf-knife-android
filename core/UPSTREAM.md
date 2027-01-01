@@ -29,6 +29,15 @@ remaining 24 differ only because of these fixes).
 | F3 | `sanitize` in its default "everything" mode removed `/Annots` **before** flattening forms, so flattening found no widgets and filled-in form values were lost. | Flatten/remove forms first, then remove annotations. | document.rs |
 | F4 | `patch-op`/`insert-op` on an object or Form XObject replaced the stream bytes without updating `/Length`; when the new content was not re-compressed on save the output object was corrupt (read back as a plain dictionary). | `Stream::set_plain_content()` (updates `/Length`). | content.rs |
 
+## Port fixes in 0.3.1
+
+| # | Change | Files |
+|---|---|---|
+| F5 | All user-visible output (messages, reports, `--help`) is English instead of Chinese. `auto-outline --title-prefix` defaults to `Page` and titles are `<prefix> N` (the old `第` prefix still gives `第 N 页`). Detection keyword lists keep their Chinese entries and gain Persian ones. Code comments were left as in upstream. | cli.rs, util.rs, all cmd files |
+| F6 | Text extraction gives logical reading order for right-to-left scripts (visual-order glyph runs reversed, numbers/Latin kept LTR, brackets fixed, Arabic presentation forms normalized), merges fragments of one line, tracks text/CTM matrices and glyph widths, and reports glyphs without a Unicode mapping (U+FFFD + count) using embedded TrueType cmap/post and `/Differences` glyph names as fallbacks. | new `src/text_order/`, new `cmd/fontmap.rs`, text.rs, analyze.rs, document.rs, auto/interp.rs (via `decode_bytes_with_cmap`) |
+
+Because of F5 the functional parity check compares exit status and produced files only.
+
 Known upstream behaviours that were **not** changed (documented in the in-app guide): `remove-watermark` does not look
 inside a `q…Q` block that spans more than 200 operators; `list-res --query` matches resource names only;
 `outline --depth` counts from 0; `del-res` only works when `/Resources` is a direct dictionary of the page;

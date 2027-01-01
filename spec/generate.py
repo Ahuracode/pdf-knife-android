@@ -192,7 +192,7 @@ def write_features():
     w("Every command and option is also explained in the in-app **Guide** (Persian + English) — "
       "[docs/GUIDE_FA.md](docs/GUIDE_FA.md) · [docs/GUIDE_EN.md](docs/GUIDE_EN.md) — and verified to work by the "
       "functional audit in [AUDIT.md](AUDIT.md).\n")
-    w("## App features beyond the CLI (0.3.0)\n")
+    w("## App features beyond the CLI (0.3.1)\n")
     w("| Feature | Details | Status |\n|---|---|---|")
     w("| Smart Auto Remove / حذف خودکار هوشمند | Prominent home-screen mode: pick a PDF (password supported) → full analysis of all pages with every core "
       "analysis tool (analyze, doc-info, list-res, list-ops, text-info, page-info, outline, list-annots, list-images, font-info) + the `auto-clean` decision "

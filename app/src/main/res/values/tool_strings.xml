@@ -47,7 +47,7 @@
     <string name="arg_remove_watermark_opacity_threshold" formatted="false">Opacity threshold (0.0–1.0)</string>
     <string name="arg_remove_watermark_opacity_threshold_help" formatted="false">Layers below this opacity count as watermark. Default 0.8; lower = more conservative</string>
     <string name="arg_remove_watermark_keyword" formatted="false">Watermark keywords</string>
-    <string name="arg_remove_watermark_keyword_help" formatted="false">One per row. Empty = built-in list (watermark, draft, confidential, 水印, 机密 …)</string>
+    <string name="arg_remove_watermark_keyword_help" formatted="false">One per row. Empty = built-in list (watermark, draft, confidential, واترمارک and Chinese equivalents …)</string>
     <string name="arg_remove_watermark_dry_run" formatted="false">Dry run (only report, don\'t write)</string>
     <string name="arg_remove_watermark_stream_search" formatted="false">Content-stream search patterns (| separated)</string>
     <string name="arg_remove_watermark_stream_search_help" formatted="false">Hex bytes \"226409A0\", 0x-literal \"0x40BA…\" or operator pattern \"/Image5 Do\", \"/KSPX* Do\" (* ? wildcards)</string>
@@ -273,7 +273,7 @@
     <string name="arg_auto_outline_input" formatted="false">Input PDF</string>
     <string name="arg_auto_outline_output" formatted="false">Output PDF file name</string>
     <string name="arg_auto_outline_title_prefix" formatted="false">Title prefix</string>
-    <string name="arg_auto_outline_title_prefix_help" formatted="false">Default \"第\" → \"第 1 页\"; e.g. use \"Page\"</string>
+    <string name="arg_auto_outline_title_prefix_help" formatted="false">Default \"Page\" → \"Page 1\"; e.g. use \"Chapter\"</string>
     <string name="arg_auto_outline_detect_headings" formatted="false">Detect page headings as titles</string>
     <string name="arg_auto_outline_hierarchical" formatted="false">Hierarchical (chapter/section numbering)</string>
     <string name="arg_auto_outline_preview_headings" formatted="false">Preview headings only (no output)</string>

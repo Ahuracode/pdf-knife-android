@@ -153,9 +153,9 @@ tool("remove-watermark",
          "trace": o("لایه‌های «رد» یا لکه: بلوک‌هایی که فقط وضعیت گرافیکی بسیار کم‌رنگ (شفافیت زیر ۰٫۳) و جابه‌جایی مختصات دارند و چیزی رسم نمی‌کنند.",
                     "“Trace” layers: blocks that only set a very-low-opacity graphics state (below 0.3) and a transform, painting nothing."),
          "form": o("فیلدهای فرم AcroForm (و ویجت آن‌ها روی صفحه) که نام یا راهنمای فیلدشان یکی از کلیدواژه‌ها را دارد. اگر کلیدواژه‌ای ندهید، فهرست داخلی "
-                   "(watermark، 水印، draft، 草稿، confidential، 机密 …) استفاده می‌شود. این مورد در کل سند اعمال می‌شود.",
+                   "(watermark، draft، confidential، واترمارک و معادل‌های چینی آن‌ها …) استفاده می‌شود. این مورد در کل سند اعمال می‌شود.",
                    "AcroForm fields (and their widgets) whose name or tooltip contains a keyword. Without keywords the built-in list "
-                   "(watermark, 水印, draft, 草稿, confidential, 机密 …) is used. Applies to the whole document."),
+                   "(watermark, draft, confidential, واترمارک and their Chinese equivalents …) is used. Applies to the whole document."),
          "image": o("تصاویری که کانال آلفا (SMask) یا ImageMask دارند و در یک بلوک q…Q با Do کشیده شده‌اند — رایج‌ترین شکل لوگو/مهر نیمه‌شفاف. تصاویر عادی (بدون شفافیت) حفظ می‌شوند.",
                     "Images with an alpha channel (SMask) or ImageMask drawn with Do inside a q…Q block — the usual semi-transparent logo/seal. Ordinary images are kept."),
          "pattern": o("Form XObjectهایی که نشانه واترمارک دارند: نشانگر PieceInfo/Private /Watermark (واترمارک‌های Acrobat)، لایه اختیاری (OCG) با نام Watermark، "
@@ -170,8 +170,8 @@ tool("remove-watermark",
                       "اگر خالی بماند: حاشیه‌نویسی‌ها فقط با قواعد نوع بررسی می‌شوند و فرم‌ها از فهرست داخلی استفاده می‌کنند.",
                       "One keyword per row (case-insensitive). Compared with annotation contents/title and form field names. If empty, annotations are "
                       "judged by type rules only and forms use the built-in list."),
-         "dry_run": o("فقط گزارش می‌دهد چه چیزهایی حذف **خواهد شد** (با برچسب «[预览]») و هیچ فایلی نمی‌نویسد. همیشه اول این را امتحان کنید.",
-                      "Only reports what **would** be removed (lines tagged “[预览]”) and writes no file. Always try this first."),
+         "dry_run": o("فقط گزارش می‌دهد چه چیزهایی حذف **خواهد شد** (با برچسب «[preview]») و هیچ فایلی نمی‌نویسد. همیشه اول این را امتحان کنید.",
+                      "Only reports what **would** be removed (lines tagged “[preview]”) and writes no file. Always try this first."),
          "stream_search": o("حذف دستی: بلوک q…Q یا BT…ET که شامل الگو باشد پاک می‌شود. چند الگو را با `|` جدا کنید. سه قالب: "
                             "(۱) بایت‌های هگز متن مثل `226409A0` (بایت‌های رشته Tj/TJ)، (۲) همان با پیشوند `0x`، "
                             "(۳) الگوی عملگر مثل `/Image5 Do` یا `/KSPX* Do` با * و ? به‌عنوان wildcard. "
@@ -307,7 +307,7 @@ tool("delete-ops", fa_intro="عملگرهای یک بازه شماره را حذ
      en_warn=SURGICAL_WARN_EN + " Deleting half of a pair (BT without ET, q without Q) breaks the page.",
      opts={"range": o("شماره شروع و پایان (هر دو شامل)، مثل `10` و `20`.", "Start and end index (inclusive), e.g. `10` and `20`."),
            "skip": o("شماره‌هایی داخل بازه که نباید حذف شوند؛ هر ردیف یکی.", "Indices inside the range to keep, one per row.")})
-tool("replace", fa_intro="رشته‌ای را در متن‌های Tj/TJ صفحه جستجو و جایگزین می‌کند. اگر چیزی پیدا نشود، فایل خروجی ساخته نمی‌شود (پیام «未找到»).",
+tool("replace", fa_intro="رشته‌ای را در متن‌های Tj/TJ صفحه جستجو و جایگزین می‌کند. اگر چیزی پیدا نشود، فایل خروجی ساخته نمی‌شود (پیام «No matching text found»).",
      en_intro="Searches and replaces inside the page's Tj/TJ strings. If nothing matches, no output file is written.",
      fa_warn="فقط متنی که با رمزگذاری ساده (ASCII/UTF-8) ذخیره شده پیدا می‌شود؛ متن فونت‌های زیرمجموعه/CID معمولاً قابل جستجو نیست.",
      en_warn="Only text stored in a simple (ASCII/UTF-8) encoding matches; subset/CID fonts usually do not.",
@@ -373,16 +373,16 @@ tool("page-op", fa_intro=("حذف، چرخش، نگه‌داشتن یا بازچ
      fa_examples=[("وارونه‌کردن ترتیب یک سند ۳ صفحه‌ای", "در «ترتیب جدید» ردیف‌های `3`، `2`، `1`.")],
      en_examples=[("Reverse a 3-page document", "Reorder rows `3`, `2`, `1`.")])
 tool("auto-outline",
-     fa_intro=("برای PDF بدون فهرست، نشانک می‌سازد. حالت ساده: یک نشانک برای هر صفحه («第 1 页» یا با پیشوند دلخواه). "
+     fa_intro=("برای PDF بدون فهرست، نشانک می‌سازد. حالت ساده: یک نشانک برای هر صفحه («Page 1» یا با پیشوند دلخواه). "
                "با «تشخیص عنوان‌ها» ابتدا صفحه فهرست مطالب (اگر باشد) خوانده می‌شود و در غیر این صورت درشت‌ترین خطوط هر صفحه عنوان در نظر گرفته می‌شوند. "
                "خطوط بالای صفحه (y > 740) که کوتاه‌اند به‌عنوان سرصفحه کنار گذاشته می‌شوند."),
      en_intro=("Creates bookmarks for a PDF without an outline. Simple mode: one bookmark per page. With Detect headings a table-of-contents page is "
                "read first if present, otherwise the largest lines of each page become titles. Short lines near the top (y > 740) are treated as running headers."),
-     opts={"title_prefix": o("پیشوند عنوان در حالت یک-نشانک-برای-هر-صفحه. پیش‌فرض «第» (→ «第 1 页»)؛ مثلاً «صفحه» یا `Page` بنویسید.",
-                             "Title prefix in one-bookmark-per-page mode. Default “第” (→ “第 1 页”); e.g. use `Page`."),
+     opts={"title_prefix": o("پیشوند عنوان در حالت یک-نشانک-برای-هر-صفحه. پیش‌فرض «Page» (→ «Page 1»)؛ مثلاً «صفحه» بنویسید (→ «صفحه 1»).",
+                             "Title prefix in one-bookmark-per-page mode. Default “Page” (→ “Page 1”); e.g. use `Chapter` or `صفحه`."),
            "detect_headings": o("عنوان‌های واقعی را از متن صفحات تشخیص بده.", "Detect real headings from the page text."),
-           "hierarchical": o("سطح هر عنوان (فصل/بخش/زیربخش) را از شماره‌گذاری (مثل «Chapter 1»، «1.1»، «第一章») یا اندازه قلم تعیین کن تا درخت چندسطحی ساخته شود.",
-                             "Derive the level (chapter/section/subsection) from numbering (“Chapter 1”, “1.1”, “第一章”) or font size to build a tree."),
+           "hierarchical": o("سطح هر عنوان (فصل/بخش/زیربخش) را از شماره‌گذاری (مثل «Chapter 1»، «1.1»، «فصل ۱») یا اندازه قلم تعیین کن تا درخت چندسطحی ساخته شود.",
+                             "Derive the level (chapter/section/subsection) from numbering (“Chapter 1”, “1.1”, “Section 2”) or font size to build a tree."),
            "preview_headings": o("فقط عنوان‌ها و سطح‌ها را نمایش بده و فایلی ننویس (همراه «تشخیص عنوان‌ها»).", "Only print the detected titles and levels, write nothing (with Detect headings)."),
            "min_font_size": o("حداقل اندازه قلم برای عنوان بودن (پیش‌فرض ۱۶). اگر عنوانی پیدا نشد کمترش کنید.", "Minimum font size of a heading (default 16). Lower it if nothing is found."),
            "max_per_page": o("حداکثر تعداد عنوان از هر صفحه (پیش‌فرض ۱).", "Maximum headings taken per page (default 1)."),
@@ -506,45 +506,45 @@ The **help** button (?) in every tool opens that tool's section of this guide; t
 - Files with only an owner password (restrictions) usually open without a password.
 - Passwords are always masked as •••• in logs and Markdown exports and are never stored."""),
     ("wm-workflow", "سناریو: حذف واترمارک (تحلیل ← حذف ← بررسی)", "Workflow: removing a watermark (analyze → remove → verify)",
-     """1. **تحلیل**: «تحلیل ساختار» را روی صفحه‌ای که واترمارک دارد اجرا کنید. به بخش سرنخ‌های واترمارک (水印) نگاه کنید. «فهرست حاشیه‌نویسی‌ها» و «فهرست تصاویر» هم کمک می‌کنند.
-2. **پیش‌نمایش**: «حذف واترمارک» را با **پیش‌نمایش** روشن اجرا کنید. هر خط `[预览]` یک مورد پیدا شده است، با نوع (مثلاً 文本水印 = متنی) و شماره عملگرها.
+     """1. **تحلیل**: «تحلیل ساختار» را روی صفحه‌ای که واترمارک دارد اجرا کنید. به بخش سرنخ‌های واترمارک (Possible watermarks detected) نگاه کنید. «فهرست حاشیه‌نویسی‌ها» و «فهرست تصاویر» هم کمک می‌کنند.
+2. **پیش‌نمایش**: «حذف واترمارک» را با **پیش‌نمایش** روشن اجرا کنید. هر خط `[preview]` یک مورد پیدا شده است، با نوع (مثلاً `[text watermark]` = متنی) و شماره عملگرها.
 3. **حذف**: پیش‌نمایش را خاموش کنید. اگر موارد اشتباهی پیدا شده بود، فقط کلیدهای نوع درست را روشن کنید یا «آستانه شفافیت» را کم کنید. برای کل سند «همه صفحات» را روشن کنید. اجرا کنید.
-4. **بررسی**: «استفاده به‌عنوان PDF فعلی» را بزنید و دوباره «تحلیل ساختار» یا پیش‌نمایش حذف واترمارک را اجرا کنید — باید «未检测到任何水印» (هیچ واترمارکی یافت نشد) ببینید. فایل را با یک نمایشگر PDF هم باز کنید.
+4. **بررسی**: «استفاده به‌عنوان PDF فعلی» را بزنید و دوباره «تحلیل ساختار» یا پیش‌نمایش حذف واترمارک را اجرا کنید — باید «no watermarks detected» (هیچ واترمارکی یافت نشد) ببینید. فایل را با یک نمایشگر PDF هم باز کنید.
 5. اگر هنوز چیزی مانده، با «نمای هگز»/«فهرست عملگرها» آن را پیدا کنید و از **جستجو در جریان محتوا** یا **حذف منابع تصویری** استفاده کنید.""",
-     """1. **Analyze**: run Analyze structure on a watermarked page and look at the watermark (水印) hints. List annotations and List images help too.
-2. **Preview**: run Remove watermark with **Dry run** on. Each `[预览]` line is a finding, with its type (e.g. 文本水印 = text) and operator indices.
+     """1. **Analyze**: run Analyze structure on a watermarked page and look at the “Possible watermarks detected” hints. List annotations and List images help too.
+2. **Preview**: run Remove watermark with **Dry run** on. Each `[preview]` line is a finding, with its type (e.g. `[text watermark]`) and operator indices.
 3. **Remove**: turn Dry run off. If something wrong was found, enable only the right type switches or lower the opacity threshold. Turn on All pages for the whole document. Run.
-4. **Verify**: tap “Use as current PDF” and run Analyze or a dry run again — you should see “未检测到任何水印” (no watermark found). Also open the file in a PDF viewer.
+4. **Verify**: tap “Use as current PDF” and run Analyze or a dry run again — you should see “no watermarks detected”. Also open the file in a PDF viewer.
 5. If something remains, locate it with Hex view / List operators and use **Content-stream search** or **image resource index** removal."""),
     ("wm-types", "انواع هشت‌گانه واترمارک", "The eight watermark types",
-     """- **۱. حاشیه‌نویسی** (`--annot`، 注释水印): واترمارک به‌صورت حاشیه‌نویسی Watermark/Stamp/مهر روی صفحه. با «حذف حاشیه‌نویسی» در اکثر نمایشگرها جابه‌جاشدنی است.
-- **۲. متنی** (`--text`، 文本水印): متن مورب یا کم‌رنگ مثل «CONFIDENTIAL» که داخل محتوای صفحه رسم شده؛ یا متن نامرئی (Tr 7).
-- **۳. منحنی** (`--curve`، 曲线水印): نقش تزئینی/گیوشه از منحنی‌های بزیه.
-- **۴. مسیر** (`--path`، 路径水印): مستطیل یا شکل کم‌رنگ (نوار، کادر رنگی نیمه‌شفاف).
-- **۵. رد** (`--trace`، 痕迹水印): لایه‌های بسیار کم‌رنگ (شفافیت زیر ۰٫۳) بدون شکل قابل‌رؤیت.
-- **۶. فرم** (`--form`، 表单水印): فیلد فرم با نام واترمارکی که متن واترمارک را نشان می‌دهد.
-- **۷. تصویری** (`--image`، 图片水印): لوگو یا مهر تصویری نیمه‌شفاف (دارای SMask/ImageMask).
-- **۸. الگو** (`--pattern`، 图案水印): واترمارک ساخته‌شده با Form XObject — مثلاً واترمارک‌هایی که Acrobat یا چاپگرهای مجازی اضافه می‌کنند.
+     """- **۱. حاشیه‌نویسی** (`--annot`): واترمارک به‌صورت حاشیه‌نویسی Watermark/Stamp/مهر روی صفحه. با «حذف حاشیه‌نویسی» در اکثر نمایشگرها جابه‌جاشدنی است.
+- **۲. متنی** (`--text`): متن مورب یا کم‌رنگ مثل «CONFIDENTIAL» که داخل محتوای صفحه رسم شده؛ یا متن نامرئی (Tr 7).
+- **۳. منحنی** (`--curve`): نقش تزئینی/گیوشه از منحنی‌های بزیه.
+- **۴. مسیر** (`--path`): مستطیل یا شکل کم‌رنگ (نوار، کادر رنگی نیمه‌شفاف).
+- **۵. رد** (`--trace`): لایه‌های بسیار کم‌رنگ (شفافیت زیر ۰٫۳) بدون شکل قابل‌رؤیت.
+- **۶. فرم** (`--form`): فیلد فرم با نام واترمارکی که متن واترمارک را نشان می‌دهد.
+- **۷. تصویری** (`--image`): لوگو یا مهر تصویری نیمه‌شفاف (دارای SMask/ImageMask).
+- **۸. الگو** (`--pattern`): واترمارک ساخته‌شده با Form XObject — مثلاً واترمارک‌هایی که Acrobat یا چاپگرهای مجازی اضافه می‌کنند.
 
 همچنین هر محتوایی که با برچسب استاندارد `/Artifact <</Subtype /Watermark>>` علامت خورده باشد، هنگام اجرای هر آشکارساز محتوایی حذف می‌شود.""",
-     """- **1. Annotation** (`--annot`, 注释水印): a Watermark/Stamp/seal annotation on the page.
-- **2. Text** (`--text`, 文本水印): diagonal or faint text like “CONFIDENTIAL” drawn in the page content, or invisible text (Tr 7).
-- **3. Curve** (`--curve`, 曲线水印): decorative guilloche-like Bézier patterns.
-- **4. Path** (`--path`, 路径水印): faint rectangles or shapes (bands, translucent boxes).
-- **5. Trace** (`--trace`, 痕迹水印): very faint layers (opacity below 0.3) with nothing visible.
-- **6. Form** (`--form`, 表单水印): a form field with a watermark-like name showing the watermark text.
-- **7. Image** (`--image`, 图片水印): a semi-transparent logo or seal image (SMask/ImageMask).
-- **8. Pattern** (`--pattern`, 图案水印): a watermark made with a Form XObject — e.g. those added by Acrobat or virtual printers.
+     """- **1. Annotation** (`--annot`): a Watermark/Stamp/seal annotation on the page.
+- **2. Text** (`--text`): diagonal or faint text like “CONFIDENTIAL” drawn in the page content, or invisible text (Tr 7).
+- **3. Curve** (`--curve`): decorative guilloche-like Bézier patterns.
+- **4. Path** (`--path`): faint rectangles or shapes (bands, translucent boxes).
+- **5. Trace** (`--trace`): very faint layers (opacity below 0.3) with nothing visible.
+- **6. Form** (`--form`): a form field with a watermark-like name showing the watermark text.
+- **7. Image** (`--image`): a semi-transparent logo or seal image (SMask/ImageMask).
+- **8. Pattern** (`--pattern`): a watermark made with a Form XObject — e.g. those added by Acrobat or virtual printers.
 
 Content tagged with the standard `/Artifact <</Subtype /Watermark>>` marker is removed whenever a content detector runs."""),
     ("wm-tuning", "آستانه شفافیت، کلیدواژه‌ها و پیش‌نمایش", "Opacity threshold, keywords and dry run",
      """- **آستانه شفافیت** (پیش‌فرض ۰٫۸): فقط لایه‌هایی که از این عدد شفاف‌ترند «کم‌رنگ» حساب می‌شوند. اگر محتوای عادی (مثلاً یک تصویر نیمه‌شفاف مفید) هم حذف شد، آن را کم کنید (۰٫۵ یا ۰٫۳). اگر واترمارک کم‌رنگی پیدا نشد، تا ۰٫۹–۱٫۰ زیاد کنید.
 - **کلیدواژه‌ها**: برای حاشیه‌نویسی‌ها و فرم‌ها مهم‌اند (نه برای متن داخل محتوا). مثال: `CONFIDENTIAL`، `DRAFT`، «محرمانه»، «پیش‌نویس». مقایسه به حروف بزرگ/کوچک حساس نیست.
-- **پیش‌نمایش (dry-run)**: هیچ فایلی نمی‌سازد؛ گزارش را با `[预览]` نشان می‌دهد. بی‌خطرترین راه برای آزمودن تنظیمات.
+- **پیش‌نمایش (dry-run)**: هیچ فایلی نمی‌سازد؛ گزارش را با `[preview]` نشان می‌دهد. بی‌خطرترین راه برای آزمودن تنظیمات.
 - **محدودیت**: آشکارسازهای محتوایی فقط بلوک‌های q…Q با حداکثر ۲۰۰ عملگر را بررسی می‌کنند (تا کل صفحه به اشتباه واترمارک تشخیص داده نشود). واترمارکی که داخل یک بلوک بزرگ‌تر کشیده شده باشد را با «جستجو در جریان محتوا» حذف کنید.""",
      """- **Opacity threshold** (default 0.8): only layers more transparent than this count as faint. Lower it (0.5 or 0.3) if useful content got removed; raise it to 0.9–1.0 if a faint watermark is missed.
 - **Keywords** matter for annotations and form fields (not for text inside the content stream). Comparison is case-insensitive.
-- **Dry run** writes no file and tags findings with `[预览]` — the safe way to try settings.
+- **Dry run** writes no file and tags findings with `[preview]` — the safe way to try settings.
 - **Limit**: content detectors only judge q…Q blocks of at most 200 operators (so a whole page is never mistaken for a watermark). Remove a watermark drawn inside a bigger block with Content-stream search."""),
     ("stream-search", "جستجو در جریان محتوا (stream-search)", "Content-stream search",
      """وقتی آشکارسازها چیزی پیدا نمی‌کنند، می‌توانید دقیقاً بگویید چه چیزی حذف شود. بلوکی که الگو را در بر دارد (q…Q، یا اگر نبود BT…ET) کامل حذف می‌شود.
@@ -647,9 +647,9 @@ Suggested workflow:
     ("faq", "پرسش‌های متداول و رفع اشکال", "FAQ and troubleshooting",
      """**اجرا موفق بود ولی فایلی برای ذخیره نیست.** — در «پیش‌نمایش» یا «فقط پیش‌نمایش عنوان‌ها» فایلی ساخته نمی‌شود. «جایگزینی» اگر چیزی پیدا نکند فایل نمی‌سازد. گزارش را بخوانید.
 
-**«页码 N 超出范围»** — شماره صفحه بزرگ‌تر از تعداد صفحات است.
+**«page N is out of range»** — شماره صفحه بزرگ‌تر از تعداد صفحات است.
 
-**«--all-pages 与 --pages 不能同时使用»** — «محدوده صفحات» و «همه صفحات» را با هم پر نکنید.
+**«--all-pages and --pages cannot be used together»** — «محدوده صفحات» و «همه صفحات» را با هم پر نکنید.
 
 **خطای گذرواژه / «decryption»** — گذرواژه را در «گذرواژه سند» وارد کنید.
 
@@ -657,18 +657,18 @@ Suggested workflow:
 
 **محتوای عادی هم حذف شد.** — فقط کلیدهای نوع لازم را روشن کنید و آستانه را پایین بیاورید (مثلاً ۰٫۵).
 
-**«未检测到可用标题»** در ساخت نشانک — «حداقل اندازه قلم عنوان» را کم کنید یا «بازگشت به یک نشانک برای هر صفحه» را روشن کنید.
+**«no usable headings detected»** در ساخت نشانک — «حداقل اندازه قلم عنوان» را کم کنید یا «بازگشت به یک نشانک برای هر صفحه» را روشن کنید.
 
-**«该文档已经有目录»** — سند از قبل فهرست دارد؛ «بازنویسی اجباری» را روشن کنید.
+**«the document already has an outline»** — سند از قبل فهرست دارد؛ «بازنویسی اجباری» را روشن کنید.
 
 **کد خروج ۱۰۱ (panic)** — هسته روی این فایل به خطای داخلی خورد؛ برنامه سالم می‌ماند. «گزارش مفصل» را روشن کنید، دوباره اجرا کنید و گزارش Markdown را برای توسعه‌دهنده بفرستید.
 
-**اصطلاحات رایج گزارش‌ها**: 已删 = حذف شد · 预览 = پیش‌نمایش · 水印 = واترمارک · 第N页 = صفحه N · 注释 = حاشیه‌نویسی · 文本 = متن · 图片 = تصویر · 表单 = فرم · 字段 = فیلد · 完成 = انجام شد · 未找到 = پیدا نشد · 错误 = خطا · 页面 = صفحه · 资源 = منبع · 字体 = فونت · 加密 = رمزگذاری.""",
+**گزارش‌ها** از نسخه 0.3.1 به انگلیسی‌اند (قبلاً چینی). متن فارسی PDF به ترتیب درست (راست‌به‌چپ) نمایش داده می‌شود؛ نویسه‌هایی که فونت برایشان نگاشت یونیکد ندارد به‌صورت � و با شمارش «[unmapped: N]» گزارش می‌شوند.""",
      """**The run succeeded but there is no file to save.** — Dry run / Preview headings write nothing; Replace writes nothing when there is no match. Read the report.
 
-**“页码 N 超出范围”** — page number beyond the page count.
+**“page N is out of range”** — page number beyond the page count.
 
-**“--all-pages 与 --pages 不能同时使用”** — don't fill Page range and All pages together.
+**“--all-pages and --pages cannot be used together”** — don't fill Page range and All pages together.
 
 **Password / decryption error** — enter it in Document password.
 
@@ -676,13 +676,13 @@ Suggested workflow:
 
 **Normal content was removed.** — enable only the needed type switches and lower the threshold (e.g. 0.5).
 
-**“未检测到可用标题”** in Auto outline — lower the minimum heading font size or enable fallback to pages.
+**“no usable headings detected”** in Auto outline — lower the minimum heading font size or enable fallback to pages.
 
-**“该文档已经有目录”** — the document already has an outline; enable Force.
+**“the document already has an outline”** — the document already has an outline; enable Force.
 
 **Exit code 101 (panic)** — the core hit an internal error on this file; the app keeps working. Enable verbose logging, run again and send the Markdown log export.
 
-**Common report terms**: 已删 = removed · 预览 = preview · 水印 = watermark · 第N页 = page N · 注释 = annotation · 文本 = text · 图片 = image · 表单 = form · 字段 = field · 完成 = done · 未找到 = not found · 错误 = error · 页面 = page · 资源 = resource · 字体 = font · 加密 = encryption."""),
+**Reports** are in English since 0.3.1 (Chinese before). Persian/Arabic PDF text is shown in logical (right-to-left) order; glyphs the font gives no Unicode mapping for are shown as � and counted as “[unmapped: N]”."""),
     ("license", "درباره و مجوز", "About and license",
      """- نسخه اصلی: pdf-knife اثر **molin** — https://github.com/zeromoul/pdf-knife — مجوز MIT.
 - نسخه اندروید: Ahuracode — https://github.com/Ahuracode/pdf-knife-android — مجوز MIT.

@@ -113,12 +113,12 @@ class AppUiTest {
     }
 
     private fun pageCount(f: File): Int =
-        Regex("总页数\\s*:\\s*(\\d+)").find(core("doc-info", f.absolutePath))!!.groupValues[1].toInt()
+        Regex("Pages\\s*:\\s*(\\d+)").find(core("doc-info", f.absolutePath))!!.groupValues[1].toInt()
 
     @Test
     fun nativeLibraryLoadsAndCoreVersion() {
         assertNull(NativeBridge.loadError)
-        assertEquals("0.3.0", PdfKnife.coreVersion())
+        assertEquals("0.3.1", PdfKnife.coreVersion())
         rule.onNodeWithTag("home-subtitle").assertExists()
     }
 

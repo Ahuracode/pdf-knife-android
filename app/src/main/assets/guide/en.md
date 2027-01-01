@@ -76,22 +76,22 @@ Decisions are not simple fixed rules; a multi-stage engine makes them (full deta
 
 ## Workflow: removing a watermark (analyze → remove → verify) {#wm-workflow}
 
-1. **Analyze**: run Analyze structure on a watermarked page and look at the watermark (水印) hints. List annotations and List images help too.
-2. **Preview**: run Remove watermark with **Dry run** on. Each `[预览]` line is a finding, with its type (e.g. 文本水印 = text) and operator indices.
+1. **Analyze**: run Analyze structure on a watermarked page and look at the “Possible watermarks detected” hints. List annotations and List images help too.
+2. **Preview**: run Remove watermark with **Dry run** on. Each `[preview]` line is a finding, with its type (e.g. `[text watermark]`) and operator indices.
 3. **Remove**: turn Dry run off. If something wrong was found, enable only the right type switches or lower the opacity threshold. Turn on All pages for the whole document. Run.
-4. **Verify**: tap “Use as current PDF” and run Analyze or a dry run again — you should see “未检测到任何水印” (no watermark found). Also open the file in a PDF viewer.
+4. **Verify**: tap “Use as current PDF” and run Analyze or a dry run again — you should see “no watermarks detected”. Also open the file in a PDF viewer.
 5. If something remains, locate it with Hex view / List operators and use **Content-stream search** or **image resource index** removal.
 
 ## The eight watermark types {#wm-types}
 
-- **1. Annotation** (`--annot`, 注释水印): a Watermark/Stamp/seal annotation on the page.
-- **2. Text** (`--text`, 文本水印): diagonal or faint text like “CONFIDENTIAL” drawn in the page content, or invisible text (Tr 7).
-- **3. Curve** (`--curve`, 曲线水印): decorative guilloche-like Bézier patterns.
-- **4. Path** (`--path`, 路径水印): faint rectangles or shapes (bands, translucent boxes).
-- **5. Trace** (`--trace`, 痕迹水印): very faint layers (opacity below 0.3) with nothing visible.
-- **6. Form** (`--form`, 表单水印): a form field with a watermark-like name showing the watermark text.
-- **7. Image** (`--image`, 图片水印): a semi-transparent logo or seal image (SMask/ImageMask).
-- **8. Pattern** (`--pattern`, 图案水印): a watermark made with a Form XObject — e.g. those added by Acrobat or virtual printers.
+- **1. Annotation** (`--annot`): a Watermark/Stamp/seal annotation on the page.
+- **2. Text** (`--text`): diagonal or faint text like “CONFIDENTIAL” drawn in the page content, or invisible text (Tr 7).
+- **3. Curve** (`--curve`): decorative guilloche-like Bézier patterns.
+- **4. Path** (`--path`): faint rectangles or shapes (bands, translucent boxes).
+- **5. Trace** (`--trace`): very faint layers (opacity below 0.3) with nothing visible.
+- **6. Form** (`--form`): a form field with a watermark-like name showing the watermark text.
+- **7. Image** (`--image`): a semi-transparent logo or seal image (SMask/ImageMask).
+- **8. Pattern** (`--pattern`): a watermark made with a Form XObject — e.g. those added by Acrobat or virtual printers.
 
 Content tagged with the standard `/Artifact <</Subtype /Watermark>>` marker is removed whenever a content detector runs.
 
@@ -99,7 +99,7 @@ Content tagged with the standard `/Artifact <</Subtype /Watermark>>` marker is r
 
 - **Opacity threshold** (default 0.8): only layers more transparent than this count as faint. Lower it (0.5 or 0.3) if useful content got removed; raise it to 0.9–1.0 if a faint watermark is missed.
 - **Keywords** matter for annotations and form fields (not for text inside the content stream). Comparison is case-insensitive.
-- **Dry run** writes no file and tags findings with `[预览]` — the safe way to try settings.
+- **Dry run** writes no file and tags findings with `[preview]` — the safe way to try settings.
 - **Limit**: content detectors only judge q…Q blocks of at most 200 operators (so a whole page is never mistaken for a watermark). Remove a watermark drawn inside a bigger block with Content-stream search.
 
 ## Content-stream search {#stream-search}
@@ -212,12 +212,12 @@ By default only **page 1** is processed; turn on All pages for the whole documen
 - **Curve watermarks (Bézier c/v/y patterns)** (`--curve`): Decorative patterns made of Bézier curves (c/v/y) that are filled or stroked, when low-opacity or with at least 8 curve segments.
 - **Path watermarks (low-opacity re/m/l fills)** (`--path`): Filled/stroked rectangles and polygons (re/m/l) without curves or text, drawn below the opacity threshold.
 - **Trace watermarks (very-low-opacity ExtGState layers)** (`--trace`): “Trace” layers: blocks that only set a very-low-opacity graphics state (below 0.3) and a transform, painting nothing.
-- **Form watermarks (AcroForm widgets with keyword names)** (`--form`): AcroForm fields (and their widgets) whose name or tooltip contains a keyword. Without keywords the built-in list (watermark, 水印, draft, 草稿, confidential, 机密 …) is used. Applies to the whole document.
+- **Form watermarks (AcroForm widgets with keyword names)** (`--form`): AcroForm fields (and their widgets) whose name or tooltip contains a keyword. Without keywords the built-in list (watermark, draft, confidential, واترمارک and their Chinese equivalents …) is used. Applies to the whole document.
 - **Image watermarks (images with SMask or keyword names)** (`--image`): Images with an alpha channel (SMask) or ImageMask drawn with Do inside a q…Q block — the usual semi-transparent logo/seal. Ordinary images are kept.
 - **Pattern watermarks (Form XObjects with watermark traits)** (`--pattern`): Form XObjects with watermark traits: PieceInfo /Private /Watermark (Acrobat watermarks), an optional-content layer named Watermark, a /Name containing watermark, or watermark words in low-opacity content.
 - **Opacity threshold (0.0–1.0)** (`--opacity-threshold`, default `0.8`): Where “faint” starts: any layer whose opacity (ca/CA) is **below** this value is a watermark candidate. Default 0.8. Smaller = more conservative (0.5 = only layers under 50%); 1.0 = anything not fully opaque.
 - **Watermark keywords** (`--keyword`): One keyword per row (case-insensitive). Compared with annotation contents/title and form field names. If empty, annotations are judged by type rules only and forms use the built-in list.
-- **Dry run (only report, don't write)** (`--dry-run`): Only reports what **would** be removed (lines tagged “[预览]”) and writes no file. Always try this first.
+- **Dry run (only report, don't write)** (`--dry-run`): Only reports what **would** be removed (lines tagged “[preview]”) and writes no file. Always try this first.
 - **Content-stream search patterns (| separated)** (`--stream-search`): Manual removal: the q…Q or BT…ET block containing a match is deleted. Separate patterns with `|`. Three forms: (1) hex bytes of text, e.g. `226409A0` (bytes of a Tj/TJ string), (2) the same with a `0x` prefix, (3) an operator pattern like `/Image5 Do` or `/KSPX* Do` with * and ? wildcards. Find the bytes with Hex view or List operators.
 - **Also search XObject resource streams** (`--search-resource-streams`): Also searches inside Form XObjects; on a match the page's Do call of that form is removed. Only meaningful with Content-stream search.
 - **Delete image resources by index** (`--res-del`): Delete page images by position (ordered by object number). `1,3-4` = 1st, 3rd, 4th; `-1` = last; `-1-3` = last three. Both the resource and its Do call are removed. Useful for opaque image watermarks (often the last image added).
@@ -771,9 +771,9 @@ Creates bookmarks for a PDF without an outline. Simple mode: one bookmark per pa
 
 - **Input PDF** (positional, required): The PDF to work on. If you picked a “current PDF” on the home screen it is filled in automatically; use Choose/Change to pick another file.
 - **Output PDF file name** (positional, required, default `output.pdf`): Name of the output file. It is created when you run; then tap Save on the result card to choose where to store it (or Share / Use as current PDF). The original file is never modified.
-- **Title prefix** (`--title-prefix`, default `第`): Title prefix in one-bookmark-per-page mode. Default “第” (→ “第 1 页”); e.g. use `Page`.
+- **Title prefix** (`--title-prefix`, default `Page`): Title prefix in one-bookmark-per-page mode. Default “Page” (→ “Page 1”); e.g. use `Chapter` or `صفحه`.
 - **Detect page headings as titles** (`--detect-headings`): Detect real headings from the page text.
-- **Hierarchical (chapter/section numbering)** (`--hierarchical`): Derive the level (chapter/section/subsection) from numbering (“Chapter 1”, “1.1”, “第一章”) or font size to build a tree.
+- **Hierarchical (chapter/section numbering)** (`--hierarchical`): Derive the level (chapter/section/subsection) from numbering (“Chapter 1”, “1.1”, “Section 2”) or font size to build a tree.
 - **Preview headings only (no output)** (`--preview-headings`): Only print the detected titles and levels, write nothing (with Detect headings).
 - **Min heading font size** (`--min-font-size`, default `16`): Minimum font size of a heading (default 16). Lower it if nothing is found.
 - **Max headings per page** (`--max-per-page`, default `1`): Maximum headings taken per page (default 1).
@@ -819,9 +819,9 @@ Every run of every tool (successful or not) is stored permanently: time, tool, f
 
 **The run succeeded but there is no file to save.** — Dry run / Preview headings write nothing; Replace writes nothing when there is no match. Read the report.
 
-**“页码 N 超出范围”** — page number beyond the page count.
+**“page N is out of range”** — page number beyond the page count.
 
-**“--all-pages 与 --pages 不能同时使用”** — don't fill Page range and All pages together.
+**“--all-pages and --pages cannot be used together”** — don't fill Page range and All pages together.
 
 **Password / decryption error** — enter it in Document password.
 
@@ -829,13 +829,13 @@ Every run of every tool (successful or not) is stored permanently: time, tool, f
 
 **Normal content was removed.** — enable only the needed type switches and lower the threshold (e.g. 0.5).
 
-**“未检测到可用标题”** in Auto outline — lower the minimum heading font size or enable fallback to pages.
+**“no usable headings detected”** in Auto outline — lower the minimum heading font size or enable fallback to pages.
 
-**“该文档已经有目录”** — the document already has an outline; enable Force.
+**“the document already has an outline”** — the document already has an outline; enable Force.
 
 **Exit code 101 (panic)** — the core hit an internal error on this file; the app keeps working. Enable verbose logging, run again and send the Markdown log export.
 
-**Common report terms**: 已删 = removed · 预览 = preview · 水印 = watermark · 第N页 = page N · 注释 = annotation · 文本 = text · 图片 = image · 表单 = form · 字段 = field · 完成 = done · 未找到 = not found · 错误 = error · 页面 = page · 资源 = resource · 字体 = font · 加密 = encryption.
+**Reports** are in English since 0.3.1 (Chinese before). Persian/Arabic PDF text is shown in logical (right-to-left) order; glyphs the font gives no Unicode mapping for are shown as � and counted as “[unmapped: N]”.
 
 ## About and license {#license}
 

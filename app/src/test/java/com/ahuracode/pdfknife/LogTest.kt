@@ -45,7 +45,7 @@ class LogTest {
     @Test
     fun filters() {
         val a = run("1", "merge", 0)
-        val b = run("2", "analyze", 1, t = now - 3 * LogFilter.DAY_MS, out = "Error: 页码 9 超出范围")
+        val b = run("2", "analyze", 1, t = now - 3 * LogFilter.DAY_MS, out = "Error: page 9 is out of range")
         val c = LogEntry("3", now - 40 * LogFilter.DAY_MS, LogLevel.DEBUG, LogKind.EVENT, "File opened")
         val all = listOf(a, b, c)
         fun f(x: LogFilter) = all.filter { x.matches(it, now) }.map { it.id }
@@ -55,7 +55,7 @@ class LogTest {
         assertEquals(listOf("2"), f(LogFilter(tool = "analyze")))
         assertEquals(listOf("3"), f(LogFilter(levels = setOf(LogLevel.DEBUG))))
         assertEquals(listOf("1", "2"), f(LogFilter(date = DateFilter.WEEK)))
-        assertEquals(listOf("2"), f(LogFilter(query = "超出")))
+        assertEquals(listOf("2"), f(LogFilter(query = "OUT OF RANGE")))
         assertEquals(listOf("1", "2"), f(LogFilter(query = "A.PDF")))
         assertTrue(LogFilter(tool = "merge", status = StatusFilter.FAILED).describe().contains("tool=merge"))
     }

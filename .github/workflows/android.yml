@@ -31,7 +31,7 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            echo "name=0.3.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "name=0.3.1-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
           echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
@@ -183,7 +183,14 @@ jobs:
           body: |
             PDF Knife for Android — full port of [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife) (MIT © 2026 molin).
 
-            **New in 0.3.0 — Smart Auto Remove (حذف خودکار هوشمند)**
+            **New in 0.3.1 — Persian text in the right order, English reports**
+            * Persian/Arabic PDF text (e.g. OCR'd scans) is no longer reversed: fragments of a line are merged right to left, numbers and Latin stay left-to-right, brackets fixed, Arabic presentation forms normalized — in text-info, inspect, analyze, auto-outline and Smart Auto Remove.
+            * Glyphs without a Unicode mapping are reported (`[unmapped: N]`) instead of `?`; embedded TrueType fonts and glyph names are used as fallbacks.
+            * All core messages and `--help` are English (previously Chinese); the app UI stays Persian/English.
+            * Report views lay out Persian text right to left. See CHANGELOG.md.
+            * متن فارسی PDF دیگر برعکس نمایش داده نمی‌شود و خروجی‌های چینی حذف شده‌اند.
+
+            **0.3.0 — Smart Auto Remove (حذف خودکار هوشمند)**
             * One big button on the home screen: full analysis of every page with every analysis tool, then a decision engine finds repeated headers/footers/logos/brand bars and watermarks — opaque or transparent.
             * Decision engine in the Rust core: content interpreter + blocks, DBSCAN clustering of repeats, 20-feature vector, logistic (log-likelihood-ratio) model, AHP-weighted TOPSIS, three confidence bands (auto / ask / keep) — see `docs/AUTO_ALGORITHM.md`.
             * Persian results screen: groups, page coverage, confidence, top reasons (feature contributions), thumbnails and before/after page previews; select / deselect.

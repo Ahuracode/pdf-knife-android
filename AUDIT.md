@@ -1,4 +1,4 @@
-# AUDIT — PDF Knife for Android 0.3.0
+# AUDIT — PDF Knife for Android 0.3.1
 
 <div dir="rtl">
 
@@ -12,6 +12,7 @@
 - **روی دستگاه:** آزمون‌های instrumented روی شبیه‌ساز اندروید ۱۱ (API 30، x86_64) در CI: اجرای برنامه، باز شدن صفحه هر ۲۷ ابزار، اجرای واقعی از طریق رابط کاربری و JNI برای حذف واترمارک، ادغام، تحلیل، پاک‌سازی، عملیات صفحه و اطلاعات سند، ثبت گزارش و خروجی Markdown، پوشاندن گذرواژه، راهنما، و نمایش راست‌به‌چپ فارسی.
 - **حذف خودکار هوشمند (۰٫۳٫۰):** دستور تازه `auto-clean` با ۱۶ گزینه هم در همه این آزمون‌ها هست (۲۱۰ از ۲۱۰ مقدار فرم ← clap؛ ۱۵۷ از ۱۵۷ مورد عملکردی)، به‌علاوه ۱۱ آزمون موتور تصمیم‌گیری و یک آزمون کامل روی شبیه‌ساز — بخش «حذف خودکار هوشمند» را ببینید.
 - **هیچ دستوری کار نکردنی باقی نمانده است.** چهار باگ در هسته پیدا و اصلاح شد (جدول «باگ‌ها»).
+- **نسخه ۰٫۳٫۱:** متن فارسی PDF به ترتیب درست (راست‌به‌چپ) استخراج می‌شود و همه خروجی‌های هسته انگلیسی است (قبلاً چینی)؛ ۱۶۰ از ۱۶۰ مورد عملکردی، ۴ آزمون فارسی/راست‌به‌چپ و بررسی نبودِ متن چینی در همه خروجی‌ها.
 
 </div>
 
@@ -23,6 +24,7 @@
 - **On device:** instrumented tests on an Android 11 emulator (API 30, x86_64) in CI — see “On-device tests”.
 - **Smart Auto Remove (0.3.0):** the new `auto-clean` command (16 options) is covered by all of the above (210/210 form values → clap, 157/157 functional cases), plus 11 decision-engine tests and a full emulator run — see “Smart Auto Remove”.
 - **No command is left non-working.** Four core bugs were found and fixed.
+- **0.3.1 (Persian text, English output):** 160/160 functional cases (3 new Persian cases) with a no-Chinese check on every output and every `--help`; 4 Persian RTL tests (`android-bridge/tests/persian_rtl.rs`) and 7 core unit tests; upstream parity 133 identical + 21 differing only by port fixes F1–F6 (exit status and produced files compared; output text is English since F5). See `CHANGELOG.md` and `core/UPSTREAM.md`.
 
 ## Method
 

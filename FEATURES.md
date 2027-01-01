@@ -10,7 +10,7 @@ How a form becomes a command: the app builds the exact argument vector (`pdf-kni
 
 Every command and option is also explained in the in-app **Guide** (Persian + English) — [docs/GUIDE_FA.md](docs/GUIDE_FA.md) · [docs/GUIDE_EN.md](docs/GUIDE_EN.md) — and verified to work by the functional audit in [AUDIT.md](AUDIT.md).
 
-## App features beyond the CLI (0.3.0)
+## App features beyond the CLI (0.3.1)
 
 | Feature | Details | Status |
 |---|---|---|
@@ -410,7 +410,7 @@ Generate bookmarks for a PDF without one (one per page, or from detected heading
 |---|---|---|---|
 | `<INPUT>` (positional) | in_file, required | File picker (Storage Access Framework) — “Input PDF” | ✅ |
 | `<OUTPUT>` (positional) | out_file, required, default `output.pdf` | Output file-name field → result saved via “Save” (SAF) / Share — “Output PDF file name” | ✅ |
-| `--title-prefix` | text, default `第` | Text field — “Title prefix” | ✅ |
+| `--title-prefix` | text, default `Page` | Text field — “Title prefix” | ✅ |
 | `--detect-headings` | switch | Switch — “Detect page headings as titles” | ✅ |
 | `--hierarchical` | switch | Switch — “Hierarchical (chapter/section numbering)” | ✅ |
 | `--preview-headings` | switch | Switch — “Preview headings only (no output)” | ✅ |

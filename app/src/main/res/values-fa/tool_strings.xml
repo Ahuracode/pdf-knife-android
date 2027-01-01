@@ -273,7 +273,7 @@
     <string name="arg_auto_outline_input" formatted="false">PDF ورودی</string>
     <string name="arg_auto_outline_output" formatted="false">نام فایل PDF خروجی</string>
     <string name="arg_auto_outline_title_prefix" formatted="false">پیشوند عنوان</string>
-    <string name="arg_auto_outline_title_prefix_help" formatted="false">پیش‌فرض «第»؛ مثلاً «صفحه» بنویسید</string>
+    <string name="arg_auto_outline_title_prefix_help" formatted="false">پیش‌فرض «Page» ← «Page 1»؛ مثلاً «صفحه» بنویسید</string>
     <string name="arg_auto_outline_detect_headings" formatted="false">تشخیص عنوان‌های صفحه به‌عنوان نشانک</string>
     <string name="arg_auto_outline_hierarchical" formatted="false">سلسله‌مراتبی (شماره فصل/بخش)</string>
     <string name="arg_auto_outline_preview_headings" formatted="false">فقط پیش‌نمایش عنوان‌ها (بدون خروجی)</string>

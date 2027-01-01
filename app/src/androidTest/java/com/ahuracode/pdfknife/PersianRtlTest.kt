@@ -13,7 +13,11 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.ahuracode.pdfknife.core.BidiText
+import com.ahuracode.pdfknife.core.PdfKnife
 import com.ahuracode.pdfknife.core.Settings
+import kotlinx.coroutines.runBlocking
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -52,5 +56,26 @@ class PersianRtlTest {
             rule.onNodeWithTag("help-list").performScrollToNode(hasTestTag("help-section-intro"))
             rule.onAllNodes(hasText("معرفی", substring = true) and hasAnyAncestor(hasTestTag("help-section-intro"))).onFirst().assertExists()
         }
+    }
+
+    /**
+     * 0.3.1: a Persian PDF whose text layer stores the glyphs in visual order (like OCR'd scans)
+     * comes out of the core in logical order, in English report lines (no Chinese), and the
+     * display helper isolates the Persian text so it is laid out right to left.
+     */
+    @Test
+    fun persianPdfTextIsLogical() {
+        val dir = File(ctx.cacheDir, "in/androidTest").apply { mkdirs() }
+        val f = File(dir, "persian.pdf")
+        InstrumentationRegistry.getInstrumentation().context.assets.open("persian.pdf").use { i -> f.outputStream().use { i.copyTo(it) } }
+        val r = runBlocking { PdfKnife.run(ctx, listOf("text-info", f.absolutePath)) }
+        assertEquals(r.output, 0, r.exitCode)
+        for (s in listOf("نقشه مفهومی و نمودار درختی", "زیست یازدهم", "آسه (اکسون)", "ناقل عصبی: دوپامین 50")) {
+            assertTrue("missing \"$s\" in:\n${r.output}", r.output.contains("\"$s\""))
+        }
+        assertTrue(r.output, !r.output.contains("یتخرد") && r.output.contains("Page 1") && r.output.contains("[unmapped: 4"))
+        assertTrue(r.output, r.output.none { it.code in 0x4E00..0x9FFF })
+        val shown = BidiText.forDisplay(r.output)
+        assertTrue(shown.contains("\"${BidiText.FSI}نقشه مفهومی و نمودار درختی${BidiText.PDI}\""))
     }
 }

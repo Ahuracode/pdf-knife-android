@@ -19,11 +19,13 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,11 +33,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ahuracode.pdfknife.R
+import com.ahuracode.pdfknife.core.BidiText
 import com.ahuracode.pdfknife.core.FileStore
 import com.ahuracode.pdfknife.core.PickedFile
 import com.ahuracode.pdfknife.log.AppLog
@@ -119,15 +125,20 @@ fun RunResultCard(run: ToolRun, saver: SaveLauncher, onViewFull: () -> Unit, onU
                 HorizontalDivider()
             }
             Text(stringResource(R.string.output), style = MaterialTheme.typography.labelLarge)
-            val preview = r.output.lineSequence().take(60).joinToString("\n")
-            SelectionContainer {
-                Text(
-                    preview.ifEmpty { stringResource(R.string.no_output) },
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
-                    softWrap = false,
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                )
+            val preview = remember(r) { BidiText.forDisplay(r.output.lineSequence().take(60).joinToString("\n")) }
+            // reports are left-to-right; Persian page text inside them is isolated (BidiText) and laid
+            // out right to left per line by the Unicode Bidi algorithm
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SelectionContainer {
+                    Text(
+                        preview.ifEmpty { stringResource(R.string.no_output) },
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                        softWrap = false,
+                        style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                        modifier = Modifier.horizontalScroll(rememberScrollState()).testTag("output-preview"),
+                    )
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 AssistChip(onClick = onViewFull, label = { Text(stringResource(R.string.view_full)) })
