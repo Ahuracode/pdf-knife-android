@@ -60,7 +60,7 @@ class PersianRtlTest {
 
     /**
      * 0.3.1: a Persian PDF whose text layer stores the glyphs in visual order (like OCR'd scans)
-     * comes out of the core in logical order, in English report lines (no Chinese), and the
+     * comes out of the core in logical order, in Persian report lines (0.3.2; no Chinese), and the
      * display helper isolates the Persian text so it is laid out right to left.
      */
     @Test
@@ -73,8 +73,13 @@ class PersianRtlTest {
         for (s in listOf("نقشه مفهومی و نمودار درختی", "زیست یازدهم", "آسه (اکسون)", "ناقل عصبی: دوپامین 50")) {
             assertTrue("missing \"$s\" in:\n${r.output}", r.output.contains("\"$s\""))
         }
-        assertTrue(r.output, !r.output.contains("یتخرد") && r.output.contains("Page 1") && r.output.contains("[unmapped: 4"))
+        assertTrue(r.output, !r.output.contains("یتخرد") && r.output.contains("صفحه 1") && r.output.contains("[نگاشت‌نشده: 4"))
         assertTrue(r.output, r.output.none { it.code in 0x4E00..0x9FFF })
+        // English core output when the in-app language is English
+        Settings.setLanguage(ctx, "en")
+        val en = runBlocking { PdfKnife.run(ctx, listOf("text-info", f.absolutePath)) }
+        assertTrue(en.output, en.exitCode == 0 && en.output.contains("Page 1") && en.output.contains("[unmapped: 4"))
+        Settings.setLanguage(ctx, "fa")
         val shown = BidiText.forDisplay(r.output)
         assertTrue(shown.contains("\"${BidiText.FSI}نقشه مفهومی و نمودار درختی${BidiText.PDI}\""))
     }

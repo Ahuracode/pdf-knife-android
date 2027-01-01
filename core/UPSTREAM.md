@@ -38,6 +38,12 @@ remaining 24 differ only because of these fixes).
 
 Because of F5 the functional parity check compares exit status and produced files only.
 
+## 0.3.2: Persian output
+
+F5 extended: the output language is Persian by default and English with `--lang en` / `PDFKNIFE_LANG=en`
+(`core/src/i18n.rs`, `core/i18n/`). Messages are `tr!("English", …)` calls; the Persian catalog is
+`core/i18n/fa.json`. `auto-outline --title-prefix` has no fixed default any more: `صفحه` (fa) / `Page` (en).
+
 Known upstream behaviours that were **not** changed (documented in the in-app guide): `remove-watermark` does not look
 inside a `q…Q` block that spans more than 200 operators; `list-res --query` matches resource names only;
 `outline --depth` counts from 0; `del-res` only works when `/Resources` is a direct dictionary of the page;

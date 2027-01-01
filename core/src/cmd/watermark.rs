@@ -108,20 +108,20 @@ pub fn remove_watermark(
     }
 
     if dry_run {
-        println!("🔍 [dry-run] The following would be removed (nothing is written):");
+        println!("{}", tr!("🔍 [dry-run] The following would be removed (nothing is written):"));
         report.print();
-        println!(
+        println!("{}", tr!(
             "\n{} watermark item(s) detected. (dry-run mode, no file written)",
             report.total()
-        );
+        ));
     } else {
         report.print();
         crate::util::save_document(&mut doc, &output)?;
-        println!(
+        println!("{}", tr!(
             "\n✅ Watermark removal done: {} item(s) processed. Output: {:?}",
             report.total(),
             output
-        );
+        ));
     }
     Ok(())
 }
@@ -150,13 +150,13 @@ impl Report {
     }
     fn print(&self) {
         if self.entries.is_empty() {
-            println!("  (no watermarks detected)");
+            println!("{}", tr!("  (no watermarks detected)"));
         } else {
             for e in &self.entries {
                 let prefix = if self.dry_run {
-                    "  [preview]"
+                    tr!("  [preview]")
                 } else {
-                    "  [removed]"
+                    tr!("  [removed]")
                 };
                 println!("{} {}", prefix, e);
             }
@@ -259,7 +259,7 @@ fn remove_annot_watermarks(
         for id in &to_remove_ids {
             remove_annot_ref_from_page(doc, page_id, *id);
             delete_annot_object(doc, *id);
-            report.add(format!(
+            report.add(tr!(
                 "[annotation watermark] page {} annotation {} {} R",
                 pg_num, id.0, id.1
             ));
@@ -271,7 +271,7 @@ fn remove_annot_watermarks(
             let page_dict = match doc.get_object(page_id).and_then(|o| o.as_dict()) {
                 Ok(d) => d.clone(),
                 Err(_) => {
-                    report.add(format!(
+                    report.add(tr!(
                         "[annotation watermark] page {}: {} inline annotation(s) (skipped, page dictionary not mutable)",
                         pg_num,
                         inline_wm_indices.len()
@@ -312,7 +312,7 @@ fn remove_annot_watermarks(
                     }
                 }
             }
-            report.add(format!(
+            report.add(tr!(
                 "[annotation watermark] page {}: {} inline watermark annotation(s)",
                 pg_num,
                 inline_wm_indices.len()
@@ -494,7 +494,7 @@ fn remove_form_watermarks(
             remove_annot_ref_from_page(doc, pg_id, *fid);
         }
         delete_annot_object(doc, *fid);
-        report.add(format!("[form watermark] field object {} {} R", fid.0, fid.1));
+        report.add(tr!("[form watermark] field object {} {} R", fid.0, fid.1));
     }
 
     if !wm_ids.is_empty() {
@@ -918,26 +918,26 @@ fn remove_content_watermarks(
                                 .as_ref()
                                 .and_then(|nm| xobj_map.get(nm.as_str()))
                                 .unwrap();
-                            report.add(format!(
+                            report.add(tr!(
                                 "[pattern watermark] page {} BDC-Watermark/Form /{} ops #{}-#{}",
                                 pg_num, xi.xobj_name, bdc_start, bdc_end
                             ));
                             true
                         } else if has_do && xobj_is_image && do_image {
-                            report.add(format!(
+                            report.add(tr!(
                                 "[image watermark] page {} BDC-Watermark/Image ops #{}-#{}",
                                 pg_num, bdc_start, bdc_end
                             ));
                             true
                         } else if has_text && do_text {
-                            report.add(format!(
+                            report.add(tr!(
                                 "[text watermark] page {} BDC-Watermark/Text ops #{}-#{}",
                                 pg_num, bdc_start, bdc_end
                             ));
                             true
                         } else if has_path && !has_text && !has_do {
                             if do_path {
-                                report.add(format!(
+                                report.add(tr!(
                                     "[path watermark] page {} BDC-Watermark/Path ops #{}-#{}",
                                     pg_num, bdc_start, bdc_end
                                 ));
@@ -948,7 +948,7 @@ fn remove_content_watermarks(
                         } else if !has_do && !has_text && !has_path {
                             // 纯 gs/cm 层（痕迹）
                             if do_trace {
-                                report.add(format!(
+                                report.add(tr!(
                                     "[trace watermark] page {} BDC-Watermark ops #{}-#{}",
                                     pg_num, bdc_start, bdc_end
                                 ));
@@ -958,7 +958,7 @@ fn remove_content_watermarks(
                             }
                         } else {
                             // 兜底：只要是 Watermark artifact 就删
-                            report.add(format!(
+                            report.add(tr!(
                                 "[watermark] page {} BDC-Artifact/Watermark ops #{}-#{}",
                                 pg_num, bdc_start, bdc_end
                             ));
@@ -1101,7 +1101,7 @@ fn remove_content_watermarks(
                     && has_text_show
                     && (has_low_opacity || has_tm_rotate || has_cm_rotate || has_tr_invisible)
                 {
-                    report.add(format!(
+                    report.add(tr!(
                         "[text watermark] page {} q-Text ops #{}-#{}",
                         pg_num, q_start, q_end
                     ));
@@ -1118,7 +1118,7 @@ fn remove_content_watermarks(
                         .filter(|o| matches!(o.operator.as_str(), "c" | "v" | "y"))
                         .count();
                     if has_low_opacity || curve_count >= 8 {
-                        report.add(format!(
+                        report.add(tr!(
                             "[curve watermark] page {} q-Curve({} segs) ops #{}-#{}",
                             pg_num, curve_count, q_start, q_end
                         ));
@@ -1131,7 +1131,7 @@ fn remove_content_watermarks(
 
                 // ── ⑤ 路径水印：路径填充/描边 + 低透明度 ────────────
                 if do_path && !has_text_show && !has_bezier && has_path_paint && has_low_opacity {
-                    report.add(format!(
+                    report.add(tr!(
                         "[path watermark] page {} q-Path ops #{}-#{}",
                         pg_num, q_start, q_end
                     ));
@@ -1149,7 +1149,7 @@ fn remove_content_watermarks(
                     && has_low_opacity
                     && min_opacity < 0.3
                 {
-                    report.add(format!(
+                    report.add(tr!(
                         "[trace watermark] page {} q-Trace(ca={:.2}) ops #{}-#{}",
                         pg_num, min_opacity, q_start, q_end
                     ));
@@ -1167,7 +1167,7 @@ fn remove_content_watermarks(
                             && (xi.has_smask || xi.has_image_mask)
                         {
                             let kind = if xi.has_smask { "SMask" } else { "ImageMask" };
-                            report.add(format!(
+                            report.add(tr!(
                                 "[image watermark] page {} q-Do-Image/{} ({}) ops #{}-#{}",
                                 pg_num, xname, kind, q_start, q_end
                             ));
@@ -1193,7 +1193,7 @@ fn remove_content_watermarks(
                                 || (has_low_opacity
                                     && is_form_content_watermark(&xi.content_preview)))
                         {
-                            report.add(format!(
+                            report.add(tr!(
                                 "[pattern watermark] page {} q-Do-Form/{} ops #{}-#{}",
                                 pg_num, xname, q_start, q_end
                             ));
@@ -1226,10 +1226,10 @@ fn remove_content_watermarks(
         {
             Ok(encoded) => {
                 if let Err(e) = doc.change_page_content(page_id, encoded) {
-                    eprintln!("⚠️  page {}: writing the content stream failed: {}", pg_num, e);
+                    eprintln!("{}", tr!("⚠️  page {}: writing the content stream failed: {}", pg_num, e));
                 }
             }
-            Err(e) => eprintln!("⚠️  page {}: re-encoding the content stream failed: {}", pg_num, e),
+            Err(e) => eprintln!("{}", tr!("⚠️  page {}: re-encoding the content stream failed: {}", pg_num, e)),
         }
     }
 
@@ -1576,11 +1576,11 @@ fn remove_stream_search_watermarks(
             if direct_match || res_match {
                 let (start, end) = block_to_delete(&ops, i);
                 let kind = if res_match {
-                    "resource stream search"
+                    tr!("resource stream search")
                 } else {
-                    "stream search"
+                    tr!("stream search")
                 };
-                report.add(format!("[{}] page {} ops #{}-#{}", kind, pg_num, start, end));
+                report.add(tr!("[{}] page {} ops #{}-#{}", kind, pg_num, start, end));
                 for j in start..=end {
                     to_delete.insert(j);
                 }
@@ -1605,10 +1605,10 @@ fn remove_stream_search_watermarks(
         {
             Ok(encoded) => {
                 if let Err(e) = doc.change_page_content(page_id, encoded) {
-                    eprintln!("⚠️  page {}: writing the content stream failed: {}", pg_num, e);
+                    eprintln!("{}", tr!("⚠️  page {}: writing the content stream failed: {}", pg_num, e));
                 }
             }
-            Err(e) => eprintln!("⚠️  page {}: re-encoding the content stream failed: {}", pg_num, e),
+            Err(e) => eprintln!("{}", tr!("⚠️  page {}: re-encoding the content stream failed: {}", pg_num, e)),
         }
     }
     Ok(())
@@ -1823,7 +1823,7 @@ fn remove_res_index_watermarks(
                 .encode()
                     && let Err(e) = doc.change_page_content(page_id, encoded)
                 {
-                    eprintln!("⚠️  page {}: writing the content stream failed: {}", pg_num, e);
+                    eprintln!("{}", tr!("⚠️  page {}: writing the content stream failed: {}", pg_num, e));
                 }
             }
         }
@@ -1832,7 +1832,7 @@ fn remove_res_index_watermarks(
         remove_xobj_from_resources(doc, page_id, &to_delete);
 
         for name in &to_delete {
-            report.add(format!("[resource-index watermark] page {} image resource /{}", pg_num, name));
+            report.add(tr!("[resource-index watermark] page {} image resource /{}", pg_num, name));
         }
     }
     Ok(())

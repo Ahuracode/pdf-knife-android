@@ -17,6 +17,10 @@ pub struct Cli {
     /// Password to open the document (for encrypted PDFs)
     #[arg(long, global = true)]
     pub password: Option<String>,
+
+    /// Output language: fa = Persian (default), en = English (also env PDFKNIFE_LANG)
+    #[arg(long, global = true, value_parser = ["fa", "en"])]
+    pub lang: Option<String>,
 }
 
 #[derive(Subcommand)]
@@ -325,9 +329,9 @@ pub enum Commands {
         input: PathBuf,
         /// Output PDF file path
         output: PathBuf,
-        /// Bookmark title prefix (default "Page" → "Page 1")
-        #[arg(long, default_value = "Page")]
-        title_prefix: String,
+        /// Bookmark title prefix (default by output language: "صفحه" / "Page" → "<prefix> 1")
+        #[arg(long)]
+        title_prefix: Option<String>,
         /// Detect the large headings on each page and use them as bookmark titles
         #[arg(long)]
         detect_headings: bool,
@@ -682,6 +686,9 @@ pub enum Commands {
 
 /// Execute an already-parsed command line (logic identical to the original `run`).
 pub fn execute(cli: Cli) -> anyhow::Result<()> {
+    if let Some(l) = cli.lang.as_deref().and_then(crate::i18n::Lang::parse) {
+        crate::i18n::set_lang(l);
+    }
     let password = cli.password;
     match cli.command {
         Commands::Extract {
@@ -862,7 +869,7 @@ pub fn execute(cli: Cli) -> anyhow::Result<()> {
         } => cmd::document::auto_outline(
             input,
             output,
-            title_prefix,
+            title_prefix.unwrap_or_else(|| tr!("Page")),
             detect_headings,
             hierarchical,
             preview_headings,
@@ -1057,14 +1064,18 @@ where
     T: Into<std::ffi::OsString> + Clone,
 {
     use clap::error::ErrorKind;
-    match Cli::try_parse_from(args) {
+    use clap::{CommandFactory, FromArgMatches};
+    let args: Vec<std::ffi::OsString> = args.into_iter().map(Into::into).collect();
+    crate::i18n::set_lang(crate::i18n::lang_from_args(&args));
+    let cmd = crate::i18n::localize_command(Cli::command());
+    match cmd.try_get_matches_from(args).and_then(|m| Cli::from_arg_matches(&m)) {
         Ok(cli) => execute(cli),
         Err(e) => match e.kind() {
             ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
                 print!("{}", e.render());
                 Ok(())
             }
-            _ => Err(anyhow::anyhow!("{}", e.render().to_string().trim_end())),
+            _ => Err(anyhow::anyhow!("{}", crate::i18n::clap_error(&e))),
         },
     }
 }

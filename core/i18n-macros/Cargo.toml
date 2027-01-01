@@ -1,0 +1,12 @@
+[package]
+name = "pdf-knife-i18n"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "tr! macro: compile-time Persian/English message catalog for pdf-knife"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+serde_json = "1"

@@ -14,7 +14,7 @@ pub fn obj(
     let doc = crate::util::load_document(&input, password)?;
 
     if show_trailer {
-        println!("--- Trailer dictionary ---");
+        println!("{}", tr!("--- Trailer dictionary ---"));
         for (k, v) in &doc.trailer {
             println!("  /{:<16}: {:?}", String::from_utf8_lossy(k), v);
         }
@@ -24,7 +24,7 @@ pub fn obj(
     if show_catalog {
         let root_id = doc.trailer.get(b"Root")?.as_reference()?;
         let root = doc.get_object(root_id)?.as_dict()?;
-        println!("--- Catalog Root ({} {} R) ---", root_id.0, root_id.1);
+        println!("{}", tr!("--- Catalog Root ({} {} R) ---", root_id.0, root_id.1));
         for (k, v) in root {
             println!("  /{:<16}: {:?}", String::from_utf8_lossy(k), v);
         }
@@ -36,21 +36,21 @@ pub fn obj(
         for (&(num, g), obj) in &doc.objects {
             if num == obj_num {
                 found = true;
-                println!("--- Object {} {} R ---", num, g);
+                println!("{}", tr!("--- Object {} {} R ---", num, g));
                 match obj {
                     Object::Stream(s) => {
-                        println!("  [Stream] dict:");
+                        println!("{}", tr!("  [Stream] dict:"));
                         for (k, v) in &s.dict {
                             println!("    /{:<16}: {:?}", String::from_utf8_lossy(k), v);
                         }
                         if show_stream {
                             let decoded = s.decompressed_content_or_raw()?;
-                            println!("\n[--stream content ({} bytes)--]", decoded.len());
+                            println!("{}", tr!("\n[--stream content ({} bytes)--]", decoded.len()));
                             println!("{}", String::from_utf8_lossy(&decoded));
                         }
                     }
                     Object::Dictionary(d) => {
-                        println!("  [Dictionary]");
+                        println!("{}", tr!("  [Dictionary]"));
                         for (k, v) in d {
                             println!("    /{:<16}: {:?}", String::from_utf8_lossy(k), v);
                         }
@@ -61,13 +61,13 @@ pub fn obj(
             }
         }
         if !found {
-            println!("object ID = {} not found", obj_num);
+            println!("{}", tr!("object ID = {} not found", obj_num));
         }
         return Ok(());
     }
 
     // 列出所有对象
-    println!("--- Document objects ({}) ---", doc.objects.len());
+    println!("{}", tr!("--- Document objects ({}) ---", doc.objects.len()));
     let mut sorted: Vec<_> = doc.objects.iter().collect();
     sorted.sort_by_key(|(id, _)| *id);
     for (&(num, g), obj) in sorted.iter().copied() {
@@ -145,12 +145,12 @@ pub fn font_info(
     let multi = pages_to_run.len() > 1;
     for cur_page in &pages_to_run {
         if multi {
-            println!("\n====== Page {} ======", cur_page);
+            println!("{}", tr!("\n====== Page {} ======", cur_page));
         }
         let page_map = doc.get_pages();
         let page_id = *page_map
             .get(cur_page)
-            .ok_or_else(|| anyhow::anyhow!("page {} is out of range", cur_page))?;
+            .ok_or_else(|| anyhow::anyhow!("{}", tr!("page {} is out of range", cur_page)))?;
 
         let resources = crate::util::resolve_resources(&doc, page_id)?;
 
@@ -163,7 +163,7 @@ pub fn font_info(
                 }
             }
             Err(_) => {
-                println!("This page has no font resources.");
+                println!("{}", tr!("This page has no font resources."));
                 continue;
             }
         };
@@ -181,7 +181,7 @@ pub fn font_info(
                 Err(_) => continue,
             };
             let font_obj = doc.get_object(fid)?.as_dict()?;
-            println!("\n--- Font /{} ({} {} R) ---", fname, fid.0, fid.1);
+            println!("{}", tr!("\n--- Font /{} ({} {} R) ---", fname, fid.0, fid.1));
 
             macro_rules! name_key {
                 ($k:expr) => {
@@ -190,16 +190,16 @@ pub fn font_info(
                         .ok()
                         .and_then(|v| v.as_name().ok())
                         .map(|n| format!("/{}", String::from_utf8_lossy(n)))
-                        .unwrap_or_else(|| "(not set)".to_string())
+                        .unwrap_or_else(|| tr!("(not set)"))
                 };
             }
-            println!("  Subtype  : {}", name_key!(b"Subtype"));
-            println!("  BaseFont : {}", name_key!(b"BaseFont"));
+            println!("{}", tr!("  Subtype  : {}", name_key!(b"Subtype")));
+            println!("{}", tr!("  BaseFont : {}", name_key!(b"BaseFont")));
 
             // Encoding
             if let Ok(enc) = font_obj.get(b"Encoding") {
                 match enc {
-                    Object::Name(n) => println!("  Encoding : /{}", String::from_utf8_lossy(n)),
+                    Object::Name(n) => println!("{}", tr!("  Encoding : /{}", String::from_utf8_lossy(n))),
                     Object::Reference(r) => {
                         let enc_dict = doc.get_object(*r)?.as_dict()?;
                         let base = enc_dict
@@ -207,21 +207,21 @@ pub fn font_info(
                             .ok()
                             .and_then(|v| v.as_name().ok())
                             .map(|n| format!("/{}", String::from_utf8_lossy(n)))
-                            .unwrap_or_else(|| "(no BaseEncoding)".to_string());
-                        println!(
+                            .unwrap_or_else(|| tr!("(no BaseEncoding)"));
+                        println!("{}", tr!(
                             "  Encoding : EncodingDict [{} {} R] BaseEncoding={}",
                             r.0, r.1, base
-                        );
+                        ));
                         if let Ok(diffs) = enc_dict.get(b"Differences").and_then(|d| d.as_array()) {
                             let s: Vec<String> =
                                 diffs.iter().take(32).map(|v| format!("{:?}", v)).collect();
-                            println!("  Differences (first 32): {}", s.join(" "));
+                            println!("{}", tr!("  Differences (first 32): {}", s.join(" ")));
                         }
                     }
-                    _ => println!("  Encoding : {:?}", enc),
+                    _ => println!("{}", tr!("  Encoding : {:?}", enc)),
                 }
             } else {
-                println!("  Encoding : (not set)");
+                println!("{}", tr!("  Encoding : (not set)"));
             }
 
             // Type0 复合字体 — DescendantFonts[0] 包含实际子字体信息
@@ -249,9 +249,9 @@ pub fn font_info(
                     .and_then(|v| v.as_name().ok())
                     .map(|n| format!("/{}", String::from_utf8_lossy(n)))
                     .unwrap_or_else(|| "?".into());
-                println!("  DescendantFont ({} {} R):", desc_id.0, desc_id.1);
-                println!("    Subtype  : {}", sub2);
-                println!("    BaseFont : {}", base2);
+                println!("{}", tr!("  DescendantFont ({} {} R):", desc_id.0, desc_id.1));
+                println!("{}", tr!("    Subtype  : {}", sub2));
+                println!("{}", tr!("    BaseFont : {}", base2));
                 if let Ok(cid_info) = desc.get(b"CIDSystemInfo").and_then(|v| v.as_dict()) {
                     let registry = cid_info
                         .get(b"Registry")
@@ -263,31 +263,31 @@ pub fn font_info(
                         .and_then(|v| v.as_str())
                         .map(|b| String::from_utf8_lossy(b).to_string())
                         .unwrap_or_default();
-                    println!("    CIDSystem: {}-{}", registry, ordering);
+                    println!("{}", tr!("    CIDSystem: {}-{}", registry, ordering));
                 }
             }
 
             // ToUnicode
             if let Ok(to_u_ref) = font_obj.get(b"ToUnicode").and_then(|v| v.as_reference()) {
-                println!("  ToUnicode: ✅ ({} {} R)", to_u_ref.0, to_u_ref.1);
+                println!("{}", tr!("  ToUnicode: ✅ ({} {} R)", to_u_ref.0, to_u_ref.1));
                 if cmap && let Ok(s) = doc.get_object(to_u_ref)?.as_stream() {
                     let data = s.decompressed_content_or_raw()?;
-                    println!("  [ToUnicode CMap]");
+                    println!("{}", tr!("  [ToUnicode CMap]"));
                     println!("{}", String::from_utf8_lossy(&data));
                 }
             } else {
-                println!("  ToUnicode: ❌ (none — extracted text may be garbled)");
+                println!("{}", tr!("  ToUnicode: ❌ (none — extracted text may be garbled)"));
             }
 
             // 字符范围（简单字体）
             if let Ok(fc) = font_obj.get(b"FirstChar").and_then(|v| v.as_i64())
                 && let Ok(lc) = font_obj.get(b"LastChar").and_then(|v| v.as_i64())
             {
-                println!("  CharRange: {} ~ {} ({} characters)", fc, lc, lc - fc + 1);
+                println!("{}", tr!("  CharRange: {} ~ {} ({} characters)", fc, lc, lc - fc + 1));
                 // 宽度表
                 if widths {
                     if let Ok(w_arr) = font_obj.get(b"Widths").and_then(|v| v.as_array()) {
-                        println!("  Widths ({} entries):", w_arr.len());
+                        println!("{}", tr!("  Widths ({} entries):", w_arr.len()));
                         let cols = 16usize;
                         for (chunk_i, chunk) in w_arr.chunks(cols).enumerate() {
                             let start_char = fc as usize + chunk_i * cols;
@@ -301,7 +301,7 @@ pub fn font_info(
                             println!("    [{}..]: {}", start_char, vals.join(" "));
                         }
                     } else if subtype_is_type0 {
-                        println!("  Widths: Type0 composite fonts use DW/W instead of Widths");
+                        println!("{}", tr!("  Widths: Type0 composite fonts use DW/W instead of Widths"));
                     }
                 }
             }
@@ -310,7 +310,7 @@ pub fn font_info(
         if printed == 0
             && let Some(ref n) = name
         {
-            println!("font /{} not found", n);
+            println!("{}", tr!("font /{} not found", n));
         }
     } // end for cur_page
     Ok(())
@@ -333,27 +333,27 @@ pub fn set_obj(
         .keys()
         .find(|(n, _)| *n == id)
         .copied()
-        .ok_or_else(|| anyhow::anyhow!("object number = {} not found", id))?;
+        .ok_or_else(|| anyhow::anyhow!("{}", tr!("object number = {} not found", id)))?;
 
     if value == "delete" {
         let obj = doc.get_object_mut(obj_id)?;
         let dict = match obj {
             Object::Dictionary(d) => d,
             Object::Stream(s) => &mut s.dict,
-            _ => anyhow::bail!("object {} {} R is not a dictionary/stream; cannot delete a key", obj_id.0, obj_id.1),
+            _ => anyhow::bail!("{}", tr!("object {} {} R is not a dictionary/stream; cannot delete a key", obj_id.0, obj_id.1)),
         };
         dict.remove(key.as_bytes());
-        println!("✅ Deleted {} {} R /{}", obj_id.0, obj_id.1, key);
+        println!("{}", tr!("✅ Deleted {} {} R /{}", obj_id.0, obj_id.1, key));
     } else {
         let new_val = parse_pdf_value(&value)?;
         let obj = doc.get_object_mut(obj_id)?;
         let dict = match obj {
             Object::Dictionary(d) => d,
             Object::Stream(s) => &mut s.dict,
-            _ => anyhow::bail!("object {} {} R is not a dictionary/stream; cannot set a key", obj_id.0, obj_id.1),
+            _ => anyhow::bail!("{}", tr!("object {} {} R is not a dictionary/stream; cannot set a key", obj_id.0, obj_id.1)),
         };
         dict.set(key.as_bytes(), new_val);
-        println!("✅ Set {} {} R /{} = {}", obj_id.0, obj_id.1, key, value);
+        println!("{}", tr!("✅ Set {} {} R /{} = {}", obj_id.0, obj_id.1, key, value));
     }
 
     crate::util::save_document(&mut doc, &output)?;
@@ -386,8 +386,8 @@ fn parse_pdf_value(s: &str) -> anyhow::Result<Object> {
     if let Ok(f) = s.parse::<f64>() {
         return Ok(Object::Real(f as f32));
     }
-    anyhow::bail!(
+    anyhow::bail!("{}", tr!(
         "cannot parse value {:?} (supported: integer/real/true/false/null//Name/\"string\"/delete)",
         s
-    )
+    ))
 }

@@ -1,4 +1,4 @@
-# AUDIT — PDF Knife for Android 0.3.1
+# AUDIT — PDF Knife for Android 0.3.2
 
 <div dir="rtl">
 
@@ -24,6 +24,7 @@
 - **On device:** instrumented tests on an Android 11 emulator (API 30, x86_64) in CI — see “On-device tests”.
 - **Smart Auto Remove (0.3.0):** the new `auto-clean` command (16 options) is covered by all of the above (210/210 form values → clap, 157/157 functional cases), plus 11 decision-engine tests and a full emulator run — see “Smart Auto Remove”.
 - **No command is left non-working.** Four core bugs were found and fixed.
+- **0.3.2 (Persian output):** every functional case runs in Persian (default) and with `--lang=en`: no English message text in Persian output and vice versa, same exit status and same produced files; every `--help` in both languages; catalog coverage test for all help texts; language selection tests (`persian_rtl.rs::output_language_selection`).
 - **0.3.1 (Persian text, English output):** 160/160 functional cases (3 new Persian cases) with a no-Chinese check on every output and every `--help`; 4 Persian RTL tests (`android-bridge/tests/persian_rtl.rs`) and 7 core unit tests; upstream parity 133 identical + 21 differing only by port fixes F1–F6 (exit status and produced files compared; output text is English since F5). See `CHANGELOG.md` and `core/UPSTREAM.md`.
 
 ## Method

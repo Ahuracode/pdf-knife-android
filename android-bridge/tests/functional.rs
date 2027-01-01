@@ -253,7 +253,7 @@ fn cases() -> Vec<Case> {
         }),
         case!("remove-watermark", "--dry-run writes nothing", ["remove-watermark", "--input=@watermarks", "--output=@out:o.pdf", "--dry-run"], true, |o| {
             assert!(!o.path("o.pdf").exists(), "dry-run must not write the output");
-            assert!(o.has("dry-run") && o.has("[preview]"), "{}", o.text);
+            assert!(o.has("[پیش‌نمایش]") && o.has("حذف خواهند شد"), "{}", o.text);
         }),
         case!("remove-watermark", "--opacity-threshold=0.2 keeps 0.3-opacity path", ["remove-watermark", "--input=@watermarks", "--output=@out:o.pdf", "--path", "--opacity-threshold=0.2"], true, |o| {
             assert!(content(&o.doc("o.pdf"), 1).contains("11 22 133 144 re"));
@@ -321,11 +321,11 @@ fn cases() -> Vec<Case> {
             let p = page_dict(&d, 1);
             assert!(p.get(b"Annots").is_err() && p.get(b"AA").is_err());
             assert!(content(&d, 1).contains("FILLED-VALUE"), "form values must be flattened into the page, not lost");
-            assert!(o.has("sanitize"));
+            assert!(o.has("پاک‌سازی انجام شد"));
         }),
         case!("sanitize", "--remove-perms", ["sanitize", "--input=@secure", "--output=@out:o.pdf", "--remove-perms"], true, |o| {
             let cat = catalog(&o.doc("o.pdf"));
-            assert!(o.has("not encrypted"), "not encrypted: nothing to remove");
+            assert!(o.has("رمزگذاری‌نشده"), "not encrypted: nothing to remove");
             assert!(cat.get(b"OpenAction").is_ok() && cat.get(b"AcroForm").is_ok());
         }),
         case!("sanitize", "--remove-perms on encrypted input", ["sanitize", "--input=@encrypted", "--output=@out:o.pdf", "--remove-perms", "--password=secret"], true, |o| {
@@ -337,14 +337,14 @@ fn cases() -> Vec<Case> {
             let d = o.doc("o.pdf");
             assert!(catalog(&d).get(b"AcroForm").is_err());
             assert!(content(&d, 1).contains("FILLED-VALUE"), "appearance appended to the page");
-            assert!(o.has("Forms flattened"), "{}", o.text);
+            assert!(o.has("تخت‌سازی فرم‌ها"), "{}", o.text);
         }),
         case!("sanitize", "--remove-forms", ["sanitize", "--input=@secure", "--output=@out:o.pdf", "--remove-forms"], true, |o| {
             let d = o.doc("o.pdf");
             assert!(catalog(&d).get(b"AcroForm").is_err() && catalog(&d).get(b"OpenAction").is_ok());
         }),
         case!("sanitize", "--flatten-forms wins over --remove-forms", ["sanitize", "--input=@secure", "--output=@out:o.pdf", "--flatten-forms", "--remove-forms"], true, |o| {
-            assert!(o.has("Forms flattened") && !o.has("Forms removed"));
+            assert!(o.has("تخت‌سازی فرم‌ها") && !o.has("حذف فرم‌ها"));
         }),
         case!("sanitize", "--remove-actions", ["sanitize", "--input=@secure", "--output=@out:o.pdf", "--remove-actions"], true, |o| {
             let d = o.doc("o.pdf");
@@ -393,7 +393,7 @@ fn cases() -> Vec<Case> {
         case!("doc-info", "--password before subcommand (global)", ["--password=secret", "doc-info", "@encrypted"], true, |o| assert!(o.has("PDF Knife fixture"))),
         case!("outline", "all levels", ["outline", "@outline"], true, |o| assert!(o.has("Part One") && o.has("Section 1.1") && o.has("Part Two"))),
         case!("outline", "--depth=0 (top level only)", ["outline", "@outline", "--depth=0"], true, |o| assert!(o.has("Part One") && !o.has("Section 1.1"))),
-        case!("outline", "no outline", ["outline", "@basic"], true, |o| assert!(o.has("no bookmark outline"))),
+        case!("outline", "no outline", ["outline", "@basic"], true, |o| assert!(o.has("این سند فاقد فهرست نشانک‌ها است."))),
         case!("obj", "--catalog", ["obj", "@basic", "--catalog"], true, |o| assert!(o.has("Catalog"))),
         case!("obj", "--trailer", ["obj", "@basic", "--trailer"], true, |o| assert!(o.has("Root"))),
         case!("obj", "--id=6 --stream", ["obj", "@basic", "--id=6", "--stream"], true, |o| assert!(o.has("Hello PDF Knife"))),
@@ -407,7 +407,7 @@ fn cases() -> Vec<Case> {
         case!("text-info", "--page=3", ["text-info", "@basic", "--page=3"], true, |o| assert!(o.has("page 3"))),
         case!("text-info", "--all-pages", ["text-info", "@basic", "--all-pages"], true, |o| assert!(o.has("page 5"))),
         case!("text-info", "Persian text in logical order (port fix)", ["text-info", "@persian"], true, |o| {
-            assert!(o.has("\"نقشه مفهومی و نمودار درختی\"") && o.has("\"آسه (اکسون)\"") && o.has("[unmapped: 4"), "{}", o.text);
+            assert!(o.has("\"نقشه مفهومی و نمودار درختی\"") && o.has("\"آسه (اکسون)\"") && o.has("[نگاشت‌نشده: 4"), "{}", o.text);
         }),
         case!("analyze", "Persian text in logical order (port fix)", ["analyze", "@persian"], true, |o| {
             assert!(o.has("زیست یازدهم") && !o.has("مهدزای تسیز"), "{}", o.text);
@@ -420,7 +420,7 @@ fn cases() -> Vec<Case> {
         case!("inspect", "--pages=1-2", ["inspect", "@basic", "--pages=1-2", "--text"], true, |o| assert!(o.has("Hello"))),
         case!("inspect", "--all-pages", ["inspect", "@basic", "--all-pages"], true, |_| {}),
         case!("page-info", "show", ["page-info", "@basic"], true, |o| assert!(o.has("MediaBox") && o.has("595"))),
-        case!("page-info", "--rotate --page=2", ["page-info", "@basic", "--rotate", "--page=2"], true, |o| assert!(o.has("Rotate"))),
+        case!("page-info", "--rotate --page=2", ["page-info", "@basic", "--rotate", "--page=2"], true, |o| assert!(o.has("چرخش"))),
         case!("page-info", "--set-box CropBox --rect … -o", ["page-info", "@basic", "--set-box=CropBox", "--rect", "10", "20", "500", "800", "--output=@out:o.pdf"], true, |o| {
             let d = o.doc("o.pdf");
             let cb: Vec<f32> = page_dict(&d, 1).get(b"CropBox").unwrap().as_array().unwrap().iter().map(|v| v.as_float().unwrap()).collect();
@@ -475,7 +475,7 @@ fn cases() -> Vec<Case> {
         case!("replace", "empty --new deletes", ["replace", "@basic", "@out:o.pdf", "--old=CONFIDENTIAL"], true, |o| assert!(!content(&o.doc("o.pdf"), 1).contains("CONFIDENTIAL"))),
         case!("replace", "no match writes nothing", ["replace", "@basic", "@out:o.pdf", "--old=ZZZ-NOT-THERE"], true, |o| {
             assert!(!o.path("o.pdf").exists());
-            assert!(o.has("No matching text"));
+            assert!(o.has("متنی منطبق پیدا نشد"));
         }),
         case!("patch-op", "--operator check + --operands", ["patch-op", "-i", "@basic", "-o", "@out:o.pdf", "--index=1", "--operator=Tf", "--operands=/F1", "--operands=30"], true, |o| {
             assert!(content(&o.doc("o.pdf"), 1).contains("/F1 30 Tf"));
@@ -563,7 +563,7 @@ fn cases() -> Vec<Case> {
         case!("auto-outline", "one bookmark per page (default prefix)", ["auto-outline", "@book", "@out:o.pdf"], true, |o| {
             let t = outline_titles(&o.doc("o.pdf"));
             assert_eq!(t.len(), 4);
-            assert!(t[0].contains('1') && t[0].starts_with("Page "), "{t:?}");
+            assert!(t[0].contains('1') && t[0].starts_with("صفحه "), "{t:?}"); // 0.3.2: Persian by default
         }),
         case!("auto-outline", "--title-prefix=Page", ["auto-outline", "@book", "@out:o.pdf", "--title-prefix=Page"], true, |o| {
             assert!(outline_titles(&o.doc("o.pdf"))[0].starts_with("Page"));
@@ -632,8 +632,9 @@ const PORT_ONLY_COMMANDS: &[&str] = &["auto-clean"];
 ///   F2 streams without /Filter (uncompressed) made commands fail or detectors skip them
 ///   F3 sanitize (default mode) removed annotations before flattening forms → values lost
 ///   F4 patch-op / insert-op on an XObject/object stream left a stale /Length → corrupt output
-///   F5 (0.3.1) English instead of Chinese: default `auto-outline --title-prefix` is "Page" and
-///      titles are "<prefix> N" (upstream: "第 N 页", and "<prefix> N 页" for any prefix)
+///   F5 (0.3.1/0.3.2) no Chinese: the default `auto-outline --title-prefix` follows the output
+///      language ("صفحه" by default, "Page" with --lang en) and titles are "<prefix> N"
+///      (upstream: "第 N 页", and "<prefix> N 页" for any prefix)
 ///   F6 (0.3.1) text in logical order (RTL-aware line assembly, font widths, CTM) — only changes
 ///      text output, and files that are built from page text (auto-outline titles)
 const PORT_FIX_CASES: &[(&str, &str, &str)] = &[
@@ -748,8 +749,36 @@ fn every_command_works_through_the_bridge() {
         } else if let Some(msg) = check {
             problem = Some(format!("check failed: {msg}\n--- output ---\n{text}"));
         } else if cjk(&text) && !c.args.iter().any(|a| cjk(a)) {
-            // 0.3.1: every message of the core is English (the app shows its own Persian UI)
             problem = Some(format!("Chinese text in the output\n--- output ---\n{text}"));
+        } else if let Some(leak) = common::i18n_leak(&text, common::Leak::EnglishInPersian) {
+            // 0.3.2: Persian is the default output language — no English message may be left
+            problem = Some(format!("English message text in the Persian output: {leak:?}\n--- output ---\n{text}"));
+        }
+
+        // 0.3.2: the same run with --lang=en: same exit status and the same files (except the
+        // language-dependent default bookmark titles), and English messages only
+        if problem.is_none() {
+            let edir = root.join(format!("en{n:03}"));
+            prepare(&edir, &fixtures);
+            let mut eargs = resolve(&edir, &fixtures, &c.args);
+            eargs.push("--lang=en".into());
+            let (ecode, etext) = run_bridge(&eargs, &edir);
+            if (ecode == 0) != (code == 0) {
+                problem = Some(format!("--lang=en: exit {ecode} vs {code}\n{etext}"));
+            } else if let Some(leak) = common::i18n_leak(&etext, common::Leak::PersianInEnglish) {
+                problem = Some(format!("--lang=en: Persian message text in the English output: {leak:?}\n{etext}"));
+            } else if code == 0 && port_fix(c.cmd, c.name).is_none_or(|f| !f.contains("F5")) {
+                // reports name their input/output paths: compare with the case directory masked
+                let mask = |m: BTreeMap<String, Vec<u8>>, d: &Path| -> BTreeMap<String, Vec<u8>> {
+                    let d = d.to_string_lossy().to_string();
+                    m.into_iter().map(|(k, v)| (k, String::from_utf8_lossy(&v).replace(&d, "<DIR>").into_bytes())).collect()
+                };
+                let (a, b) = (mask(produced(&dir, &fixtures), &dir), mask(produced(&edir, &fixtures), &edir));
+                if a != b {
+                    problem = Some(format!("--lang=en produced different files: {:?} vs {:?}", a.keys().collect::<Vec<_>>(), b.keys().collect::<Vec<_>>()));
+                }
+            }
+            let _ = std::fs::remove_dir_all(&edir);
         }
 
         let mut parity = serde_json::Value::Null;
@@ -845,8 +874,13 @@ fn help_works_for_every_subcommand() {
         let name = sub.get_name().to_string();
         let (code, text) = run_bridge(&[name.clone(), "--help".into()], &dir);
         assert_eq!(code, 0, "{name} --help: {text}");
-        assert!(text.contains("Usage"), "{name}: {text}");
+        assert!(text.contains("استفاده:"), "{name}: {text}");
         assert!(!text.chars().any(|ch| ('\u{4E00}'..='\u{9FFF}').contains(&ch)), "{name} --help contains Chinese: {text}");
+        assert!(common::i18n_leak(&text, common::Leak::EnglishInPersian).is_none(), "{name} --help has English text: {text}");
+        let (code, text) = run_bridge(&[name.clone(), "--help".into(), "--lang=en".into()], &dir);
+        assert_eq!(code, 0, "{name} --help --lang=en: {text}");
+        assert!(text.contains("Usage:"), "{name}: {text}");
+        assert!(common::i18n_leak(&text, common::Leak::PersianInEnglish).is_none(), "{name} --help --lang=en has Persian: {text}");
     }
     let (code, text) = run_bridge(&["--version".into()], &dir);
     assert_eq!(code, 0);

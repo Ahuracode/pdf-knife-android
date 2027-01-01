@@ -31,6 +31,7 @@ Every command and option is also explained in the in-app **Guide** (Persian + En
 | CLI option | Android control | Status |
 |---|---|---|
 | `--password` | Password field (in “Options” on every tool form, and usable in Raw command) | ✅ |
+| `--lang` | Password field (in “Options” on every tool form, and usable in Raw command) | ✅ |
 | `--help`, `--version` | **Help** button on every tool; Raw command (`--help`, `--version`) | ✅ |
 
 ## Smart one-click
@@ -410,7 +411,7 @@ Generate bookmarks for a PDF without one (one per page, or from detected heading
 |---|---|---|---|
 | `<INPUT>` (positional) | in_file, required | File picker (Storage Access Framework) — “Input PDF” | ✅ |
 | `<OUTPUT>` (positional) | out_file, required, default `output.pdf` | Output file-name field → result saved via “Save” (SAF) / Share — “Output PDF file name” | ✅ |
-| `--title-prefix` | text, default `Page` | Text field — “Title prefix” | ✅ |
+| `--title-prefix` | text | Text field — “Title prefix” | ✅ |
 | `--detect-headings` | switch | Switch — “Detect page headings as titles” | ✅ |
 | `--hierarchical` | switch | Switch — “Hierarchical (chapter/section numbering)” | ✅ |
 | `--preview-headings` | switch | Switch — “Preview headings only (no output)” | ✅ |

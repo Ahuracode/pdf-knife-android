@@ -811,3 +811,85 @@ pub fn write_all(dir: &Path) -> std::collections::BTreeMap<&'static str, PathBuf
     m.insert("stream", st);
     m
 }
+
+// ------------------------------------------------------------------ i18n (0.3.2) ---
+
+/// Which language must not show up in a run's output.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Leak {
+    /// Persian output (the default) that still contains English message text.
+    EnglishInPersian,
+    /// `--lang en` output that contains Persian message text.
+    PersianInEnglish,
+}
+
+fn catalog() -> &'static Vec<(String, String)> {
+    static CAT: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    CAT.get_or_init(|| {
+        let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../core/i18n/fa.json");
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+        v["strings"].as_object().unwrap().iter().map(|(k, v)| (k.clone(), v.as_str().unwrap().to_string())).collect()
+    })
+}
+
+/// The literal pieces of a catalog text (placeholders removed), trimmed.
+fn fragments(s: &str) -> Vec<String> {
+    let mut out = vec![];
+    let mut cur = String::new();
+    let mut depth = 0;
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '{' if chars.peek() == Some(&'{') => {
+                chars.next();
+                cur.push('{');
+            }
+            '}' if depth == 0 && chars.peek() == Some(&'}') => {
+                chars.next();
+                cur.push('}');
+            }
+            '{' => {
+                depth += 1;
+                out.push(std::mem::take(&mut cur));
+            }
+            '}' if depth > 0 => depth -= 1,
+            _ if depth > 0 => {}
+            '\n' => out.push(std::mem::take(&mut cur)),
+            _ => cur.push(c),
+        }
+    }
+    out.push(cur);
+    out.into_iter().map(|f| f.trim().to_string()).filter(|f| !f.is_empty()).collect()
+}
+
+fn english_words(s: &str) -> usize {
+    s.split(|c: char| !c.is_ascii_alphabetic()).filter(|w| w.len() >= 3).count()
+}
+
+fn is_persian(c: char) -> bool {
+    ('\u{0600}'..='\u{06FF}').contains(&c)
+}
+
+/// A message fragment of the other language found in `text`, if any.
+pub fn i18n_leak(text: &str, which: Leak) -> Option<String> {
+    let all_fa: String = catalog().iter().map(|(_, f)| f.as_str()).collect::<Vec<_>>().join("\n");
+    for (en, fa) in catalog() {
+        match which {
+            Leak::EnglishInPersian => {
+                for f in fragments(en) {
+                    if f.len() >= 10 && english_words(&f) >= 2 && !all_fa.contains(&f) && text.contains(&f) {
+                        return Some(f);
+                    }
+                }
+            }
+            Leak::PersianInEnglish => {
+                for f in fragments(fa) {
+                    if f.chars().filter(|&c| is_persian(c)).count() >= 6 && text.contains(&f) {
+                        return Some(f);
+                    }
+                }
+            }
+        }
+    }
+    None
+}

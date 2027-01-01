@@ -441,7 +441,7 @@ pub fn text_info(
         vec![page]
     };
     for cur_page in pages_to_run {
-        println!("\n====== Page {} ======", cur_page);
+        println!("{}", tr!("\n====== Page {} ======", cur_page));
         let page_id = get_page_id(&doc, cur_page)?;
         let fonts = build_font_table(&doc, page_id);
         let lines = assemble_lines(&page_fragments(&doc, page_id)?);
@@ -464,7 +464,7 @@ pub fn text_info(
                 line.text
             );
             if line.unmapped > 0 {
-                println!("      [unmapped: {} glyph(s) shown as U+FFFD — no Unicode mapping in the font]", line.unmapped);
+                println!("{}", tr!("      [unmapped: {} glyph(s) shown as U+FFFD — no Unicode mapping in the font]", line.unmapped));
                 for f in &line.fonts {
                     if let Some(e) = unmapped_fonts.iter_mut().find(|e| &e.0 == f) {
                         e.1 += line.unmapped;
@@ -476,12 +476,12 @@ pub fn text_info(
         }
         if !unmapped_fonts.is_empty() {
             let total: usize = unmapped_fonts.iter().map(|e| e.1).sum();
-            println!("  ⚠️  {} glyph(s) on this page have no Unicode mapping (shown as U+FFFD):", total);
+            println!("{}", tr!("  ⚠️  {} glyph(s) on this page have no Unicode mapping (shown as U+FFFD):", total));
             for (f, _) in &unmapped_fonts {
                 let why = match fonts.get(f) {
-                    Some(d) if !d.has_to_unicode && !d.fallback_used => "the font has no /ToUnicode map and no usable glyph names",
-                    Some(_) => "the font's /ToUnicode map (and embedded font data) do not cover these glyphs",
-                    None => "font not found in the page resources",
+                    Some(d) if !d.has_to_unicode && !d.fallback_used => tr!("the font has no /ToUnicode map and no usable glyph names"),
+                    Some(_) => tr!("the font's /ToUnicode map (and embedded font data) do not cover these glyphs"),
+                    None => tr!("font not found in the page resources"),
                 };
                 println!("      /{}: {}", f, why);
             }
@@ -510,24 +510,24 @@ pub fn inspect(
         let show_all = !show_annots && !show_resources && !show_raw && !show_text;
 
         println!("\n========================================================");
-        println!("          PDF page audit report (page {})", cur_page);
+        println!("{}", tr!("          PDF page audit report (page {})", cur_page));
         println!("========================================================");
 
         if show_all || show_raw {
             let raw = doc.get_page_content(page_id)?;
-            println!("\n[1. Raw data summary]");
-            println!("  - Content stream size: {} bytes", raw.len());
-            println!(
+            println!("{}", tr!("\n[1. Raw data summary]"));
+            println!("{}", tr!("  - Content stream size: {} bytes", raw.len()));
+            println!("{}", tr!(
                 "  - Contents reference: {:?}",
                 page_dict
                     .get(b"Contents")
                     .map(|c| format!("{:?}", c))
-                    .unwrap_or("embedded directly".into())
-            );
+                    .unwrap_or_else(|_| tr!("embedded directly"))
+            ));
         }
 
         if show_all || show_text {
-            println!("\n[2. Text and positions]");
+            println!("{}", tr!("\n[2. Text and positions]"));
             for frag in page_fragments(&doc, page_id)? {
                 let txt = crate::text_order::fragment_text(&frag.units);
                 let txt = txt.trim();
@@ -538,7 +538,7 @@ pub fn inspect(
         }
 
         if show_all || show_annots {
-            println!("\n[3. Annotation text]");
+            println!("{}", tr!("\n[3. Annotation text]"));
             if let Ok(arr) = page_dict.get(b"Annots").and_then(|o| o.as_array()) {
                 for (i, obj) in arr.iter().enumerate() {
                     if let Ok(id) = obj.as_reference()
@@ -561,12 +561,12 @@ pub fn inspect(
                     }
                 }
             } else {
-                println!("  No annotations.");
+                println!("{}", tr!("  No annotations."));
             }
         }
 
         if show_all || show_resources {
-            println!("\n[4. Resource integrity check]");
+            println!("{}", tr!("\n[4. Resource integrity check]"));
             if let Ok(res) = resolve_resources(&doc, page_id) {
                 let raw = doc.get_page_content(page_id)?;
                 let content = Content::decode(&raw)?;
@@ -581,9 +581,9 @@ pub fn inspect(
                 let defined = res.get(b"Font").and_then(|f| f.as_dict()).ok();
                 for font in &used {
                     match defined {
-                        Some(d) if d.has(font.as_bytes()) => println!("  ✅ Font /{} OK.", font),
-                        Some(_) => println!("  ❌ Font /{} is not defined in the resource dictionary!", font),
-                        None => println!("  ❌ No font resources, but the content stream uses /{}.", font),
+                        Some(d) if d.has(font.as_bytes()) => println!("{}", tr!("  ✅ Font /{} OK.", font)),
+                        Some(_) => println!("{}", tr!("  ❌ Font /{} is not defined in the resource dictionary!", font)),
+                        None => println!("{}", tr!("  ❌ No font resources, but the content stream uses /{}.", font)),
                     }
                 }
             }
@@ -597,5 +597,5 @@ fn get_page_id(doc: &Document, page: u32) -> anyhow::Result<lopdf::ObjectId> {
     doc.get_pages()
         .get(&page)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page))
+        .ok_or_else(|| anyhow::anyhow!("{}", tr!("page {} is out of range", page)))
 }

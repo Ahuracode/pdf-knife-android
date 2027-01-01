@@ -19,7 +19,7 @@ pub fn extract(
     let pages_to_run = crate::util::select_pages(&doc, page, &pages, all_pages)?;
     let multi = pages_to_run.len() > 1;
     if multi && output.is_some() {
-        anyhow::bail!("--output is not supported with several pages; omit it to print to stdout");
+        anyhow::bail!("{}", tr!("--output is not supported with several pages; omit it to print to stdout"));
     }
     for cur_page in &pages_to_run {
         let page_id = get_page_id(&doc, *cur_page)?;
@@ -28,13 +28,13 @@ pub fn extract(
         let text = String::from_utf8_lossy(&data);
         if let Some(ref path) = output {
             std::fs::write(path, &data)?;
-            println!("✅ Raw content stream (binary) exported.");
+            println!("{}", tr!("✅ Raw content stream (binary) exported."));
         } else {
-            println!(
+            println!("{}", tr!(
                 "\n====== Page {} content stream ({} bytes) ======",
                 cur_page,
                 data.len()
-            );
+            ));
             println!("{}", text);
         }
     }
@@ -61,7 +61,7 @@ pub fn import(
     }
     doc.change_page_content(page_id, content.into_bytes())?;
     crate::util::save_document(&mut doc, output_pdf)?;
-    println!("✅ Content stream imported.");
+    println!("{}", tr!("✅ Content stream imported."));
     Ok(())
 }
 
@@ -103,13 +103,13 @@ pub fn list_ops(
                 .and_then(|v| v.as_name())
                 .unwrap_or(b"");
             if subtype != b"Form" {
-                anyhow::bail!(
+                anyhow::bail!("{}", tr!(
                     "/{} is not a Form XObject (actual Subtype: /{})",
                     xobj_name,
                     String::from_utf8_lossy(subtype)
-                );
+                ));
             }
-            println!("\n--- Operators inside Form XObject /{} ---", xobj_name);
+            println!("{}", tr!("\n--- Operators inside Form XObject /{} ---", xobj_name));
             stream.decompressed_content_or_raw()?
         } else {
             doc.get_page_content(page_id)?
@@ -119,7 +119,7 @@ pub fn list_ops(
         let total = content.operations.len();
 
         if all_pages && xobject.is_none() {
-            println!("\n====== Page {} ======", cur_page);
+            println!("{}", tr!("\n====== Page {} ======", cur_page));
         }
 
         if offsets {
@@ -136,8 +136,8 @@ pub fn list_ops(
             }
             let mut sorted: Vec<_> = counts.iter().collect();
             sorted.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
-            println!("\n--- Page {} operator statistics ({} total) ---", cur_page, total);
-            println!("{:<10} | {:<6} | category", "operator", "count");
+            println!("{}", tr!("\n--- Page {} operator statistics ({} total) ---", cur_page, total));
+            println!("{}", tr!("{:<10} | {:<6} | category", "operator", "count"));
             println!("{}", "-".repeat(32));
             for (name, count) in &sorted {
                 println!("{:<10} | {:<6} | {}", name, count, category_for_op(name));
@@ -162,7 +162,7 @@ pub fn list_ops(
                 println!("{:<5} | {:<10} | {}", i, op.operator, ops_str);
                 printed += 1;
             }
-            println!("\n--- {} / {} operators printed ---", printed, total);
+            println!("{}", tr!("\n--- {} / {} operators printed ---", printed, total));
         }
 
         // xobject 只处理一次
@@ -222,7 +222,7 @@ fn offsets_view(
             .join(" --> ");
         println!("{} | {} | {}", col1, col2, col3);
     }
-    println!("\n--- Page {}: {} operations ---", page, groups.len());
+    println!("{}", tr!("\n--- Page {}: {} operations ---", page, groups.len()));
     Ok(())
 }
 
@@ -235,11 +235,11 @@ pub fn delete_ops(
     password: &Option<String>,
 ) -> anyhow::Result<()> {
     if range.len() < 2 {
-        anyhow::bail!("--range needs exactly 2 values, e.g. --range 10 20");
+        anyhow::bail!("{}", tr!("--range needs exactly 2 values, e.g. --range 10 20"));
     }
     let (rs, re) = (range[0], range[1]);
     if rs > re {
-        anyhow::bail!("--range start ({}) must not be greater than the end ({})", rs, re);
+        anyhow::bail!("{}", tr!("--range start ({}) must not be greater than the end ({})", rs, re));
     }
     let mut doc = crate::util::load_document(&input, password)?;
     let page_id = get_page_id(&doc, page)?;
@@ -247,7 +247,7 @@ pub fn delete_ops(
     let mut content = Content::decode(&raw)?;
     let total = content.operations.len();
     if re >= total {
-        anyhow::bail!("--range end ({}) exceeds the number of operators ({})", re, total);
+        anyhow::bail!("{}", tr!("--range end ({}) exceeds the number of operators ({})", re, total));
     }
     content.operations = content
         .operations
@@ -258,7 +258,7 @@ pub fn delete_ops(
         .collect();
     doc.change_page_content(page_id, content.encode()?)?;
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ Deleted the operators with index {}~{}.", rs, re);
+    println!("{}", tr!("✅ Deleted the operators with index {}~{}.", rs, re));
     Ok(())
 }
 
@@ -319,12 +319,12 @@ pub fn replace_content(
     if count > 0 {
         doc.change_page_content(page_id, content.encode()?)?;
         crate::util::save_document(&mut doc, output)?;
-        println!(
+        println!("{}", tr!(
             "✅ Replace done: {} text occurrence(s) changed. (Note: text that is not UTF-8 encoded in the stream may not match)",
             count
-        );
+        ));
     } else {
-        println!("⚠️ No matching text found.");
+        println!("{}", tr!("⚠️ No matching text found."));
     }
     Ok(())
 }
@@ -343,9 +343,9 @@ pub fn hex_view(
         let page_id = get_page_id(&doc, *cur_page)?;
         let data = doc.get_page_content(page_id)?;
         if multi {
-            println!("\n====== Page {} ======", cur_page);
+            println!("{}", tr!("\n====== Page {} ======", cur_page));
         }
-        println!("\nOffset     | Hex                                              | ASCII");
+        println!("{}", tr!("\nOffset     | Hex                                              | ASCII"));
         println!("{}", "-".repeat(75));
         for (i, chunk) in data.chunks(16).enumerate() {
             let hex = chunk
@@ -373,7 +373,7 @@ fn get_page_id(doc: &Document, page: u32) -> anyhow::Result<lopdf::ObjectId> {
     doc.get_pages()
         .get(&page)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page))
+        .ok_or_else(|| anyhow::anyhow!("{}", tr!("page {} is out of range", page)))
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -398,7 +398,7 @@ fn resolve_target(
             .keys()
             .find(|(n, _)| *n == num)
             .copied()
-            .ok_or_else(|| anyhow::anyhow!("object ID = {} not found", num))?;
+            .ok_or_else(|| anyhow::anyhow!("{}", tr!("object ID = {} not found", num)))?;
         return Ok(ContentTarget::Stream(oid));
     }
     let page_id = get_page_id(doc, page)?;
@@ -432,7 +432,7 @@ fn write_target(doc: &mut Document, target: &ContentTarget, data: Vec<u8>) -> an
                     // save the output object was corrupt and read back as a plain dictionary).
                     stream.set_plain_content(data);
                 }
-                _ => anyhow::bail!("object {} is not a stream", oid.0),
+                _ => anyhow::bail!("{}", tr!("object {} is not a stream", oid.0)),
             }
         }
     }
@@ -492,23 +492,23 @@ pub fn patch_op(
     let mut content = Content::decode(&raw)?;
     let total = content.operations.len();
     if index >= total {
-        anyhow::bail!(
+        anyhow::bail!("{}", tr!(
             "operator index {} is out of range ({} operators, index starts at 0)",
             index,
             total
-        );
+        ));
     }
 
     // 可选：校验操作符名称，防止误操作
     if let Some(ref expected) = operator {
         let actual = &content.operations[index].operator;
         if actual != expected {
-            anyhow::bail!(
+            anyhow::bail!("{}", tr!(
                 "the operator at index {} is '{}', not the expected '{}' (omit --operator to force)",
                 index,
                 actual,
                 expected
-            );
+            ));
         }
     }
 
@@ -527,13 +527,13 @@ pub fn patch_op(
         .map(crate::util::fmt_operand)
         .collect();
 
-    println!("Operator: {} (index {})", op_name, index);
-    println!("  before: {}", before.join("  "));
-    println!("  after:  {}", after.join("  "));
+    println!("{}", tr!("Operator: {} (index {})", op_name, index));
+    println!("{}", tr!("  before: {}", before.join("  ")));
+    println!("{}", tr!("  after:  {}", after.join("  ")));
 
     write_target(&mut doc, &target, content.encode()?)?;
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ Operator changed.");
+    println!("{}", tr!("✅ Operator changed."));
     Ok(())
 }
 
@@ -568,11 +568,11 @@ pub fn insert_op(
 
     content.operations.insert(insert_at, new_op);
 
-    println!("Inserted #{}: {}  {}", insert_at, operands.join("  "), operator);
-    println!("  {} operators before, {} now.", total, total + 1);
+    println!("{}", tr!("Inserted #{}: {}  {}", insert_at, operands.join("  "), operator));
+    println!("{}", tr!("  {} operators before, {} now.", total, total + 1));
 
     write_target(&mut doc, &target, content.encode()?)?;
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ Operator inserted.");
+    println!("{}", tr!("✅ Operator inserted."));
     Ok(())
 }

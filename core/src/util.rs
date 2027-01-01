@@ -260,7 +260,7 @@ pub fn fmt_operand(o: &Object) -> String {
             });
             format!("({})", decoded)
         }
-        Object::Array(a) => format!("[..{} items]", a.len()),
+        Object::Array(a) => tr!("[..{} items]", a.len()),
         other => format!("{:?}", other),
     }
 }
@@ -302,12 +302,12 @@ pub fn parse_pages(s: &str) -> anyhow::Result<Vec<u32>> {
         if part.contains('-') {
             let range: Vec<&str> = part.split('-').collect();
             if range.len() != 2 {
-                anyhow::bail!("invalid page range: {}", part);
+                anyhow::bail!("{}", tr!("invalid page range: {}", part));
             }
             let start: u32 = range[0].trim().parse()?;
             let end: u32 = range[1].trim().parse()?;
             if start > end {
-                anyhow::bail!("page range start is after its end: {}", part);
+                anyhow::bail!("{}", tr!("page range start is after its end: {}", part));
             }
             for p in start..=end {
                 result.push(p);
@@ -329,7 +329,7 @@ pub fn select_pages(
     all_pages: bool,
 ) -> anyhow::Result<Vec<u32>> {
     if all_pages && pages.is_some() {
-        anyhow::bail!("--all-pages and --pages cannot be used together");
+        anyhow::bail!("{}", tr!("--all-pages and --pages cannot be used together"));
     }
 
     let mut selected: Vec<u32> = if all_pages {
@@ -341,13 +341,13 @@ pub fn select_pages(
     };
 
     if selected.is_empty() {
-        anyhow::bail!("no pages selected");
+        anyhow::bail!("{}", tr!("no pages selected"));
     }
 
     let total = doc.get_pages().len() as u32;
     for p in &selected {
         if *p < 1 || *p > total {
-            anyhow::bail!("page {} is outside 1~{}", p, total);
+            anyhow::bail!("{}", tr!("page {} is outside 1~{}", p, total));
         }
     }
 

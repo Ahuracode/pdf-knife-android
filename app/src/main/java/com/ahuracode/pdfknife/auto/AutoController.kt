@@ -113,7 +113,7 @@ class AutoController(private val app: Application, private val scope: CoroutineS
                 val r = runCore("auto-clean (analysis)", args, listOf(FileInfo("input", f.name, f.file.length(), f.path)))
                 steps[steps.lastIndex] = step.copy(exitCode = r.exitCode, durationMs = r.durationMs)
                 if (r.exitCode != 0 || !json.isFile) {
-                    error = r.output.lineSequence().filter { it.startsWith("Error") || it.startsWith("PANIC") }.joinToString("\n").ifEmpty { r.output.takeLast(600) }
+                    error = r.output.lineSequence().filter { PdfKnife.isErrorLine(it) }.joinToString("\n").ifEmpty { r.output.takeLast(600) }
                     phase = AutoPhase.SETUP
                     return@launch
                 }
@@ -216,7 +216,7 @@ class AutoController(private val app: Application, private val scope: CoroutineS
                     AppLog.run("auto-clean", args, r.exitCode, r.output, r.truncated, r.durationMs, files, report = mdText)
                 }
                 if (parsed == null) {
-                    error = r.output.lineSequence().filter { it.startsWith("Error") || it.startsWith("PANIC") }.joinToString("\n").ifEmpty { r.output.takeLast(600) }
+                    error = r.output.lineSequence().filter { PdfKnife.isErrorLine(it) }.joinToString("\n").ifEmpty { r.output.takeLast(600) }
                     phase = AutoPhase.RESULTS
                     return@launch
                 }

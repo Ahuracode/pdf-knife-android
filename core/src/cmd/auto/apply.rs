@@ -296,14 +296,14 @@ pub fn apply_strategy(doc: &mut Document, c: &Candidate, st: Strategy, prm: &Par
                     return Ok(false);
                 }
                 let pat = pats.into_iter().collect::<Vec<_>>().join("|");
-                println!("  · core remove-watermark --stream-search \"{pat}\" --pages {pages_s}");
+                println!("{}", tr!("  · core remove-watermark --stream-search \"{pat}\" --pages {pages_s}"));
                 crate::cmd::watermark::remove_watermark(
                     tin.clone(), tout.clone(), Some(pages_s.clone()), false, 1, false, false, false, false, false, false, false, false, 0.8, prm.keywords.clone(), false, Some(pat), false, None, None, &None,
                 )?;
                 best = Document::load(&tout).ok();
             } else {
                 for t in [0.8f32, 0.5, 0.3] {
-                    println!("  · core remove-watermark (8 detectors) --opacity-threshold {t} --pages {pages_s}");
+                    println!("{}", tr!("  · core remove-watermark (8 detectors) --opacity-threshold {t} --pages {pages_s}"));
                     if crate::cmd::watermark::remove_watermark(
                         tin.clone(), tout.clone(), Some(pages_s.clone()), false, 1, false, false, false, false, false, false, false, false, t, prm.keywords.clone(), false, None, false, None, None, &None,
                     )
@@ -382,7 +382,7 @@ pub fn search(orig: &Document, sel: &[Candidate], prm: &Params, max_passes: u32,
             break;
         }
         passes = pass;
-        println!("Pass {pass}: {} candidate(s) to remove", todo.len());
+        println!("{}", tr!("Pass {pass}: {} candidate(s) to remove", todo.len()));
         let mut beam = vec![State { doc: current.clone(), score: 0.0, used: vec![] }];
         let mut progress = false;
         for c in &todo {
@@ -424,7 +424,7 @@ pub fn search(orig: &Document, sel: &[Candidate], prm: &Params, max_passes: u32,
                             next.push(State { doc: d, score: st.score + obj, used });
                         }
                     }
-                    println!(
+                    println!("{}", tr!(
                         "  {} {:<18} applied={} removed={} remaining={} damage={}+{} → {}",
                         c.id,
                         strat.label(),
@@ -433,8 +433,8 @@ pub fn search(orig: &Document, sel: &[Candidate], prm: &Params, max_passes: u32,
                         att.remaining,
                         att.damage_blocks,
                         att.damage_texts,
-                        if att.accepted { "kept in beam" } else { "rolled back" }
-                    );
+                        if att.accepted { tr!("kept in beam") } else { tr!("rolled back") }
+                    ));
                     let full = att.accepted && att.remaining == 0;
                     attempts.push(att);
                     if full {
@@ -462,7 +462,7 @@ pub fn search(orig: &Document, sel: &[Candidate], prm: &Params, max_passes: u32,
         let body = body_sig(&an, &sel_refs, prm.tol);
         let (db, dt) = damage(&body0, &body, None);
         if db + dt > 0 || best.doc.get_pages().len() != orig.get_pages().len() {
-            println!("Pass {pass}: body changed ({db} blocks, {dt} text runs) → pass rolled back");
+            println!("{}", tr!("Pass {pass}: body changed ({db} blocks, {dt} text runs) → pass rolled back"));
             rolled.push(pass);
             continue;
         }
@@ -475,7 +475,7 @@ pub fn search(orig: &Document, sel: &[Candidate], prm: &Params, max_passes: u32,
         current = best.doc;
         remaining = sel.iter().map(|c| (c.id.clone(), locate(&an, c, prm.tol).len())).collect();
         let left: usize = remaining.values().sum();
-        println!("Pass {pass}: re-analysis → {left} occurrence(s) left");
+        println!("{}", tr!("Pass {pass}: re-analysis → {left} occurrence(s) left"));
         if left == 0 || !progress {
             if !progress {
                 // nothing new could be applied; further passes would repeat the same search

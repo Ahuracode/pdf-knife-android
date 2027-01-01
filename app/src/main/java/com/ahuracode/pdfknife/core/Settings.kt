@@ -26,6 +26,12 @@ object Settings {
     fun language(ctx: Context): String = prefs(ctx).getString(KEY_LANGUAGE, "") ?: ""
     fun setLanguage(ctx: Context, tag: String) = prefs(ctx).edit().putString(KEY_LANGUAGE, tag).commit()
 
+    /**
+     * Output language of the native core (`--lang`): Persian unless English was chosen as the
+     * in-app language (the system default also gives Persian core reports).
+     */
+    fun coreLanguage(ctx: Context): String = if (language(ctx) == "en") "en" else "fa"
+
     /** Context whose resources use the in-app language (if one is chosen). */
     fun wrap(base: Context): Context {
         val tag = language(base)

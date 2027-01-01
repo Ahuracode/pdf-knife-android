@@ -84,7 +84,7 @@ fn smoke() {
 
     let (c, s) = run(&["list-ops", "--bogus"], &dir);
     assert_eq!(c, 1);
-    assert!(s.contains("Error"), "{s}");
+    assert!(s.contains("خطا"), "{s}");
 
     let (c, s) = run(&["obj", "/does/not/exist.pdf", "--catalog"], &dir);
     assert_eq!(c, 1, "{s}");
@@ -96,13 +96,15 @@ fn native_panic_is_caught_and_logged() {
     let dir = std::env::temp_dir().join(format!("pdfknife-panic-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("log.txt");
+    pdf_knife::i18n::set_lang(pdf_knife::i18n::Lang::Fa);
     for verbose in [false, true] {
         pdfknife::set_verbose(verbose);
         let code = pdfknife::run_captured_with(|| panic!("boom from test"), log.to_str().unwrap());
         assert_eq!(code, pdfknife::EXIT_PANIC);
         let text = std::fs::read_to_string(&log).unwrap();
-        assert!(text.contains("PANIC (native core)") && text.contains("boom from test"), "{text}");
-        assert_eq!(text.contains("Backtrace:"), verbose, "{text}");
+        // "PANIC" stays untranslated (the app recognizes failed runs by it); the rest is Persian
+        assert!(text.contains("PANIC (هستهٔ بومی)") && text.contains("boom from test"), "{text}");
+        assert_eq!(text.contains("ردیابی پشته (backtrace):"), verbose, "{text}");
     }
     pdfknife::set_verbose(false);
     // the bridge keeps working after a panic

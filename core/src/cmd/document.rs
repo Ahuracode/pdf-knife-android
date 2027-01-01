@@ -6,22 +6,22 @@ use std::path::PathBuf;
 
 pub fn doc_info(input: PathBuf, password: &Option<String>) -> anyhow::Result<()> {
     let doc = crate::util::load_document(&input, password)?;
-    println!("\n--- Document information ---");
-    println!("  PDF version : {}", doc.version);
-    println!("  Pages       : {}", doc.get_pages().len());
-    println!("  Objects     : {}", doc.objects.len());
-    println!(
+    println!("{}", tr!("\n--- Document information ---"));
+    println!("{}", tr!("  PDF version : {}", doc.version));
+    println!("{}", tr!("  Pages       : {}", doc.get_pages().len()));
+    println!("{}", tr!("  Objects     : {}", doc.objects.len()));
+    println!("{}", tr!(
         "  Encrypted   : {}",
         if doc.trailer.get(b"Encrypt").is_ok() {
-            "✅ yes"
+            tr!("✅ yes")
         } else {
-            "❌ no"
+            tr!("❌ no")
         }
-    );
+    ));
 
     if let Ok(info_id) = doc.trailer.get(b"Info").and_then(|i| i.as_reference()) {
         if let Ok(info) = doc.get_object(info_id)?.as_dict() {
-            println!("\n  [Info dictionary]");
+            println!("{}", tr!("\n  [Info dictionary]"));
             for (k, v) in info {
                 let key = String::from_utf8_lossy(k);
                 let val = match v {
@@ -32,13 +32,13 @@ pub fn doc_info(input: PathBuf, password: &Option<String>) -> anyhow::Result<()>
             }
         }
     } else {
-        println!("  Info        : none");
+        println!("{}", tr!("  Info        : none"));
     }
 
     if let Ok(root_id) = doc.trailer.get(b"Root").and_then(|r| r.as_reference())
         && let Ok(root) = doc.get_object(root_id)?.as_dict()
     {
-        println!("\n  [Catalog summary]");
+        println!("{}", tr!("\n  [Catalog summary]"));
         for key in &[
             b"PageLayout".as_ref(),
             b"PageMode",
@@ -68,7 +68,7 @@ pub fn outline(
     let outline_id = match root.get(b"Outlines").and_then(|o| o.as_reference()) {
         Ok(id) => id,
         Err(_) => {
-            println!("This document has no bookmark outline.");
+            println!("{}", tr!("This document has no bookmark outline."));
             return Ok(());
         }
     };
@@ -77,12 +77,12 @@ pub fn outline(
         .get(b"Count")
         .and_then(|c| c.as_i64())
         .unwrap_or(0);
-    println!("--- Bookmark outline ({} top-level items) ---", count);
+    println!("{}", tr!("--- Bookmark outline ({} top-level items) ---", count));
 
     if let Ok(first_id) = outline_dict.get(b"First").and_then(|f| f.as_reference()) {
         print_outline_node(&doc, first_id, 0, depth)?;
     } else {
-        println!("(the outline is empty)");
+        println!("{}", tr!("(the outline is empty)"));
     }
     Ok(())
 }
@@ -109,12 +109,12 @@ pub fn auto_outline(
 
     let has_outline = doc.get_object(root_id)?.as_dict()?.get(b"Outlines").is_ok();
     if has_outline && !force {
-        anyhow::bail!("the document already has an outline; pass --force to overwrite it");
+        anyhow::bail!("{}", tr!("the document already has an outline; pass --force to overwrite it"));
     }
 
     let pages = doc.get_pages();
     if pages.is_empty() {
-        anyhow::bail!("the document has no pages; cannot generate an outline");
+        anyhow::bail!("{}", tr!("the document has no pages; cannot generate an outline"));
     }
 
     let custom_patterns = CustomPatterns::compile(
@@ -141,14 +141,14 @@ pub fn auto_outline(
     };
     if entries.is_empty() {
         if detect_headings && !fallback_to_pages {
-            anyhow::bail!("no usable headings detected; lower --min-font-size or add --fallback-to-pages");
+            anyhow::bail!("{}", tr!("no usable headings detected; lower --min-font-size or add --fallback-to-pages"));
         }
         entries = build_page_outline_entries(&pages, &title_prefix);
     }
 
     if preview_headings {
         if !detect_headings {
-            anyhow::bail!("--preview-headings requires --detect-headings");
+            anyhow::bail!("{}", tr!("--preview-headings requires --detect-headings"));
         }
         print_heading_preview(&doc, &entries);
         return Ok(());
@@ -162,7 +162,7 @@ pub fn auto_outline(
     root.set("PageMode", Object::Name(b"UseOutlines".to_vec()));
 
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ Outline generated: {} bookmark(s).", entries.len());
+    println!("{}", tr!("✅ Outline generated: {} bookmark(s).", entries.len()));
     Ok(())
 }
 
@@ -192,7 +192,7 @@ fn print_outline_node(
         // 尝试获取目标页
         let dest_page = get_dest_page(doc, node);
         if let Some(pg) = dest_page {
-            println!("{}◆ {} → page {}", indent, title_str, pg);
+            println!("{}", tr!("{}◆ {} → page {}", indent, title_str, pg));
         } else {
             println!("{}◆ {}", indent, title_str);
         }
@@ -302,7 +302,7 @@ fn detect_outline_entries(
     for page_num in page_nums {
         let page_id = *pages_map
             .get(&page_num)
-            .ok_or_else(|| anyhow::anyhow!("page {} does not exist", page_num))?;
+            .ok_or_else(|| anyhow::anyhow!("{}", tr!("page {} does not exist", page_num)))?;
         let runs = crate::cmd::text::extract_page_text_runs(doc, page_num)?;
         let mut lines = merge_text_runs_into_lines(runs);
         lines = merge_multiline_candidates(lines);
@@ -781,20 +781,20 @@ fn compile_optional_regex(pattern: Option<&str>, flag: &str) -> anyhow::Result<O
     match pattern {
         Some(p) => Regex::new(p)
             .map(Some)
-            .map_err(|e| anyhow::anyhow!("{}: invalid regular expression: {}", flag, e)),
+            .map_err(|e| anyhow::anyhow!("{}", tr!("{}: invalid regular expression: {}", flag, e))),
         None => Ok(None),
     }
 }
 
 fn print_heading_preview(doc: &Document, entries: &[OutlineEntry]) {
     if entries.is_empty() {
-        println!("(no headings detected)");
+        println!("{}", tr!("(no headings detected)"));
         return;
     }
     for entry in entries {
         let page = page_from_ref(doc, entry.page_id).unwrap_or(0);
         let indent = "  ".repeat(entry.level.saturating_sub(1));
-        println!("{}[L{}] page {} {}", indent, entry.level, page, entry.title);
+        println!("{}", tr!("{}[L{}] page {} {}", indent, entry.level, page, entry.title));
     }
 }
 
@@ -804,7 +804,7 @@ fn write_outline_tree(
     entries: &[OutlineEntry],
 ) -> anyhow::Result<()> {
     if entries.is_empty() {
-        anyhow::bail!("no outline entries to write");
+        anyhow::bail!("{}", tr!("no outline entries to write"));
     }
 
     let ids: Vec<ObjectId> = (0..entries.len()).map(|_| next_object_id(doc)).collect();
@@ -935,12 +935,12 @@ pub fn sanitize(
     // ── 1. 去除加密权限 ────────────────────────────────────────
     if do_perms {
         let removed = sanitize_permissions(&mut doc);
-        report.push(format!(
+        report.push(tr!(
             "  Permissions : {}",
             if removed {
-                "✅ Encrypt / Perms removed"
+                tr!("✅ Encrypt / Perms removed")
             } else {
-                "— not encrypted (no Encrypt dictionary)"
+                tr!("— not encrypted (no Encrypt dictionary)")
             }
         ));
     }
@@ -948,15 +948,15 @@ pub fn sanitize(
     // ── 3. 展平表单（优先）或直接删除表单 ──────────────────────
     if do_flatten {
         let n = sanitize_flatten_forms(&mut doc)?;
-        report.push(format!("  Forms flattened: ✅ {} field(s), AcroForm removed", n));
+        report.push(tr!("  Forms flattened: ✅ {} field(s), AcroForm removed", n));
     } else if do_remove_forms
         && let Ok(root_id) = doc.trailer.get(b"Root").and_then(|o| o.as_reference())
         && let Ok(root) = doc.get_object_mut(root_id).and_then(|o| o.as_dict_mut())
     {
         if root.remove(b"AcroForm").is_some() {
-            report.push("  Forms removed: ✅ AcroForm deleted".to_string());
+            report.push(tr!("  Forms removed: ✅ AcroForm deleted"));
         } else {
-            report.push("  Forms removed: — no AcroForm".to_string());
+            report.push(tr!("  Forms removed: — no AcroForm"));
         }
     }
 
@@ -973,19 +973,19 @@ pub fn sanitize(
                 count += 1;
             }
         }
-        report.push(format!("  Annotations : ✅ Annots removed on {} page(s)", count));
+        report.push(tr!("  Annotations : ✅ Annots removed on {} page(s)", count));
     }
 
     // ── 4. 去除页面 / 目录交互动作 ────────────────────────────
     if do_actions {
         let n = sanitize_remove_actions(&mut doc)?;
-        report.push(format!("  Actions     : ✅ {} action(s)/trigger(s) removed", n));
+        report.push(tr!("  Actions     : ✅ {} action(s)/trigger(s) removed", n));
     }
 
     // ── 5. 删除数字签名 ───────────────────────────────────────
     if do_sigs {
         let n = sanitize_remove_signatures(&mut doc)?;
-        report.push(format!("  Signatures  : ✅ {} signature field(s)/annotation(s) removed", n));
+        report.push(tr!("  Signatures  : ✅ {} signature field(s)/annotation(s) removed", n));
     }
 
     // ── 6. 清理元数据 ─────────────────────────────────────────
@@ -997,11 +997,11 @@ pub fn sanitize(
             root.remove(b"Metadata");
             root.remove(b"Permissions");
         }
-        report.push("  Metadata    : ✅ Info / Metadata / Permissions cleared".to_string());
+        report.push(tr!("  Metadata    : ✅ Info / Metadata / Permissions cleared"));
     }
 
     crate::util::save_document(&mut doc, output)?;
-    println!("✨ sanitize done:");
+    println!("{}", tr!("✨ sanitize done:"));
     for line in &report {
         println!("{}", line);
     }

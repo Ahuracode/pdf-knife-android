@@ -370,7 +370,7 @@ object ToolSpecs {
             args = listOf(
                 ArgSpec(id = "input", kind = ArgKind.IN_FILE, label = R.string.arg_auto_outline_input, help = null, positional = true, required = true, mime = "application/pdf"),
                 ArgSpec(id = "output", kind = ArgKind.OUT_FILE, label = R.string.arg_auto_outline_output, help = null, positional = true, default = "output.pdf", required = true, ext = "pdf"),
-                ArgSpec(id = "title_prefix", kind = ArgKind.TEXT, label = R.string.arg_auto_outline_title_prefix, help = R.string.arg_auto_outline_title_prefix_help, flag = "--title-prefix", default = "Page"),
+                ArgSpec(id = "title_prefix", kind = ArgKind.TEXT, label = R.string.arg_auto_outline_title_prefix, help = R.string.arg_auto_outline_title_prefix_help, flag = "--title-prefix"),
                 ArgSpec(id = "detect_headings", kind = ArgKind.SWITCH, label = R.string.arg_auto_outline_detect_headings, help = null, flag = "--detect-headings"),
                 ArgSpec(id = "hierarchical", kind = ArgKind.SWITCH, label = R.string.arg_auto_outline_hierarchical, help = null, flag = "--hierarchical"),
                 ArgSpec(id = "preview_headings", kind = ArgKind.SWITCH, label = R.string.arg_auto_outline_preview_headings, help = null, flag = "--preview-headings"),
@@ -395,6 +395,7 @@ object ToolSpecs {
     /** Global options of the original CLI (available on every tool form). */
     val globalArgs: List<ArgSpec> = listOf(
         ArgSpec(id = "password", kind = ArgKind.TEXT, label = R.string.arg_global_password, help = null, flag = "--password", secret = true),
+        ArgSpec(id = "lang", kind = ArgKind.TEXT, label = R.string.arg_global_lang, help = R.string.arg_global_lang_help, flag = "--lang", choices = listOf("fa", "en")),
     )
 
     private val byCmd = tools.associateBy { it.cmd }

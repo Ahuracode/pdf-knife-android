@@ -74,7 +74,7 @@ Main uses:
 - **Surgical tools** for advanced users: edit content-stream operators directly.
 - **Organizing**: merge, delete/rotate/reorder pages, page boxes, automatic bookmarks.
 
-> Reports produced by the core keep the original wording (Chinese). This guide explains every option; frequent report terms are translated in the FAQ.
+> Since 0.3.2 every core message, report, error and `--help` text is in **Persian** by default; with the app language set to English (or `--lang en`) the core speaks English. This guide explains every option.
 
 <a id="quick-start"></a>
 
@@ -257,6 +257,7 @@ Command-line form of the **Smart Auto Remove** mode (the big button on the home 
 - **Markdown report** (`--report`, default `auto-clean-report.md`): Persian/English Markdown report: candidates, confidence and reasons, removals per page, passes and verification.
 - **JSON report** (`--json`, default `auto-clean.json`): Machine-readable JSON report (all features, contributions, boxes, result) — used by the app's result screens.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -315,6 +316,7 @@ By default only **page 1** is processed; turn on All pages for the whole documen
 - **Delete image resources by index** (`--res-del`): Delete page images by position (ordered by object number). `1,3-4` = 1st, 3rd, 4th; `-1` = last; `-1-3` = last three. Both the resource and its Do call are removed. Useful for opaque image watermarks (often the last image added).
 - **Keep (skip) image resources by index** (`--res-skip`): Images to keep, same format. If “Delete image resources” is empty, **all** images on the page except these are deleted (e.g. `-1` keeps only the last).
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -366,6 +368,7 @@ Prepares a PDF for publishing or safe archiving. With no switch on, **every** st
 - **Remove all annotations** (`--remove-annots`): Removes the Annots array of every page (notes, links, stamps, widgets).
 - **Clean metadata (Info / XMP / Perms)** (`--clean-meta`): Removes the Info dictionary (title, author, dates…) and the XMP metadata stream.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -398,6 +401,7 @@ A tree report of each page: text blocks, images, annotations, forms, graphics st
 - **Page range, e.g. 1,3,5-8** (`--pages`): Several pages in one expression, e.g. `1,3,5-8`. Cannot be combined with All pages. Duplicates and order do not matter.
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -431,6 +435,7 @@ Every resource of the page (fonts, images, forms, ExtGState…) with object ID, 
 - **Exact resource name (e.g. Im0, F1)** (`--name`): Only the resource with exactly this name, e.g. `Im0` or `F1`.
 - **Show resource stream summary** (`--show-stream`): With Exact resource name: prints that resource's stream content (e.g. a Form XObject's operators).
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife list-res --help`
 
@@ -449,6 +454,7 @@ Size, colour space, filter, SMask and byte size of each image. Take resource nam
 - **Page range, e.g. 1,3,5-8** (`--pages`): Several pages in one expression, e.g. `1,3,5-8`. Cannot be combined with All pages. Duplicates and order do not matter.
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife list-images --help`
 
@@ -467,6 +473,7 @@ All annotations with subtype, rectangle, flags and contents — tells you whethe
 - **Page range, e.g. 1,3,5-8** (`--pages`): Several pages in one expression, e.g. `1,3,5-8`. Cannot be combined with All pages. Duplicates and order do not matter.
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife list-annots --help`
 
@@ -488,6 +495,7 @@ Font encodings, ToUnicode presence and width tables — to diagnose garbled copi
 - **Show ToUnicode CMap summary** (`--cmap`): Prints the ToUnicode CMap (code → Unicode mapping).
 - **Show Widths table** (`--widths`): Prints the Widths table.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife font-info --help`
 
@@ -503,6 +511,7 @@ PDF version, page and object counts, encryption, Info dictionary and a Catalog s
 
 - **Input PDF** (positional, required): The PDF to work on. If you picked a “current PDF” on the home screen it is filled in automatically; use Choose/Change to pick another file.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife doc-info --help`
 
@@ -519,6 +528,7 @@ The bookmark tree with target pages.
 - **Input PDF** (positional, required): The PDF to work on. If you picked a “current PDF” on the home screen it is filled in automatically; use Choose/Change to pick another file.
 - **Max depth (blank = all)** (`--depth`): Maximum depth, counted from 0: `0` = top level only, `1` = two levels. Empty = all.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife outline --help`
 
@@ -538,6 +548,7 @@ Raw object browser. With no option it prints an overview.
 - **Show Catalog object** (`--catalog`): The Catalog (document root).
 - **Also show stream content** (`--stream`): For stream objects also print the decoded content.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife obj --help`
 
@@ -556,6 +567,7 @@ Hex + text dump of the page content stream; use it to find the bytes of a text f
 - **Page range, e.g. 1,3,5-8** (`--pages`): Several pages in one expression, e.g. `1,3,5-8`. Cannot be combined with All pages. Duplicates and order do not matter.
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife hex-view --help`
 
@@ -573,6 +585,7 @@ Every text run with (X, Y), font and size — tests whether text extraction work
 - **Page number (from 1)** (`--page` / `-p`, default `1`): Page number to work on, starting at 1 (default 1). Ignored when Page range or All pages is used.
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife text-info --help`
 
@@ -595,6 +608,7 @@ Combined inspection report; with no switch on, all checks run.
 - **Raw debug output** (`--raw`): Raw debug output.
 - **Check text** (`--text`): Check text and positions.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife inspect --help`
 
@@ -616,6 +630,7 @@ Shows every page box and the rotation. With Set box or Set rotation it changes t
 - **Show rotation info** (`--rotate`): Show rotation (always shown anyway; kept for compatibility).
 - **Set rotation (0/90/180/270)** (`--set-rotate`, `0` · `90` · `180` · `270`): New page rotation: 0, 90, 180 or 270 only.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife page-info --help`
 
@@ -639,6 +654,7 @@ The page's raw content stream. Without an output file it is shown on screen; wit
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Save raw stream to file (single page only)** (`--output` / `-o`, default `content.txt`): Save to a text file; not allowed together with several pages.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -668,6 +684,7 @@ Replaces a page's content entirely with a content-stream text file.
 - **Content-stream text file** (`--stream-file` / `-s`, required): Text file with PDF operators (usually an edited Extract output).
 - **Strip blank lines before import** (`--strip-whitespace`): Blank lines are removed before importing.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife import --help`
 
@@ -690,6 +707,7 @@ Every page operator with its index (from 0), category and operands — the indic
 - **Parse Form XObject (e.g. Fm0)** (`--xobject`): List the operators inside a Form XObject (e.g. `Fm0`) instead of the page.
 - **All pages** (`--all-pages`): Process every page of the document. Not together with Page range.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife list-ops --help`
 
@@ -711,6 +729,7 @@ Deletes the operators in an index range (indices from List operators).
 - **Range: start end** (`--range`): Start and end index (inclusive), e.g. `10` and `20`.
 - **Indices to skip (keep)** (`--skip`): Indices inside the range to keep, one per row.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife delete-ops --help`
 
@@ -733,6 +752,7 @@ Searches and replaces inside the page's Tj/TJ strings. If nothing matches, no ou
 - **New string (blank = delete)** (`--new`): Replacement; empty = delete the match.
 - **Regex mode** (`--regex` / `-r`): Old string is a regular expression (e.g. `page \d+`); New may use `$1`.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife replace --help`
 
@@ -757,6 +777,7 @@ Changes the operands of the operator at an index: colour, position, font size or
 - **New operands** (`--operands`): Operands in order, one per row: numbers `1` `0.5` `-10`, names `/F1`, text `Hello` (no parentheses), `true`/`false`, `null`.
 - **Target Form XObject (e.g. Fm0)** (`--xobject`): Work inside this Form XObject (e.g. `Fm0`) instead of the page stream.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -789,6 +810,7 @@ Inserts a new operator before the given index (0 = start; beyond the end = appen
 - **Operands** (`--operands`): Operands in order, one per row: numbers `1` `0.5` `-10`, names `/F1`, text `Hello` (no parentheses), `true`/`false`, `null`.
 - **Target Form XObject (e.g. Fm0)** (`--xobject`): Work inside this Form XObject (e.g. `Fm0`) instead of the page stream.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife insert-op --help`
 
@@ -810,6 +832,7 @@ Removes a resource from the page's Resources dictionary (calls in the content st
 - **Resource type** (`--res-type`, required, `XObject` · `Font` · `ExtGState` · `ColorSpace` · `Pattern` · `Shading` · `Properties`): Resource type: XObject, Font, ExtGState, ColorSpace, Pattern, Shading, Properties.
 - **Resource name (e.g. F1, Im0)** (`--res-name`, required): Resource name, e.g. `Im0` or `F1` (from List resources).
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife del-res --help`
 
@@ -828,6 +851,7 @@ Extracts one image. JPEGs are saved byte-for-byte; others as decoded raw pixel b
 - **Resource name (e.g. Im0)** (`--res-name`, required): Image resource name, e.g. `Im0` (from List images).
 - **Output image file name** (`--output` / `-o`, required, default `image.jpg`): Image file name; `.jpg` for JPEGs, e.g. `.raw` otherwise.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife extract-image --help`
 
@@ -849,6 +873,7 @@ Sets or deletes a key in any object's dictionary.
 - **Key (without /)** (`--key`, required): Key name without `/`, e.g. `Rotate`.
 - **Value** (`--value`, required): Value: integer `90`, real `0.5`, `true`/`false`, name `/Name`, string `"text"` (with quotes), `null`, or `delete` to remove the key.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife set-obj --help`
 
@@ -870,6 +895,7 @@ Merges several PDFs in list order into one file. Reorder with the up/down button
 - **Page ranges (e.g. 1,3,5-8)** (`--pages`): Rule: no rows = all pages of each file; **one** row = the same range for every file; **N** rows (N = number of files) = one range per file in order. Each row like `1,3,5-8`.
 - **Output PDF file name** (`--output` / `-o`, required, default `merged.pdf`): Name of the output file. It is created when you run; then tap Save on the result card to choose where to store it (or Share / Use as current PDF). The original file is never modified.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -898,6 +924,7 @@ Delete, rotate, keep or reorder pages. Order: **rotate** first (original numbers
 - **Keep only these pages** (`--keep`): Keep only these pages (others are deleted). When set, Delete is ignored.
 - **New page order (e.g. 3, 1, 2)** (`--reorder`): New order of all pages, one number per row, e.g. `3`, `1`, `2`.
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 ### Examples
 
@@ -921,7 +948,7 @@ Creates bookmarks for a PDF without an outline. Simple mode: one bookmark per pa
 
 - **Input PDF** (positional, required): The PDF to work on. If you picked a “current PDF” on the home screen it is filled in automatically; use Choose/Change to pick another file.
 - **Output PDF file name** (positional, required, default `output.pdf`): Name of the output file. It is created when you run; then tap Save on the result card to choose where to store it (or Share / Use as current PDF). The original file is never modified.
-- **Title prefix** (`--title-prefix`, default `Page`): Title prefix in one-bookmark-per-page mode. Default “Page” (→ “Page 1”); e.g. use `Chapter` or `صفحه`.
+- **Title prefix** (`--title-prefix`): Title prefix in one-bookmark-per-page mode. Default “Page” (→ “Page 1”); e.g. use `Chapter` or `صفحه`.
 - **Detect page headings as titles** (`--detect-headings`): Detect real headings from the page text.
 - **Hierarchical (chapter/section numbering)** (`--hierarchical`): Derive the level (chapter/section/subsection) from numbering (“Chapter 1”, “1.1”, “Section 2”) or font size to build a tree.
 - **Preview headings only (no output)** (`--preview-headings`): Only print the detected titles and levels, write nothing (with Detect headings).
@@ -933,6 +960,7 @@ Creates bookmarks for a PDF without an outline. Simple mode: one bookmark per pa
 - **Fall back to one bookmark per page** (`--fallback-to-pages`): If no heading is found, make one bookmark per page instead of failing.
 - **Force overwrite existing outline** (`--force`): Overwrite an existing outline (otherwise the command refuses).
 - **Document password (encrypted PDFs)** (`--password`): Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs.
+- **Report language** (`--lang`, `fa` · `en`): Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable.
 
 Equivalent command line: `pdf-knife auto-outline --help`
 
@@ -995,7 +1023,7 @@ Every run of every tool (successful or not) is stored permanently: time, tool, f
 
 **Exit code 101 (panic)** — the core hit an internal error on this file; the app keeps working. Enable verbose logging, run again and send the Markdown log export.
 
-**Reports** are in English since 0.3.1 (Chinese before). Persian/Arabic PDF text is shown in logical (right-to-left) order; glyphs the font gives no Unicode mapping for are shown as � and counted as “[unmapped: N]”.
+**Reports** follow the app language since 0.3.2: Persian by default, English when the app language is English (0.3.1: English; before: Chinese). Persian/Arabic PDF text is shown in logical (right-to-left) order; glyphs the font gives no Unicode mapping for are shown as � and counted as “[unmapped: N …]” (OCR is needed to recover them).
 
 <a id="license"></a>
 

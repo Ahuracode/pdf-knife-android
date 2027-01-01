@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the debug APK + its instrumented-test APK on the running emulator and run every
-# androidTest (AppUiTest, PersianRtlTest). Fails unless the runner reports "OK (N tests)".
+# androidTest (AppUiTest, AutoUiTest, PersianRtlTest, ScreenshotTest). Fails unless the runner reports "OK (N tests)".
 set -u
 mkdir -p emulator-results
 adb wait-for-device
@@ -13,6 +13,12 @@ adb logcat -c || true
 adb shell am instrument -w -r com.ahuracode.pdfknife.test/androidx.test.runner.AndroidJUnitRunner \
   > emulator-results/instrument-raw.txt 2>&1
 adb logcat -d > emulator-results/logcat.txt 2>&1 || true
+# README screenshots written by ScreenshotTest (debuggable APK → run-as can read its files)
+mkdir -p emulator-results/screenshots
+for f in $(adb shell run-as com.ahuracode.pdfknife ls files/screenshots 2>/dev/null | tr -d '\r'); do
+  adb exec-out run-as com.ahuracode.pdfknife cat "files/screenshots/$f" > "emulator-results/screenshots/$f"
+done
+ls -la emulator-results/screenshots || true
 python3 - <<'PY'
 import re
 raw = open("emulator-results/instrument-raw.txt", encoding="utf-8", errors="replace").read()

@@ -31,7 +31,7 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           else
-            echo "name=0.3.1-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "name=0.3.2-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
           echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
@@ -165,6 +165,13 @@ jobs:
           path: emulator-results/
           if-no-files-found: ignore
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: emulator-results/screenshots/*.png
+          if-no-files-found: ignore
+
   release:
     name: GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -183,7 +190,14 @@ jobs:
           body: |
             PDF Knife for Android — full port of [zeromoul/pdf-knife](https://github.com/zeromoul/pdf-knife) (MIT © 2026 molin).
 
-            **New in 0.3.1 — Persian text in the right order, English reports**
+            **New in 0.3.2 — Persian core output / خروجی فارسی هسته**
+            * Every message, report, error and `--help` of the core is Persian by default; `--lang en` (or `PDFKNIFE_LANG=en`) keeps English. JSON, numbers, paths, option and PDF names stay untranslated.
+            * Translated with Google Gemini, validated (placeholders, line breaks, option names) and reviewed; compile-time catalog (`tr!`) so no message can be left untranslated.
+            * The app runs the core in Persian unless the app language is English; new global option “Report language”.
+            * Redesigned README with real screenshots from the Android 11 emulator.
+            * همهٔ پیام‌ها و گزارش‌های هسته اکنون فارسی است؛ با `--lang en` انگلیسی.
+
+            **0.3.1 — Persian text in the right order, English reports**
             * Persian/Arabic PDF text (e.g. OCR'd scans) is no longer reversed: fragments of a line are merged right to left, numbers and Latin stay left-to-right, brackets fixed, Arabic presentation forms normalized — in text-info, inspect, analyze, auto-outline and Smart Auto Remove.
             * Glyphs without a Unicode mapping are reported (`[unmapped: N]`) instead of `?`; embedded TrueType fonts and glyph names are used as fallbacks.
             * All core messages and `--help` are English (previously Chinese); the app UI stays Persian/English.

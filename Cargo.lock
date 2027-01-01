@@ -683,13 +683,21 @@ dependencies = [
  "clap",
  "encoding_rs",
  "lopdf",
+ "pdf-knife-i18n",
  "regex",
  "serde_json",
 ]
 
 [[package]]
+name = "pdf-knife-i18n"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "pdfknife-android-bridge"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "anyhow",
  "clap",

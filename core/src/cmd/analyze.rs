@@ -28,7 +28,7 @@ pub fn analyze(
     let doc = crate::util::load_document(&input, password)?;
     let pages_to_run = crate::util::select_pages(&doc, page, &pages, all_pages)?;
 
-    println!("📄 PDF document structure report");
+    println!("{}", tr!("📄 PDF document structure report"));
     println!("═══════════════════════════════════════════════\n");
 
     for cur_page in &pages_to_run {
@@ -125,7 +125,7 @@ fn analyze_page(doc: &Document, page_num: u32) -> anyhow::Result<()> {
         .get_pages()
         .get(&page_num)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page_num))?;
+        .ok_or_else(|| anyhow::anyhow!("{}", tr!("page {} is out of range", page_num)))?;
 
     let page_dict = doc.get_object(page_id)?.as_dict()?.clone();
 
@@ -150,10 +150,10 @@ fn analyze_page(doc: &Document, page_num: u32) -> anyhow::Result<()> {
     let form_fields = collect_form_fields(doc, page_id);
 
     // ── 打印 ──
-    println!(
+    println!("{}", tr!(
         "Page {} (object ID: {} 0 R)",
         page_info.page_num, page_info.obj_id.0
-    );
+    ));
     print_page_info(&page_info);
     print_text_section(&text_segs);
     print_image_section(&img_usages);
@@ -851,7 +851,7 @@ fn page_size_name(w: f64, h: f64) -> &'static str {
 }
 
 fn print_page_info(info: &PageInfo) {
-    println!("├─ 📦 Page properties");
+    println!("{}", tr!("├─ 📦 Page properties"));
     let [x0, y0, x1, y1] = info.media_box;
     let w = x1 - x0;
     let h = y1 - y0;
@@ -861,11 +861,11 @@ fn print_page_info(info: &PageInfo) {
     } else {
         format!("[{} {} {} {}] ({})", x0, y0, x1, y1, size_hint)
     };
-    println!("│  ├─ MediaBox: {}", size_str);
+    println!("{}", tr!("│  ├─ MediaBox: {}", size_str));
     if let Some([cx0, cy0, cx1, cy1]) = info.crop_box {
-        println!("│  ├─ CropBox:  [{} {} {} {}]", cx0, cy0, cx1, cy1);
+        println!("{}", tr!("│  ├─ CropBox:  [{} {} {} {}]", cx0, cy0, cx1, cy1));
     }
-    println!("│  └─ Rotate:   {}°", info.rotate);
+    println!("{}", tr!("│  └─ Rotate:   {}°", info.rotate));
     println!("│");
 }
 
@@ -884,7 +884,7 @@ fn print_text_section(segs: &[TextSegment]) {
     if segs.is_empty() {
         return;
     }
-    println!("├─ 📝 Text content ({} segments)", segs.len());
+    println!("{}", tr!("├─ 📝 Text content ({} segments)", segs.len()));
     for (i, seg) in segs.iter().enumerate() {
         let is_last = i == segs.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
@@ -894,29 +894,29 @@ fn print_text_section(segs: &[TextSegment]) {
         // 过滤掉乱码（非打印字符超过一半则跳过显示）
         let printable: usize = text.chars().filter(|c| !c.is_control()).count();
         let display_text = if printable * 2 < text.chars().count() {
-            format!("<encoded text, {} bytes>", seg.text.len())
+            tr!("<encoded text, {} bytes>", seg.text.len())
         } else {
             format!("\"{}\"", text)
         };
-        println!("│  {} Segment {}: {}", branch, i + 1, display_text);
-        println!("│  {}    ├─ Font: /{}", cont, seg.font_res);
-        println!("│  {}    ├─ Size: {}pt", cont, seg.font_size);
+        println!("{}", tr!("│  {} Segment {}: {}", branch, i + 1, display_text));
+        println!("{}", tr!("│  {}    ├─ Font: /{}", cont, seg.font_res));
+        println!("{}", tr!("│  {}    ├─ Size: {}pt", cont, seg.font_size));
         let (x, y) = (seg.x.round() as i64, seg.y.round() as i64);
-        print!("│  {}    ├─ Position: ({}, {})", cont, x, y);
+        print!("{}", tr!("│  {}    ├─ Position: ({}, {})", cont, x, y));
         if seg.is_rotated {
-            print!("  [rotated]");
+            print!("{}", tr!("  [rotated]"));
         }
         println!();
-        println!(
+        println!("{}", tr!(
             "│  {}    └─ Opacity: {:.0}%{}",
             cont,
             seg.opacity * 100.0,
             if seg.opacity < 0.9 {
-                "  ⚠️ semi-transparent"
+                tr!("  ⚠️ semi-transparent")
             } else {
-                ""
+                String::new()
             }
-        );
+        ));
     }
     println!("│");
 }
@@ -925,34 +925,34 @@ fn print_image_section(imgs: &[ImageUsage]) {
     if imgs.is_empty() {
         return;
     }
-    println!("├─ 🖼️  Image resources ({})", imgs.len());
+    println!("{}", tr!("├─ 🖼️  Image resources ({})", imgs.len()));
     for (i, img) in imgs.iter().enumerate() {
         let is_last = i == imgs.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
         let cont = if is_last { " " } else { "│" };
         println!("│  {} /{} (ID: {} 0 R)", branch, img.res_name, img.obj_id.0);
-        println!("│  {}    ├─ Type: {}", cont, img.filter);
-        println!("│  {}    ├─ Pixels: {}×{}", cont, img.img_w, img.img_h);
+        println!("{}", tr!("│  {}    ├─ Type: {}", cont, img.filter));
+        println!("{}", tr!("│  {}    ├─ Pixels: {}×{}", cont, img.img_w, img.img_h));
         let kb = img.size_bytes as f64 / 1024.0;
-        println!("│  {}    ├─ Size: {:.1} KB", cont, kb);
-        println!(
+        println!("{}", tr!("│  {}    ├─ Size: {:.1} KB", cont, kb));
+        println!("{}", tr!(
             "│  {}    ├─ Position: ({:.0}, {:.0})  size on page: {:.0}×{:.0}pt",
             cont, img.pos_x, img.pos_y, img.page_w, img.page_h
-        );
+        ));
         let cs = &img.colorspace;
         let mut flags = Vec::new();
         if img.has_smask {
-            flags.push("SMask alpha channel");
+            flags.push(tr!("SMask alpha channel"));
         }
         if img.has_image_mask {
-            flags.push("image mask");
+            flags.push(tr!("image mask"));
         }
         let flag_str = if flags.is_empty() {
             String::new()
         } else {
             format!("  ⚠️ {}", flags.join(", "))
         };
-        println!("│  {}    └─ Color space: {}{}", cont, cs, flag_str);
+        println!("{}", tr!("│  {}    └─ Color space: {}{}", cont, cs, flag_str));
     }
     println!("│");
 }
@@ -961,30 +961,30 @@ fn print_form_section(fields: &[FormFieldInfo]) {
     if fields.is_empty() {
         return;
     }
-    println!("├─ 📋 Form fields ({})", fields.len());
+    println!("{}", tr!("├─ 📋 Form fields ({})", fields.len()));
     for (i, f) in fields.iter().enumerate() {
         let is_last = i == fields.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
         let cont = if is_last { " " } else { "│" };
         let label = if f.name.is_empty() {
-            format!("field #{}", f.idx)
+            tr!("field #{}", f.idx)
         } else {
             format!("\"{}\"", f.name)
         };
         println!("│  {} {} (ID: {} 0 R)", branch, label, f.obj_id.0);
-        println!("│  {}    ├─ Type: /{}", cont, f.field_type);
+        println!("{}", tr!("│  {}    ├─ Type: /{}", cont, f.field_type));
         let [rx0, ry0, rx1, ry1] = f.rect;
-        println!(
+        println!("{}", tr!(
             "│  {}    ├─ Position: [{:.0} {:.0} {:.0} {:.0}]",
             cont, rx0, ry0, rx1, ry1
-        );
+        ));
         if !f.value.is_empty() {
-            println!("│  {}    ├─ Value: \"{}\"", cont, f.value);
+            println!("{}", tr!("│  {}    ├─ Value: \"{}\"", cont, f.value));
         }
         if !f.action.is_empty() {
-            println!("│  {}    └─ Action: /{}", cont, f.action);
+            println!("{}", tr!("│  {}    └─ Action: /{}", cont, f.action));
         } else {
-            println!("│  {}    └─ Action: none", cont);
+            println!("{}", tr!("│  {}    └─ Action: none", cont));
         }
     }
     println!("│");
@@ -994,7 +994,7 @@ fn print_annot_section(annots: &[AnnotInfo]) {
     if annots.is_empty() {
         return;
     }
-    println!("├─ 💬 Annotations ({})", annots.len());
+    println!("{}", tr!("├─ 💬 Annotations ({})", annots.len()));
     for (i, ann) in annots.iter().enumerate() {
         let is_last = i == annots.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
@@ -1004,21 +1004,21 @@ fn print_annot_section(annots: &[AnnotInfo]) {
             branch, ann.idx, ann.subtype, ann.obj_id.0
         );
         let [rx0, ry0, rx1, ry1] = ann.rect;
-        println!(
+        println!("{}", tr!(
             "│  {}    ├─ Position: [{:.0} {:.0} {:.0} {:.0}]",
             cont, rx0, ry0, rx1, ry1
-        );
+        ));
         if !ann.contents.is_empty() {
             let c = truncate_str(&ann.contents, 37);
-            println!("│  {}    ├─ Contents: \"{}\"", cont, c);
+            println!("{}", tr!("│  {}    ├─ Contents: \"{}\"", cont, c));
         }
         if !ann.author.is_empty() {
-            println!("│  {}    ├─ Author: {}", cont, ann.author);
+            println!("{}", tr!("│  {}    ├─ Author: {}", cont, ann.author));
         }
         if !ann.uri.is_empty() {
-            println!("│  {}    └─ URI: {}", cont, ann.uri);
+            println!("{}", tr!("│  {}    └─ URI: {}", cont, ann.uri));
         } else {
-            println!("│  {}    └─ (no URI)", cont);
+            println!("{}", tr!("│  {}    └─ (no URI)", cont));
         }
     }
     println!("│");
@@ -1032,36 +1032,36 @@ fn print_gs_section(gs_list: &[GsInfo]) {
     if notable.is_empty() {
         return;
     }
-    println!("├─ 🔧 Graphics states ({} with opacity settings)", notable.len());
+    println!("{}", tr!("├─ 🔧 Graphics states ({} with opacity settings)", notable.len()));
     for (i, gs) in notable.iter().enumerate() {
         let is_last = i == notable.len() - 1;
         let branch = if is_last { "└─" } else { "├─" };
         let wm_hint = if gs.fill_opacity < 0.8 || gs.stroke_opacity < 0.8 {
-            "  ⚠️ opacity typical of a watermark"
+            tr!("  ⚠️ opacity typical of a watermark")
         } else {
-            ""
+            String::new()
         };
-        println!(
+        println!("{}", tr!(
             "│  {} /{}: fill={:.0}%  stroke={:.0}%{}",
             branch,
             gs.name,
             gs.fill_opacity * 100.0,
             gs.stroke_opacity * 100.0,
             wm_hint
-        );
+        ));
     }
     println!("│");
 }
 
 fn print_stats_section(stats: &ContentStats) {
-    println!("└─ 📊 Statistics");
-    println!("   ├─ Operators total: {}", stats.total);
-    println!("   ├─ Text ops:        {}", stats.text);
-    println!("   ├─ Path ops:        {}", stats.path);
-    println!("   ├─ Color ops:       {}", stats.color);
-    println!("   ├─ State changes:   {}", stats.state);
-    println!("   ├─ XObject:         {}", stats.xobject);
-    println!("   └─ Marked content:  {}", stats.marked);
+    println!("{}", tr!("└─ 📊 Statistics"));
+    println!("{}", tr!("   ├─ Operators total: {}", stats.total));
+    println!("{}", tr!("   ├─ Text ops:        {}", stats.text));
+    println!("{}", tr!("   ├─ Path ops:        {}", stats.path));
+    println!("{}", tr!("   ├─ Color ops:       {}", stats.color));
+    println!("{}", tr!("   ├─ State changes:   {}", stats.state));
+    println!("{}", tr!("   ├─ XObject:         {}", stats.xobject));
+    println!("{}", tr!("   └─ Marked content:  {}", stats.marked));
 }
 
 fn print_wm_warnings(
@@ -1075,7 +1075,7 @@ fn print_wm_warnings(
     // 检查低透明度图形状态
     for gs in gs_list {
         if gs.fill_opacity < 0.8 || gs.stroke_opacity < 0.8 {
-            warnings.push(format!(
+            warnings.push(tr!(
                 "graphics state /{} opacity {:.0}%: probably a watermark layer",
                 gs.name,
                 gs.fill_opacity.min(gs.stroke_opacity) * 100.0
@@ -1087,15 +1087,15 @@ fn print_wm_warnings(
     for seg in text_segs {
         if seg.opacity < 0.9 {
             let text_preview = truncate_str(&seg.text, 17);
-            warnings.push(format!(
+            warnings.push(tr!(
                 "text \"{}\" opacity {:.0}%{}",
                 text_preview,
                 seg.opacity * 100.0,
-                if seg.is_rotated { ", rotated" } else { "" }
+                if seg.is_rotated { tr!(", rotated") } else { String::new() }
             ));
         } else if seg.is_rotated {
             let text_preview = truncate_str(&seg.text, 17);
-            warnings.push(format!(
+            warnings.push(tr!(
                 "text \"{}\" has a rotation matrix: probably a text watermark",
                 text_preview
             ));
@@ -1107,7 +1107,7 @@ fn print_wm_warnings(
     let ph = page_info.media_box[3] - page_info.media_box[1];
     for img in imgs {
         if img.has_smask || img.has_image_mask {
-            warnings.push(format!(
+            warnings.push(tr!(
                 "image /{} has an alpha channel (SMask/ImageMask): probably an image watermark",
                 img.res_name
             ));
@@ -1115,7 +1115,7 @@ fn print_wm_warnings(
             let cover_w = img.page_w / pw;
             let cover_h = img.page_h / ph;
             if cover_w > 0.5 && cover_h > 0.5 {
-                warnings.push(format!(
+                warnings.push(tr!(
                     "image /{} covers {:.0}%×{:.0}% of the page: probably a full-page watermark background",
                     img.res_name,
                     cover_w * 100.0,
@@ -1129,7 +1129,7 @@ fn print_wm_warnings(
         return;
     }
     println!();
-    println!("⚠️  Possible watermarks detected:");
+    println!("{}", tr!("⚠️  Possible watermarks detected:"));
     for w in &warnings {
         println!("   - {}", w);
     }

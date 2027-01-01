@@ -99,7 +99,7 @@ object AppLog {
                 id = newId(now), time = now, level = level, kind = LogKind.RUN, title = title, tool = tool,
                 argv = masked, files = files, durationMs = durationMs, exitCode = exitCode,
                 output = cleanOut.take(max), outputTruncated = outputTruncated || cleanOut.length > max,
-                error = error ?: if (exitCode != 0) cleanOut.lineSequence().filter { it.startsWith("Error") || it.startsWith("PANIC") }.joinToString("\n").ifEmpty { null } else null,
+                error = error ?: if (exitCode != 0) cleanOut.lineSequence().filter { PdfKnife.isErrorLine(it) }.joinToString("\n").ifEmpty { null } else null,
                 env = env,
                 report = report?.let { Masking.maskText(it, args) },
             ),

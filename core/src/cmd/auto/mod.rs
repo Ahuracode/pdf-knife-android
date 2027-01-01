@@ -77,8 +77,8 @@ fn parse_ids(s: &Option<String>) -> Option<BTreeSet<String>> {
 
 pub fn auto_clean(o: Options, password: &Option<String>) -> anyhow::Result<()> {
     let prm = &o.params;
-    anyhow::ensure!((0.0..=1.0).contains(&prm.threshold), "--threshold must be between 0 and 1");
-    anyhow::ensure!(prm.band > 0.0 && prm.band < 0.5, "--band must be between 0 and 0.5");
+    anyhow::ensure!((0.0..=1.0).contains(&prm.threshold), "{}", tr!( "--threshold must be between 0 and 1"));
+    anyhow::ensure!(prm.band > 0.0 && prm.band < 0.5, "{}", tr!( "--band must be between 0 and 0.5"));
     let doc = load_document(&o.input, password)?;
     let n_pages = doc.get_pages().len();
     let an = analyze_doc(&doc);
@@ -142,14 +142,14 @@ pub fn auto_clean(o: Options, password: &Option<String>) -> anyhow::Result<()> {
 
     // ---- print analysis
     let (w, cr) = engine::ahp_weights(&engine::AHP);
-    println!("Smart Auto Remove (auto-clean) — {}", o.input.display());
-    println!("Pages: {n_pages}   blocks analysed: {}   fonts: {}   images drawn: {images}   annotations: {annots}", analysis["blocks"], fonts.len());
-    println!("Engine: DBSCAN clustering (ε={} pt) · logistic model · AHP-TOPSIS (CR={:.3}) · bands auto≥{} / ask≥{}", prm.tol, cr, prm.auto_t, prm.ask_t);
-    println!("Candidates: {} (auto {}, ask {}, keep {}), selected {}", cands.len(), cands.iter().filter(|c| c.band == Band::Auto).count(), cands.iter().filter(|c| c.band == Band::Ask).count(), cands.iter().filter(|c| c.band == Band::Keep).count(), selected.len());
+    println!("{}", tr!("Smart Auto Remove (auto-clean) — {}", o.input.display()));
+    println!("{}", tr!("Pages: {n_pages}   blocks analysed: {}   fonts: {}   images drawn: {images}   annotations: {annots}", analysis["blocks"], fonts.len()));
+    println!("{}", tr!("Engine: DBSCAN clustering (ε={} pt) · logistic model · AHP-TOPSIS (CR={:.3}) · bands auto≥{} / ask≥{}", prm.tol, cr, prm.auto_t, prm.ask_t));
+    println!("{}", tr!("Candidates: {} (auto {}, ask {}, keep {}), selected {}", cands.len(), cands.iter().filter(|c| c.band == Band::Auto).count(), cands.iter().filter(|c| c.band == Band::Ask).count(), cands.iter().filter(|c| c.band == Band::Keep).count(), selected.len()));
     for c in &cands {
         let mark = if selected.iter().any(|s| s.id == c.id) { "[x]" } else { "[ ]" };
         let reasons: Vec<String> = c.contributions.iter().take(3).map(|(f, v)| format!("{f} {v:+.2}")).collect();
-        println!(
+        println!("{}", tr!(
             "{mark} {} {:<5} {:<22} conf {:.2} (P {:.2}, TOPSIS {:.2}) pages {}/{} {} “{}” — {}{}",
             c.id,
             c.band.label(),
@@ -162,8 +162,8 @@ pub fn auto_clean(o: Options, password: &Option<String>) -> anyhow::Result<()> {
             page_list(&c.pages),
             trunc(&c.text, 40),
             reasons.join(", "),
-            c.vetoed.map(|v| format!(" (veto: {v})")).unwrap_or_default()
-        );
+            c.vetoed.map(|v| tr!(" (veto: {v})")).unwrap_or_default()
+        ));
     }
 
     let mut result = json!({"dry_run": o.dry_run});
@@ -258,21 +258,21 @@ pub fn auto_clean(o: Options, password: &Option<String>) -> anyhow::Result<()> {
             "verification": ver,
         });
         println!();
-        println!("Output: {}", output.display());
-        println!("Passes: {}   rolled back: {:?}", res.passes, res.rolled_back_passes);
+        println!("{}", tr!("Output: {}", output.display()));
+        println!("{}", tr!("Passes: {}   rolled back: {:?}", res.passes, res.rolled_back_passes));
         for (c, s, p) in &res.chosen {
-            println!("  pass {p}: {c} removed with {}", s.label());
+            println!("{}", tr!("  pass {p}: {c} removed with {}", s.label()));
         }
         let v = &result["verification"];
-        println!(
+        println!("{}", tr!(
             "Verification: parses={} pages {}→{} body blocks changed={} body text runs changed={} body text intact={} → {}",
             v["output_parses"], v["page_count_before"], v["page_count_after"], v["body_blocks_changed"], v["body_text_runs_changed"], v["body_text_intact"], if v["passed"] == json!(true) { "PASSED" } else { "FAILED" }
-        );
+        ));
         md_result = md_result_section(&result, &selected);
         let _ = std::fs::remove_file(tmp.with_extension("auto-in.pdf"));
         let _ = std::fs::remove_file(tmp.with_extension("auto-out.pdf"));
     } else if !o.dry_run {
-        println!("Nothing selected — no output written.");
+        println!("{}", tr!("Nothing selected — no output written."));
         result = json!({"dry_run": false, "nothing_selected": true});
     }
 
@@ -291,11 +291,11 @@ pub fn auto_clean(o: Options, password: &Option<String>) -> anyhow::Result<()> {
     });
     if let Some(j) = &o.json {
         std::fs::write(j, serde_json::to_string_pretty(&report)?)?;
-        println!("JSON report: {}", j.display());
+        println!("{}", tr!("JSON report: {}", j.display()));
     }
     if let Some(r) = &o.report {
         std::fs::write(r, markdown(&report, &cands, &sel_ids, &md_result))?;
-        println!("Markdown report: {}", r.display());
+        println!("{}", tr!("Markdown report: {}", r.display()));
     }
     let _ = Strategy::DropBlock;
     Ok(())

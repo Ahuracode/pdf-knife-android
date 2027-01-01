@@ -20,7 +20,7 @@ pub fn list_res(
     let multi = pages_to_run.len() > 1;
     for cur_page in &pages_to_run {
         if multi {
-            println!("\n====== Page {} ======", cur_page);
+            println!("{}", tr!("\n====== Page {} ======", cur_page));
         }
         let page_id = get_page_id(&doc, *cur_page)?;
         let resources = resolve_resources(&doc, page_id)?;
@@ -37,7 +37,7 @@ pub fn list_res(
                             let id = v.as_reference()?;
                             let stream = doc.get_object(id)?.as_stream()?;
                             let decoded = stream.decompressed_content_or_raw()?;
-                            println!("--- /{} content stream (ID: {:?}) ---", target_name, id);
+                            println!("{}", tr!("--- /{} content stream (ID: {:?}) ---", target_name, id));
                             println!("{}", String::from_utf8_lossy(&decoded));
                             found = true;
                             break 'outer;
@@ -46,7 +46,7 @@ pub fn list_res(
                 }
             }
             if !found {
-                println!("❌ Resource not found: /{}", target_name);
+                println!("{}", tr!("❌ Resource not found: /{}", target_name));
             }
             continue;
         }
@@ -66,14 +66,14 @@ pub fn list_res(
                     {
                         continue;
                     }
-                    print!("  - /{} (type: {})", res_name_str, type_name);
+                    print!("{}", tr!("  - /{} (type: {})", res_name_str, type_name));
                     if let Ok(id) = res_val.as_reference() {
                         print!(" [ID: {:?}]", id);
                         if let Ok(stream) = doc.get_object(id)?.as_stream() {
                             if let Ok(sub) = stream.dict.get(b"Subtype").and_then(|s| s.as_name()) {
-                                print!(" Subtype=/{}", String::from_utf8_lossy(sub));
+                                print!("{}", tr!(" Subtype=/{}", String::from_utf8_lossy(sub)));
                             }
-                            print!(" stream size={} bytes", stream.content.len());
+                            print!("{}", tr!(" stream size={} bytes", stream.content.len()));
                         }
                     }
                     println!();
@@ -96,7 +96,7 @@ pub fn list_images(
     let multi = pages_to_run.len() > 1;
     for cur_page in &pages_to_run {
         if multi {
-            println!("\n====== Page {} ======", cur_page);
+            println!("{}", tr!("\n====== Page {} ======", cur_page));
         }
         let page_id = get_page_id(&doc, *cur_page)?;
         let resources = resolve_resources(&doc, page_id)?;
@@ -125,14 +125,14 @@ pub fn list_images(
                         .get(b"Filter")
                         .and_then(|f| f.as_name())
                         .map(|n| String::from_utf8_lossy(n).to_string())
-                        .unwrap_or("none".into());
+                        .unwrap_or_else(|_| tr!("none"));
                     let cs = stream
                         .dict
                         .get(b"ColorSpace")
                         .and_then(|c| c.as_name())
                         .map(|n| String::from_utf8_lossy(n).to_string())
                         .unwrap_or("?".into());
-                    println!(
+                    println!("{}", tr!(
                         "/{} [ID:{:?}] {}x{} Filter={} ColorSpace={} size={}B",
                         String::from_utf8_lossy(name),
                         id,
@@ -141,11 +141,11 @@ pub fn list_images(
                         filter,
                         cs,
                         stream.content.len()
-                    );
+                    ));
                 }
             }
         } else {
-            println!("This page has no XObject images.");
+            println!("{}", tr!("This page has no XObject images."));
         }
     }
     Ok(())
@@ -182,13 +182,13 @@ pub fn extract_image(
         stream.decompressed_content_or_raw()?
     };
     std::fs::write(&output, &data)?;
-    println!(
+    println!("{}", tr!(
         "✅ Image extracted (Filter:{}, ColorSpace:{}, {}B) -> {:?}",
-        if filter.is_empty() { "none" } else { &filter },
+        if filter.is_empty() { tr!("none") } else { filter.to_string() },
         if cs.is_empty() { "?" } else { &cs },
         data.len(),
         output
-    );
+    ));
     Ok(())
 }
 
@@ -211,7 +211,7 @@ pub fn del_res(
         .as_dict_mut()?
         .remove(res_name.as_bytes());
     crate::util::save_document(&mut doc, output)?;
-    println!("✅ Resource /{} removed from {}.", res_name, res_type);
+    println!("{}", tr!("✅ Resource /{} removed from {}.", res_name, res_type));
     Ok(())
 }
 
@@ -227,5 +227,5 @@ fn get_page_id(doc: &Document, page: u32) -> anyhow::Result<lopdf::ObjectId> {
     doc.get_pages()
         .get(&page)
         .cloned()
-        .ok_or_else(|| anyhow::anyhow!("page {} is out of range", page))
+        .ok_or_else(|| anyhow::anyhow!("{}", tr!("page {} is out of range", page)))
 }

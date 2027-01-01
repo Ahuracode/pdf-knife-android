@@ -40,6 +40,9 @@ COMMON = {
     "password": dict(
         fa="گذرواژه باز کردن PDF رمزدار (User password). برای فایل‌های بدون رمز خالی بگذارید. در گزارش‌ها همیشه به‌صورت •••• ذخیره می‌شود.",
         en="Open password of an encrypted PDF (user password). Leave empty for unencrypted files. Always stored as •••• in the logs."),
+    "lang": dict(
+        fa="زبان پیام‌ها و گزارش‌های هسته: `fa` فارسی، `en` انگلیسی. خالی = زبان برنامه (پیش‌فرض فارسی؛ اگر زبان برنامه English باشد انگلیسی). در خط فرمان: `--lang fa|en` یا متغیر محیطی `PDFKNIFE_LANG`.",
+        en="Language of the core's messages and reports: `fa` Persian, `en` English. Empty = the app language (Persian by default; English when the app language is English). On the command line: `--lang fa|en` or the `PDFKNIFE_LANG` environment variable."),
 }
 
 # ───────────────────────────────────────────────────────── per-command text ──
@@ -407,7 +410,7 @@ CHAPTERS = [
 - **جراحی دقیق** برای کاربران پیشرفته: ویرایش مستقیم عملگرهای جریان محتوا.
 - **سازمان‌دهی**: ادغام، حذف/چرخش/بازچینی صفحات، کادرهای صفحه و ساخت خودکار نشانک.
 
-> گزارش‌هایی که هسته تولید می‌کند همان متن نسخه اصلی است (چینی). این راهنما معنای هر گزینه را به فارسی توضیح می‌دهد؛ اصطلاحات پرتکرار گزارش در بخش «پرسش‌های متداول» ترجمه شده‌اند.""",
+> از نسخه 0.3.2 همهٔ پیام‌ها و گزارش‌های هسته، خطاها و راهنمای `--help` به **فارسی** است (در تنظیمات با زبان English، انگلیسی). این راهنما معنای هر گزینه را به فارسی توضیح می‌دهد.""",
      """**PDF Knife** is a complete Android port of the [pdf-knife](https://github.com/zeromoul/pdf-knife) command-line tool by molin. The original Rust code runs inside the app, so all 27 commands and all 166 options behave exactly like the desktop tool (the Android port adds one more: **Smart Auto Remove**, `auto-clean`) — offline, nothing is uploaded.
 
 Main uses:
@@ -418,7 +421,7 @@ Main uses:
 - **Surgical tools** for advanced users: edit content-stream operators directly.
 - **Organizing**: merge, delete/rotate/reorder pages, page boxes, automatic bookmarks.
 
-> Reports produced by the core keep the original wording (Chinese). This guide explains every option; frequent report terms are translated in the FAQ."""),
+> Since 0.3.2 every core message, report, error and `--help` text is in **Persian** by default; with the app language set to English (or `--lang en`) the core speaks English. This guide explains every option."""),
     ("quick-start", "شروع سریع", "Quick start",
      """1. در صفحه اصلی، در کارت «PDF فعلی» روی **انتخاب** بزنید و فایل را برگزینید (یا از برنامه دیگری PDF را با «اشتراک‌گذاری» یا «باز کردن با» به PDF Knife بفرستید).
 2. ابزار موردنظر را از فهرست انتخاب کنید (کادر جستجو بالای فهرست کمک می‌کند).
@@ -509,7 +512,7 @@ The **help** button (?) in every tool opens that tool's section of this guide; t
      """1. **تحلیل**: «تحلیل ساختار» را روی صفحه‌ای که واترمارک دارد اجرا کنید. به بخش سرنخ‌های واترمارک (Possible watermarks detected) نگاه کنید. «فهرست حاشیه‌نویسی‌ها» و «فهرست تصاویر» هم کمک می‌کنند.
 2. **پیش‌نمایش**: «حذف واترمارک» را با **پیش‌نمایش** روشن اجرا کنید. هر خط `[preview]` یک مورد پیدا شده است، با نوع (مثلاً `[text watermark]` = متنی) و شماره عملگرها.
 3. **حذف**: پیش‌نمایش را خاموش کنید. اگر موارد اشتباهی پیدا شده بود، فقط کلیدهای نوع درست را روشن کنید یا «آستانه شفافیت» را کم کنید. برای کل سند «همه صفحات» را روشن کنید. اجرا کنید.
-4. **بررسی**: «استفاده به‌عنوان PDF فعلی» را بزنید و دوباره «تحلیل ساختار» یا پیش‌نمایش حذف واترمارک را اجرا کنید — باید «no watermarks detected» (هیچ واترمارکی یافت نشد) ببینید. فایل را با یک نمایشگر PDF هم باز کنید.
+4. **بررسی**: «استفاده به‌عنوان PDF فعلی» را بزنید و دوباره «تحلیل ساختار» یا پیش‌نمایش حذف واترمارک را اجرا کنید — باید «(واترمارکی شناسایی نشد)» ببینید. فایل را با یک نمایشگر PDF هم باز کنید.
 5. اگر هنوز چیزی مانده، با «نمای هگز»/«فهرست عملگرها» آن را پیدا کنید و از **جستجو در جریان محتوا** یا **حذف منابع تصویری** استفاده کنید.""",
      """1. **Analyze**: run Analyze structure on a watermarked page and look at the “Possible watermarks detected” hints. List annotations and List images help too.
 2. **Preview**: run Remove watermark with **Dry run** on. Each `[preview]` line is a finding, with its type (e.g. `[text watermark]`) and operator indices.
@@ -647,23 +650,23 @@ Suggested workflow:
     ("faq", "پرسش‌های متداول و رفع اشکال", "FAQ and troubleshooting",
      """**اجرا موفق بود ولی فایلی برای ذخیره نیست.** — در «پیش‌نمایش» یا «فقط پیش‌نمایش عنوان‌ها» فایلی ساخته نمی‌شود. «جایگزینی» اگر چیزی پیدا نکند فایل نمی‌سازد. گزارش را بخوانید.
 
-**«page N is out of range»** — شماره صفحه بزرگ‌تر از تعداد صفحات است.
+**«صفحهٔ N خارج از بازه است»** — شماره صفحه بزرگ‌تر از تعداد صفحات است.
 
-**«--all-pages and --pages cannot be used together»** — «محدوده صفحات» و «همه صفحات» را با هم پر نکنید.
+**«گزینه‌های --all-pages و --pages را نمی‌توان به طور همزمان استفاده کرد»** — «محدوده صفحات» و «همه صفحات» را با هم پر نکنید.
 
-**خطای گذرواژه / «decryption»** — گذرواژه را در «گذرواژه سند» وارد کنید.
+**خطای گذرواژه / «decryption»** (پیام کتابخانهٔ PDF، انگلیسی) — گذرواژه را در «گذرواژه سند» وارد کنید.
 
 **واترمارک حذف نشد.** — مسیر «تحلیل ← پیش‌نمایش» را بروید؛ «همه صفحات» را فراموش نکنید (پیش‌فرض فقط صفحه ۱)؛ آستانه شفافیت را تا ۱٫۰ بالا ببرید؛ از جستجو در جریان محتوا یا حذف منابع تصویری استفاده کنید. بعضی واترمارک‌ها جزئی از تصویر اسکن‌شده‌اند و با این ابزار قابل حذف نیستند.
 
 **محتوای عادی هم حذف شد.** — فقط کلیدهای نوع لازم را روشن کنید و آستانه را پایین بیاورید (مثلاً ۰٫۵).
 
-**«no usable headings detected»** در ساخت نشانک — «حداقل اندازه قلم عنوان» را کم کنید یا «بازگشت به یک نشانک برای هر صفحه» را روشن کنید.
+**«هیچ سرفصل قابل‌استفاده‌ای تشخیص داده نشد»** در ساخت نشانک — «حداقل اندازه قلم عنوان» را کم کنید یا «بازگشت به یک نشانک برای هر صفحه» را روشن کنید.
 
-**«the document already has an outline»** — سند از قبل فهرست دارد؛ «بازنویسی اجباری» را روشن کنید.
+**«سند از قبل دارای یک فهرست نشانک‌ها است»** — سند از قبل فهرست دارد؛ «بازنویسی اجباری» را روشن کنید.
 
 **کد خروج ۱۰۱ (panic)** — هسته روی این فایل به خطای داخلی خورد؛ برنامه سالم می‌ماند. «گزارش مفصل» را روشن کنید، دوباره اجرا کنید و گزارش Markdown را برای توسعه‌دهنده بفرستید.
 
-**گزارش‌ها** از نسخه 0.3.1 به انگلیسی‌اند (قبلاً چینی). متن فارسی PDF به ترتیب درست (راست‌به‌چپ) نمایش داده می‌شود؛ نویسه‌هایی که فونت برایشان نگاشت یونیکد ندارد به‌صورت � و با شمارش «[unmapped: N]» گزارش می‌شوند.""",
+**گزارش‌ها** از نسخه 0.3.2 به فارسی‌اند (0.3.1 انگلیسی، قبل از آن چینی)؛ اگر زبان برنامه را English بگذارید، هسته هم انگلیسی گزارش می‌دهد. متن فارسی PDF به ترتیب درست (راست‌به‌چپ) نمایش داده می‌شود؛ نویسه‌هایی که فونت برایشان نگاشت یونیکد ندارد به‌صورت � و با شمارش «[نگاشت‌نشده: N …]» گزارش می‌شوند (برای بازیابی متن آن‌ها OCR لازم است).""",
      """**The run succeeded but there is no file to save.** — Dry run / Preview headings write nothing; Replace writes nothing when there is no match. Read the report.
 
 **“page N is out of range”** — page number beyond the page count.
@@ -682,7 +685,7 @@ Suggested workflow:
 
 **Exit code 101 (panic)** — the core hit an internal error on this file; the app keeps working. Enable verbose logging, run again and send the Markdown log export.
 
-**Reports** are in English since 0.3.1 (Chinese before). Persian/Arabic PDF text is shown in logical (right-to-left) order; glyphs the font gives no Unicode mapping for are shown as � and counted as “[unmapped: N]”."""),
+**Reports** follow the app language since 0.3.2: Persian by default, English when the app language is English (0.3.1: English; before: Chinese). Persian/Arabic PDF text is shown in logical (right-to-left) order; glyphs the font gives no Unicode mapping for are shown as � and counted as “[unmapped: N …]” (OCR is needed to recover them)."""),
     ("license", "درباره و مجوز", "About and license",
      """- نسخه اصلی: pdf-knife اثر **molin** — https://github.com/zeromoul/pdf-knife — مجوز MIT.
 - نسخه اندروید: Ahuracode — https://github.com/Ahuracode/pdf-knife-android — مجوز MIT.

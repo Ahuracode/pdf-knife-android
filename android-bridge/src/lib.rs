@@ -36,11 +36,12 @@ pub fn set_verbose(on: bool) {
 fn install_panic_hook() {
     PANIC_HOOK.call_once(|| {
         std::panic::set_hook(Box::new(|info| {
-            eprintln!("PANIC (native core): {info}");
+            // "PANIC" stays untranslated: the app recognizes failed runs by it.
+            eprintln!("PANIC ({}): {info}", pdf_knife::i18n::t("native core"));
             if VERBOSE.load(Ordering::Relaxed) {
-                eprintln!("Backtrace:\n{}", std::backtrace::Backtrace::force_capture());
+                eprintln!("{}:\n{}", pdf_knife::i18n::t("Backtrace"), std::backtrace::Backtrace::force_capture());
             } else {
-                eprintln!("(enable verbose logging in Settings to capture a native backtrace)");
+                eprintln!("{}", pdf_knife::i18n::t("(enable verbose logging in Settings to capture a native backtrace)"));
             }
         }));
     });
@@ -48,7 +49,9 @@ fn install_panic_hook() {
 
 /// Run `pdf-knife <args...>` and capture everything written to stdout/stderr into `log_path`.
 ///
-/// Returns 0 on success, 1 on error (message printed as `Error: ...`, like the CLI),
+/// Output language: `--lang fa|en` in `args`, else `PDFKNIFE_LANG`, else Persian (see
+/// `pdf_knife::i18n`). Returns 0 on success, 1 on error (message printed as `خطا: …` /
+/// `Error: …`, like the CLI),
 /// 101 on panic, -1 if the log file could not be created.
 pub fn run_captured(args: Vec<String>, log_path: &str) -> i32 {
     let mut argv = Vec::with_capacity(args.len() + 1);
@@ -87,13 +90,13 @@ where
         Ok(h) => match h.join() {
             Ok(Ok(())) => 0,
             Ok(Err(e)) => {
-                eprintln!("Error: {e:?}");
+                eprintln!("{}", pdf_knife::i18n::error_text(&e));
                 1
             }
             Err(_) => EXIT_PANIC, // panic message already printed by the panic hook
         },
         Err(e) => {
-            eprintln!("Error: cannot start worker thread: {e}");
+            eprintln!("{}: {}: {e}", pdf_knife::i18n::t("Error"), pdf_knife::i18n::t("cannot start worker thread"));
             1
         }
     };

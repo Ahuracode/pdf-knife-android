@@ -113,12 +113,12 @@ class AppUiTest {
     }
 
     private fun pageCount(f: File): Int =
-        Regex("Pages\\s*:\\s*(\\d+)").find(core("doc-info", f.absolutePath))!!.groupValues[1].toInt()
+        Regex("(?:Pages|صفحه‌ها)\\s*:\\s*(\\d+)").find(core("doc-info", f.absolutePath))!!.groupValues[1].toInt()
 
     @Test
     fun nativeLibraryLoadsAndCoreVersion() {
         assertNull(NativeBridge.loadError)
-        assertEquals("0.3.1", PdfKnife.coreVersion())
+        assertEquals("0.3.2", PdfKnife.coreVersion())
         rule.onNodeWithTag("home-subtitle").assertExists()
     }
 
@@ -151,7 +151,9 @@ class AppUiTest {
         rule.onNodeWithTag("tool-form").performScrollToNode(hasTestTag("cli-help-button"))
         rule.onNodeWithTag("cli-help-button").performClick()
         rule.waitUntil(30_000) { vm.runs["merge"] != null }
-        assertTrue(vm.runs["merge"]!!.result.output.contains("Usage"))
+        // 0.3.2: core --help is Persian by default (app language = system → Persian core output)
+        assertTrue(vm.runs["merge"]!!.result.output.contains("استفاده:"))
+        assertTrue(vm.runs["merge"]!!.result.output.contains("ادغام"))
     }
 
     @Test

@@ -15,6 +15,17 @@ data class RunResult(
 )
 
 object PdfKnife {
+    /**
+     * Arguments actually passed to the core: [args] plus `--lang=<fa|en>` (the in-app language,
+     * Persian by default) unless the caller already chose one. [RunResult.args] keeps [args].
+     */
+    fun withLanguage(args: List<String>, lang: String): List<String> =
+        if (args.any { it == "--lang" || it.startsWith("--lang=") }) args else args + "--lang=$lang"
+
+    /** A line of core output that reports a failure (`خطا: …` / `Error: …` / `PANIC …`). */
+    fun isErrorLine(line: String): Boolean =
+        line.startsWith("Error") || line.startsWith("خطا") || line.startsWith("PANIC")
+
     /** Max characters kept in memory for display; the full log stays in [RunResult.logFile]. */
     private const val MAX_DISPLAY_CHARS = 400_000
 
@@ -26,7 +37,7 @@ object PdfKnife {
             log.writeText("Error: native library could not be loaded: $it")
             -3
         } ?: try {
-            NativeBridge.run(args.toTypedArray(), log.absolutePath)
+            NativeBridge.run(withLanguage(args, Settings.coreLanguage(context)).toTypedArray(), log.absolutePath)
         } catch (t: Throwable) {
             log.appendText("\nError: ${t.message ?: t.toString()}")
             -4

@@ -1422,6 +1422,13 @@
    "flag": "--password",
    "positional": false,
    "n": 0
+  },
+  {
+   "id": "lang",
+   "kind": "text",
+   "flag": "--lang",
+   "positional": false,
+   "n": 0
   }
  ]
 }
