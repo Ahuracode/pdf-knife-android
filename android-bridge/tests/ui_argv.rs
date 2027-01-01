@@ -67,5 +67,5 @@ fn ui_argv_samples_parse_with_the_original_clap_definition() {
     }
     println!("{checked} UI option values verified against clap");
     assert!(problems.is_empty(), "{}", problems.join("\n"));
-    assert_eq!(checked, 182 + 28);
+    assert_eq!(checked, 182 + 2 * 28); // + the globals --password and --lang (0.3.2) on each of the 28 forms
 }
