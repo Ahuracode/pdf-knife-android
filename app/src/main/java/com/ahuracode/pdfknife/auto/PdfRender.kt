@@ -9,21 +9,26 @@ import java.io.File
 /** Page rendering with the platform PdfRenderer (previews, thumbnails, pixel verification). */
 object PdfRender {
     /** Render page [index] (0-based) at [width] px; null if the file cannot be rendered (e.g. encrypted). */
-    fun render(file: File, index: Int, width: Int): Bitmap? = try {
-        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-            PdfRenderer(fd).use { r ->
-                if (index !in 0 until r.pageCount) return null
-                r.openPage(index).use { p ->
-                    val h = (width.toDouble() * p.height / p.width).toInt().coerceAtLeast(1)
-                    val bmp = Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888)
-                    bmp.eraseColor(Color.WHITE)
-                    p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    bmp
+    fun render(file: File, index: Int, width: Int): Bitmap? {
+        var out: Bitmap? = null
+        try {
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                PdfRenderer(fd).use { r ->
+                    if (index >= 0 && index < r.pageCount) {
+                        r.openPage(index).use { p ->
+                            val h = (width.toDouble() * p.height / p.width).toInt().coerceAtLeast(1)
+                            val bmp = Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888)
+                            bmp.eraseColor(Color.WHITE)
+                            p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            out = bmp
+                        }
+                    }
                 }
             }
+        } catch (t: Throwable) {
+            out = null
         }
-    } catch (t: Throwable) {
-        null
+        return out
     }
 
     fun pageCount(file: File): Int = try {
