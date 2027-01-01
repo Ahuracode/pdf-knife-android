@@ -4,7 +4,9 @@
 //! modified copy of the document; each expansion applies one strategy to one candidate and
 //! is scored by the verification objective
 //!
-//!     J = evidence_removed − 10·body_damage − 0.02·strategy_cost
+//! ```text
+//! J = evidence_removed − 10·body_damage − 0.02·strategy_cost
+//! ```
 //!
 //! where *evidence_removed* is the share of the candidate's occurrences no longer found by
 //! re-analysis and *body_damage* the number of body blocks / body text runs (everything that
